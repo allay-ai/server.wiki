@@ -1,0 +1,123 @@
+The backend serves a web admin panel at `/admin`. There you change every setting, manage admin accounts, and see what the backend does.
+
+## What the panel shows
+
+- Questions, cost, players, servers, errors, answer times, models, and tools, by day.
+- Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings.
+- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses.
+
+Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role.
+
+Statistics come from a `runs` collection, one document per run with numbers only, kept 400 days, plus daily rollups kept forever.
+
+## Create the first account
+
+On a self-hosted backend (`SELFHOSTED=1`):
+
+1. In the game, as an operator, run `/allay init`.
+2. The plugin shows a link that works once, for 30 minutes. A new `/allay init` replaces a pending link.
+3. Open it: the setup page makes you the panel's owner.
+
+A backend with billing on prints a setup code to its log at start instead.
+
+With `ADMIN_USERNAME` and `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`) in the environment, that account is the owner, setup is off, and the panel goes straight to sign-in.
+
+## Recover a forgotten password
+
+1. On a self-hosted backend that already has an account, run `/allay init` again.
+2. This time the link opens a recovery page, with the same rules: once, for 30 minutes.
+3. Enter your name and a new password. Every other session of that account ends, and the audit log notes it.
+
+An owner can also set a new password for anyone on the Accounts page. On a backend with billing on, that's the only way back. The environment's admin is the last resort: its password lives in `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH`, never in the panel.
+
+## Roles
+
+- **Owners** do everything, other accounts included.
+- **Admins** change settings, players' memories and sessions, and billing.
+- **Viewers** only read.
+
+Every change lands in the audit log with its old and new value, secrets masked. The API shows only the last four characters of a secret.
+
+## Sessions and sign-in
+
+A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie. Sign-in locks for 15 minutes after 5 wrong passwords for one name, or 10 from one address.
+
+## Settings
+
+Each setting keeps the name of the environment variable it was before 5.7. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing and Telegram groups.
+
+### Model
+
+| Setting | What it does | Default |
+|---|---|---|
+| `OPENROUTER_API_KEY` | OpenRouter key for runs on this backend's own key | required for answers |
+| `OPENROUTER_API_URL` | OpenRouter API address | `https://openrouter.ai/api/v1` |
+| `OPENROUTER_API_MODEL` | The agent's model. It must support tool calling: `perplexity/sonar*` won't do | `openai/gpt-6-luna` |
+| `OPENROUTER_REASONING_EFFORT` | Reasoning effort for models that reason: `low`, `medium`, `high`; empty leaves it to the model | unset |
+| `API_NAME` | The name OpenRouter shows for this backend's requests | `allay` |
+
+### Search
+
+| Setting | What it does | Default |
+|---|---|---|
+| `PERPLEXITY_API_KEY` | Perplexity's Search API for web search on the backend's own key | unset, so `SEARCH_MODEL` searches |
+| `SEARCH_MODEL` | Online model for web search without a Perplexity key, and for servers with their own key | `perplexity/sonar` |
+| `OPENROUTER_API_CTX` | Search context size of the online model: `low`, `medium`, `high` | `medium` |
+
+### Limits
+
+| Setting | What it does | Default |
+|---|---|---|
+| `TOOL_TIMEOUT_MS` | How long to wait for the plugin's tool result | `15000` |
+| `MAX_AGENT_STEPS` | Model calls per question | `8` |
+| `MAX_TASK_STEPS` | Model calls per wake of an automation agent | `16` |
+| `MAX_ACTIVE_RUNS` | Streaming questions at once | `200` |
+| `SSE_PING_MS` | Ping interval that keeps proxies from closing the stream | `15000` |
+| `CALC_TIMEOUT_MS` | How long `exact_calculations` gives one expression | `1000` |
+
+### Sessions
+
+| Setting | What it does | Default |
+|---|---|---|
+| `CHAT_TTL_SECONDS` | How long a chat session lives after the last question | `86400` |
+| `PUBLIC_CHAT_TTL_SECONDS` | How long a server's thread of public questions lives after the last one | `7200` |
+| `TASK_CHAT_TTL_SECONDS` | How long an automation agent's thread lives after its last wake | `7200` |
+| `CHAT_FOLD_TOKENS` | A session folds into its summary past this many tokens | `32000` |
+| `CHAT_KEEP_TOKENS` | About how many tokens of the newest exchanges stay verbatim after a fold | `12000` |
+| `CHAT_MAX_TOKENS` | Past this many tokens, a session folds before the answer | `42000` |
+
+### Tracing
+
+| Setting | What it does | Default |
+|---|---|---|
+| `TRACE_SAMPLE` | The share of runs traced; 0 turns tracing off. After a restart | `1` self-hosted, `0.1` hosted |
+| `TRACE_DAYS` | How long traces stay, in days. After a restart | `7` |
+
+### Billing (hosted backends only)
+
+| Setting | What it does | Default |
+|---|---|---|
+| `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund | `150`, `500`, `10000` |
+| `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period's runs may cost, in US dollars (a year's per 30 days) | `0.75`, `3`, `6` |
+| `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key | `20`, `2000`, `4` |
+| `STAR_USD` | What a Star brings in US dollars, for the revenue estimates | `0.013` |
+
+### Telegram (hosted backends only)
+
+| Setting | What it does | Default |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | The payment bot's token; without it there are no payment links | unset |
+| `TELEGRAM_ADMIN_IDS` | Telegram user ids, comma-separated, that may `/refund <charge id>` in the bot | unset |
+| `TELEGRAM_WEBHOOK_SECRET` | The webhook's secret token | derived from the bot token |
+| `TELEGRAM_POLLING` | Take updates by long polling instead of the webhook, for local runs | off |
+| `TELEGRAM_API_URL` | A Bot API server of your own | `https://api.telegram.org` |
+| `TELEGRAM_TEST_ENV` | Talk to Telegram's test environment | off |
+
+### Address
+
+| Setting | What it does | Default |
+|---|---|---|
+| `API_URL` | The backend's public address; the Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
+| `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
+
+Next: [Who pays for the model](Who-pays-for-the-model)
