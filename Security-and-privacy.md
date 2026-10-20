@@ -21,6 +21,7 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 | A server's public thread | Redis | 2 hours after the last public question |
 | An automation agent's thread, and how its tasks ended | Redis | 2 hours after its last wake; outcomes until the next question |
 | Memories: up to 30 short facts | MongoDB | Until the player forgets them, or 365 days after their last question |
+| A player's consent: which notice they agreed to, and when | MongoDB | Until the player withdraws it or is erased |
 | Runs: numbers per question, the player as a pseudonym | MongoDB | 400 days |
 | Days: sums of runs, with the day's pseudonyms | MongoDB | Sums forever; who played, 400 days |
 | Traces: prompts, answers, tool calls | MongoDB | `TRACE_DAYS` (7) |
@@ -30,6 +31,10 @@ The statistics never hold a player's id or name. Each player shows up as a **pse
 
 The backend's log carries run ids and tenants. It never holds a player's name, id, question, or answer, nor a key, a license, or a token. The one code it prints is a hosted backend's first setup code.
 
+## A player's consent
+
+Since 6.1 the plugin (Allay 6.1) shows each player a notice before their first question and asks them to agree. The backend keeps the answer per tenant and player: the notice's version and when they agreed, as proof under GDPR art. 7(1). `GET`, `PUT`, and `DELETE /api/v2/users/{id}/consent` read, record, and withdraw it; a player withdraws with `/allay privacy withdraw`. A copy of the player's data shows it, an erasure removes it, and `migrate retag` moves it with the memories.
+
 ## A player's copy and erasure
 
 Under the GDPR a player may ask what a server keeps about them and have it erased.
@@ -38,7 +43,7 @@ Under the GDPR a player may ask what a server keeps about them and have it erase
 - **Through the API**, `GET /api/v2/users/{id}` returns everything about the player of the calling server, and `DELETE` erases it.
 - **In the panel**, an admin erases a player on the Players page by server (`self` or `license:<id>`) and UUID.
 
-Erasure deletes the player's memories, session, pending outcomes, agents' threads, and the traces of their runs. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too; it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym.
+Erasure deletes the player's memories, consent, session, pending outcomes, agents' threads, and the traces of their runs. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too; it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym.
 
 ## Behind a proxy
 
