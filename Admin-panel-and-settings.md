@@ -4,7 +4,7 @@ The backend serves a web admin panel at `/admin`. There you change every setting
 
 - Questions, cost, players, servers, errors, answer times, models, and tools, by day.
 - Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings.
-- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses.
+- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund.
 
 Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player, nor a player's id or name: players are pseudonyms (see [Security and privacy](Security-and-privacy)). The backend never sends those to the browser, whatever the role.
 

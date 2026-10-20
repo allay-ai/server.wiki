@@ -32,7 +32,7 @@ The panel's cookie is `Secure` everywhere but `localhost`. Put the backend behin
 | `MODEL_NO_TOOLS` | The model can't call tools | Pick a model that can; `perplexity/sonar*` only searches |
 | `PROVIDER_URL_REJECTED` | The base URL isn't https, or points into a private network | Use a public https address |
 | `RATE_LIMITED` | Too many questions from this server with its own key | Wait `retry_after` seconds |
-| `LICENSE_REQUIRED`, `LICENSE_INVALID` | A hosted backend got no license, or one it doesn't know | Run `/allay link`; with your own key, Allay 6.0 makes one by itself |
+| `LICENSE_REQUIRED`, `LICENSE_INVALID` | A hosted backend got no license, one it doesn't know, or one it revoked after a refund (since 6.3) | Run `/allay link`; after a revoke, delete `license.key` first. With your own key, Allay 6.0 makes one by itself |
 | `TOKEN_REQUIRED`, `TOKEN_INVALID` | A self-hosted backend got no token, or the wrong one | Set `server.token` to the backend's `PLUGIN_TOKEN` |
 | `TOKEN_NOT_SET` | The self-hosted backend has no `PLUGIN_TOKEN` | Set one of 24 characters or more, and the same in `server.token` |
 | `SUBSCRIPTION_INACTIVE`, `QUOTA_EXCEEDED` | Nothing paid for now, or the period's limit is spent | Pay again, or wait for `resets_at` |
