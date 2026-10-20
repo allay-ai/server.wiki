@@ -42,7 +42,7 @@ Under the GDPR a player may ask what a server keeps about them and have it erase
 
 - **In the game**, an operator runs `/allay privacy export <player>` for a copy and `/allay privacy erase <player>` to erase it; see the plugin's wiki.
 - **Through the API**, `GET /api/v2/users/{id}` returns everything about the player of the calling server, and `DELETE` erases it.
-- **In the panel**, an admin erases a player from their page, or under **Erase a player** on the Players page by server and UUID.
+- **In the panel**, an admin erases a player from their page, or under **Erase a player** on the Players page by server and pseudonym or UUID.
 
 Erasure deletes the player's memories, consent, session, pending outcomes, agents' threads, and the traces of their runs. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too; it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym. A block stays: it holds only the pseudonym, and lifting it with an erasure would let a blocked player back in.
 

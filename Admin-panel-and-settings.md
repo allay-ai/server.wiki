@@ -20,7 +20,7 @@ A player's page has **Actions** for admins, on one server the player asked on:
 - **Block** and **Unblock**: a blocked player gets `PLAYER_BLOCKED` on that server until someone unblocks them. **Blocked players** on the Players page lists every block, erased players too.
 - **Erase**: memories, session, agents' threads, and traces go, and runs keep only numbers.
 
-The backend finds who a pseudonym is among the players who agreed to the notice on that server (everyone who asked since 6.1) or have memories there, and the panel never sees the id. When neither knows them, clearing and erasing wait for their UUID: an admin picks the server and enters it under **Erase a player**. Every action lands in the audit log under the pseudonym.
+The backend finds who a pseudonym is among the players who agreed to the notice on that server (everyone who asked since 6.1) or have memories there, and the panel never sees the id. When neither knows them, there's no session to clear, and erasing removes what's left: their runs' ties and traces. **Erase a player** under the list takes a pseudonym or a UUID, for a player who sent theirs. Every action lands in the audit log under the pseudonym.
 
 ## Create the first account
 
