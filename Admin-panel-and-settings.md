@@ -12,7 +12,15 @@ Statistics come from a `runs` collection, one document per run with numbers only
 
 ## Players
 
-The Players page lists players by pseudonym with their questions, cost, language, and last question. Type a player's UUID into the search to find their pseudonym. When a player asks to be forgotten, an admin enters the server (`self`, or `license:<id>` on a hosted backend) and the UUID under **Erase a player**: their memories, session, agents' threads, and traces go, their runs keep only numbers, and the audit log notes the erasure under the pseudonym.
+The Players page lists players by pseudonym with their questions, cost, language, and last question. Type a player's UUID into the search to find their pseudonym.
+
+A player's page has **Actions** for admins, on one server the player asked on:
+
+- **Clear session**: Allay forgets the conversation so far, as after the player's own `/allay new`. Memories stay.
+- **Block** and **Unblock**: a blocked player gets `PLAYER_BLOCKED` on that server until someone unblocks them. **Blocked players** on the Players page lists every block, erased players too.
+- **Erase**: memories, session, agents' threads, and traces go, and runs keep only numbers.
+
+The backend finds who a pseudonym is among the players who agreed to the notice on that server (everyone who asked since 6.1) or have memories there, and the panel never sees the id. When neither knows them, clearing and erasing wait for their UUID: an admin picks the server and enters it under **Erase a player**. Every action lands in the audit log under the pseudonym.
 
 ## Create the first account
 
@@ -37,7 +45,7 @@ An owner can also set a new password for anyone on the Accounts page. On a backe
 ## Roles
 
 - **Owners** do everything, other accounts included.
-- **Admins** change settings and billing, and erase players.
+- **Admins** change settings and billing, and clear, block, and erase players.
 - **Viewers** only read, and don't see payers' Telegram ids.
 
 Every change lands in the audit log with its old and new value, secrets masked, kept 365 days. The API shows only the last four characters of a secret.
