@@ -6,13 +6,17 @@ The backend serves a web admin panel at `/admin`. There you change every setting
 - Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings.
 - With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses.
 
-Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role.
+Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player, nor a player's id or name: players are pseudonyms (see [Security and privacy](Security-and-privacy)). The backend never sends those to the browser, whatever the role.
 
-Statistics come from a `runs` collection, one document per run with numbers only, kept 400 days, plus daily rollups kept forever.
+Statistics come from a `runs` collection, one document per run with numbers only, kept 400 days, plus daily rollups whose sums stay forever and whose lists of players go after 400 days.
+
+## Players
+
+The Players page lists players by pseudonym with their questions, cost, language, and last question. Type a player's UUID into the search to find their pseudonym. When a player asks to be forgotten, an admin enters the server (`self`, or `license:<id>` on a hosted backend) and the UUID under **Erase a player**: their memories, session, agents' threads, and traces go, their runs keep only numbers, and the audit log notes the erasure under the pseudonym.
 
 ## Create the first account
 
-On a self-hosted backend (`SELFHOSTED=1`):
+On a self-hosted backend (`SELFHOSTED=1`, with `PLUGIN_TOKEN` set in the backend and the plugin):
 
 1. In the game, as an operator, run `/allay init`.
 2. The plugin shows a link that works once, for 30 minutes. A new `/allay init` replaces a pending link.
@@ -33,14 +37,14 @@ An owner can also set a new password for anyone on the Accounts page. On a backe
 ## Roles
 
 - **Owners** do everything, other accounts included.
-- **Admins** change settings, players' memories and sessions, and billing.
-- **Viewers** only read.
+- **Admins** change settings and billing, and erase players.
+- **Viewers** only read, and don't see payers' Telegram ids.
 
-Every change lands in the audit log with its old and new value, secrets masked. The API shows only the last four characters of a secret.
+Every change lands in the audit log with its old and new value, secrets masked, kept 365 days. The API shows only the last four characters of a secret.
 
 ## Sessions and sign-in
 
-A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie. Sign-in locks for 15 minutes after 5 wrong passwords for one name, or 10 from one address.
+A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie. Sign-in locks for 15 minutes after 5 wrong passwords for one name, or 10 from one address (an IPv6 /64 counts as one). Behind a proxy, set `TRUSTED_PROXIES`, or every visitor shares the proxy's address.
 
 ## Settings
 
@@ -99,7 +103,8 @@ Each setting keeps the name of the environment variable it was before 5.7. Chang
 |---|---|---|
 | `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund | `150`, `500`, `10000` |
 | `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period's runs may cost, in US dollars (a year's per 30 days) | `0.75`, `3`, `6` |
-| `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key | `20`, `2000`, `4` |
+| `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key, per license | `20`, `2000`, `4` |
+| `BYOK_ACTIVE_RUNS` | Questions at once from all servers with their own key together, so free servers can't take every slot from paying ones | `100` |
 | `STAR_USD` | What a Star brings in US dollars, for the revenue estimates | `0.013` |
 
 ### Telegram (hosted backends only)
@@ -119,5 +124,13 @@ Each setting keeps the name of the environment variable it was before 5.7. Chang
 |---|---|---|
 | `API_URL` | The backend's public address; the Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
 | `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
+
+### Access
+
+| Setting | What it does | Default |
+|---|---|---|
+| `PLUGIN_TOKEN` | Self-hosted: the token every plugin sends as `Authorization: Bearer` (`server.token` in its `config.yml`), at least 24 characters. Without it the backend answers no plugin | unset |
+| `TRUSTED_PROXIES` | Addresses and CIDR ranges of the reverse proxies in front of the backend, comma-separated; only their forwarding headers count | unset: nobody |
+| `CLIENT_IP_HEADER` | The header a trusted proxy puts the client's address in: `x-forwarded-for`, `x-real-ip`, or `cf-connecting-ip` | `x-forwarded-for` |
 
 Next: [Who pays for the model](Who-pays-for-the-model)

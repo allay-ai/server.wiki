@@ -8,7 +8,8 @@ Allay Server is the backend behind [Allay](https://github.com/allay-ai/minecraft
 4. [Who pays for the model](Who-pays-for-the-model): your own key, a subscription, or a self-hosted backend.
 5. [What Allay can do](What-Allay-can-do): the tools, automation agents, buttons, and public questions.
 6. [Memory and traces](Memory-and-traces): what the backend keeps about players, and for how long.
-7. [Troubleshooting](Troubleshooting): error codes and common mistakes.
+7. [Security and privacy](Security-and-privacy): who may call the backend, how servers stay apart, a player's copy and erasure, and moving to a hosted backend.
+8. [Troubleshooting](Troubleshooting): error codes and common mistakes.
 
 ## For developers
 

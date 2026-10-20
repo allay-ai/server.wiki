@@ -2,8 +2,8 @@ The backend is one Bun process with MongoDB and Redis beside it. A question goes
 
 ## A question's way
 
-1. The plugin posts to `/api/v2/chat`. `src/features/chat/` validates the body and opens the SSE stream.
-2. `src/features/billing/gate.ts` decides who pays: the plugin's own key, a license with money left, or the backend's key on a self-hosted backend.
+1. The plugin posts to `/api/v2/chat`. `src/features/auth/caller.ts` identifies the server by its license or `PLUGIN_TOKEN` and names its tenant; `src/features/chat/` validates the body and opens the SSE stream.
+2. `src/features/billing/gate.ts` decides who pays: the plugin's own key, a license with money left, or the backend's key on a self-hosted backend. Limits count per tenant.
 3. `src/agent/` assembles the prompt from `src/prompts/*.md`, the player's memories, and the session, then runs the Mastra agent.
 4. When the model calls a game tool, the bridge in `src/features/chat/` sends a `tool_call` event and waits for the plugin's `POST /api/v2/chat/{run}/tools/{call}`.
 5. Server tools (`search_web`, `exact_calculations`, `remember`, `forget`) run in `src/features/tools/`.
@@ -19,7 +19,9 @@ The bridge keeps pending calls in memory, so the backend runs as one instance.
 | `src/features/chat/` | `POST /api/v2/chat`: the SSE stream and the tool bridge |
 | `src/features/ask`, `src/features/askx` | v1 endpoints; their request and response shapes stay |
 | `src/features/tools/` | Client tool definitions (run by the plugin) and the server tools |
-| `src/features/users/` | Sessions and memories for `/allay new`, `/allay memory`, `/allay forget` |
+| `src/features/users/` | Sessions and memories for `/allay new`, `/allay memory`, `/allay forget`; a player's export and erasure |
+| `src/features/auth/` | Who sent a request, and its tenant |
+| `src/infrastructure/database/migrations.ts` | What runs on start, and the `migrate` command |
 | `src/agent/` | The agent runner, prompt assembly, the session summarizer, askx command validation |
 | `src/prompts/*.md` | The system prompts, bundled into the build |
 | `src/infrastructure/` | Redis sessions, memories in MongoDB, the OpenRouter provider, traces |
@@ -40,7 +42,7 @@ A setting is read through `settings.get(...)` where it's used: the environment f
 
 ## Storage
 
-- **MongoDB:** memories, licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups, and Mastra's traces.
-- **Redis:** chat sessions and their summaries, public and task threads, admin panel sessions.
+- **MongoDB:** memories (by tenant and player), licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups (players as pseudonyms), and Mastra's traces.
+- **Redis:** chat sessions and their summaries, public and task threads, all keyed by tenant first, and admin panel sessions.
 
 Next: [Building from source](Building-from-source)

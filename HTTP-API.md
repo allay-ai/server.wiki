@@ -1,14 +1,10 @@
 The backend speaks two versions of its API. v2 streams the agent's work and is what the Allay plugin uses. v1 returns one JSON answer and stays for the archived Telegram bot and plugins before 2.0. The full contract is [docs/protocol-v2.md](https://github.com/allay-ai/server/blob/master/docs/protocol-v2.md); a Postman collection sits in [postman.json](https://github.com/allay-ai/server/blob/master/postman.json).
 
-## Who pays: the headers
+## Who asks and who pays: the headers
 
-Every question carries one of these:
+Since 6.0 every request but health, a new license, and Telegram's webhook carries `Authorization: Bearer …`: the server's license on a hosted backend, `PLUGIN_TOKEN` on a self-hosted one. Without it the answer is `401`. A server with its own key adds `X-Provider-Key: <key>` and a `provider` block in the body. See [Security and privacy](Security-and-privacy) and [Who pays for the model](Who-pays-for-the-model).
 
-- `Authorization: Bearer <license>` for a subscription.
-- `X-Provider-Key: <key>` plus a `provider` block in the body, for the server's own key.
-- Nothing, on a self-hosted backend (`SELFHOSTED=1`).
-
-See [Who pays for the model](Who-pays-for-the-model).
+Everything about a player is filed under the calling server's tenant: a request reaches only its own server's players, whatever `user_id` it names.
 
 ## v1: one JSON answer
 
@@ -16,7 +12,7 @@ See [Who pays for the model](Who-pays-for-the-model).
 
 ```bash
 curl -X POST https://allay.chat/api/ask \
-  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $LICENSE" -H "Content-Type: application/json" \
   -d '{"question": "How do I craft a diamond pickaxe?", "platform": "telegram", "user_id": "42"}'
 ```
 
@@ -30,7 +26,7 @@ The plugin opens one `POST /api/v2/chat` per question:
 
 ```bash
 curl -N -X POST https://allay.chat/api/v2/chat \
-  -H "Content-Type: application/json" -H "Accept: text/event-stream" \
+  -H "Authorization: Bearer $LICENSE" -H "Content-Type: application/json" -H "Accept: text/event-stream" \
   -d '{"mode": "ask", "message": "what should I do next?", "user_id": "5627dd98-...", "player": {"name": "Steve"}, "tools": ["get_inventory"]}'
 ```
 
@@ -38,7 +34,7 @@ The server answers with Server-Sent Events while the agent works:
 
 1. `start` names the run and the model.
 2. `reasoning` carries pieces of the model's reasoning, when the model exposes it.
-3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`.
+3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`, with the same `Authorization`; another server's result gets `404`.
 4. `tool_status` tells what the agent does right now: reading the inventory, searching the web.
 5. `text` streams the answer as it's written, then `usage` and `done` close the run.
 
@@ -50,12 +46,14 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 
 | Request | What it does |
 |---|---|
-| `GET /api/health` | The name, status, version, and whether billing is on |
+| `GET /api/health` | The name, status, version, and whether billing is on; open to anyone |
+| `GET /api/v2/users/{user_id}` | Everything kept about the player: memories, session, agents' threads, runs |
+| `DELETE /api/v2/users/{user_id}` | Erases the player: memories, session, threads, and traces go; runs keep only numbers |
 | `DELETE /api/v2/users/{user_id}/session` | Clears the player's session; memories stay |
 | `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds, or deletes all of the player's memories |
 | `DELETE /api/v2/users/{user_id}/memories/{id}` | Deletes one memory |
-| `GET`, `POST /api/v2/license` | A subscription's license and its status |
-| `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel |
+| `GET`, `POST /api/v2/license` | A license and its status; `POST` without a license makes one, free and open to anyone |
+| `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel; wants `PLUGIN_TOKEN` |
 | `POST /api/telegram/webhook` | The payment bot's updates |
 | `/api/admin/*` | The admin panel's own API |
 

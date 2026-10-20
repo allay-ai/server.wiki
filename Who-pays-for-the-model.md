@@ -2,13 +2,13 @@ Every answer costs money at the model's provider. A Minecraft server picks who p
 
 ## Your own key (BYOK)
 
-The plugin sends a key for OpenRouter or any OpenAI-compatible API in `X-Provider-Key`, plus the base URL, the model, and a search model.
+The plugin sends a key for OpenRouter or any OpenAI-compatible API in `X-Provider-Key`, plus the base URL, the model, and a search model. On a hosted backend it also sends a license as the server's identity: free, made by the plugin itself on its first question, and paying for nothing.
 
 - The backend uses the key for that one run. It never stores or logs it.
 - The model must call tools. Before a run the backend checks the key and the model, and answers with a clear code (`PROVIDER_AUTH_FAILED`, `MODEL_NOT_FOUND`, `MODEL_NO_TOOLS`) that the plugin explains to operators.
 - Without a search model, the run has no web search.
 
-On a backend with billing on, BYOK is free but limited per server: 20 questions a minute, 2000 a day, and 4 at once. Its base URL must be `https://` and public, so nobody reaches the backend's own network through it.
+On a backend with billing on, BYOK is free but limited per license: 20 questions a minute, 2000 a day, and 4 at once, and all such servers together take at most 100 questions at once. A blocked license can't ask with its own key either. Its base URL must be `https://` and public, and every request to it is checked again and may not redirect, so nobody reaches the backend's own network through it.
 
 The old `X-OpenRouter-Token` header still works, as BYOK on OpenRouter with the backend's models.
 
@@ -30,9 +30,9 @@ The limit counts what the server's questions really cost: the model, web search,
 
 ## A self-hosted backend
 
-Set `SELFHOSTED=1`, and billing is off:
+Set `SELFHOSTED=1` and `PLUGIN_TOKEN`, and billing is off:
 
-- The backend serves every request on its own key. Nobody needs a license or `/allay link`.
+- The backend serves every plugin that sends the token on its own key. Nobody needs a license or `/allay link`.
 - BYOK still works, without limits.
 - The backend takes the plugin's `provider.model` without a key, so a server can give each player tier its own model on the backend's key.
 

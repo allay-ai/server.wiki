@@ -8,6 +8,7 @@
 - [Who pays for the model](Who-pays-for-the-model)
 - [What Allay can do](What-Allay-can-do)
 - [Memory and traces](Memory-and-traces)
+- [Security and privacy](Security-and-privacy)
 - [Troubleshooting](Troubleshooting)
 
 **For developers**

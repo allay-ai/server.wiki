@@ -1,4 +1,4 @@
-The backend keeps three things about players: a session, a lasting memory, and traces of runs. Each lives only as long as it needs to.
+The backend keeps three things about players: a session, a lasting memory, and traces of runs. Each lives only as long as it needs to, and each belongs to one server: the same player on another server is someone else (see [Security and privacy](Security-and-privacy)).
 
 ## The session
 
@@ -20,13 +20,15 @@ The v1 and v2 APIs share the session.
 
 ## The lasting memory
 
-The lasting memory sits in MongoDB and never expires. It holds up to 30 short facts: where the base is, what the player works on, how they like answers. The agent saves them itself and says so.
+The lasting memory sits in MongoDB until the player clears it, or 365 days after their last question. It holds up to 30 short facts: where the base is, what the player works on, how they like answers. The agent saves them itself and says so.
 
 Players manage it with the plugin's commands:
 
 - `/allay new` starts a fresh session; memories stay.
 - `/allay memory` lists the facts; with text, it saves one by hand.
 - `/allay forget` deletes them.
+
+An operator gets a copy of everything about a player, or erases it, with `/allay privacy`.
 
 ## Traces
 
@@ -36,5 +38,6 @@ The backend traces runs into its MongoDB through Mastra's observability: each ru
 - Traces go after 7 days (`TRACE_DAYS`). A trace holds players' questions, so it lives no longer than it needs to.
 - Keys are redacted. A run takes about 150 KB.
 - The admin panel shows only a trace's shape: steps, models, tools and whether they worked, tokens, and timings.
+- Erasing a player deletes the traces of their runs at once.
 
 Next: [Troubleshooting](Troubleshooting)
