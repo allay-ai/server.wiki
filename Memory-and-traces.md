@@ -34,7 +34,7 @@ An operator gets a copy of everything about a player, or erases it, with `/allay
 
 The backend traces runs into its MongoDB through Mastra's observability: each run, each model step (prompt, output, tokens), and each tool call with its arguments and result. Mastra Studio reads them.
 
-- A self-hosted backend traces every run, a hosted one a tenth (`TRACE_SAMPLE`).
+- Every run is traced by default, since 6.4 on hosted backends too (`TRACE_SAMPLE`).
 - Traces go after 7 days (`TRACE_DAYS`). A trace holds players' questions, so it lives no longer than it needs to.
 - Keys are redacted. A run takes about 150 KB.
 - The admin panel shows only a trace's shape: steps, models, tools and whether they worked, tokens, and timings.

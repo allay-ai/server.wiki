@@ -24,11 +24,12 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 | A player's consent: which notice they agreed to, and when | MongoDB | Until the player withdraws it or is erased |
 | A block: the server, the pseudonym, who blocked, and when | MongoDB | Until an admin unblocks the player, even past an erasure |
 | Runs: numbers per question, the player as a pseudonym | MongoDB | 400 days |
+| The player directory: a pseudonym's name, UUID, and operator status per server, from the last question | MongoDB | 400 days after the last question |
 | Days: sums of runs, with the day's pseudonyms | MongoDB | Sums forever; who played, 400 days |
 | Traces: prompts, answers, tool calls | MongoDB | `TRACE_DAYS` (7) |
 | The audit log: who changed what in the panel, from which address | MongoDB | 365 days |
 
-The statistics never hold a player's id or name. Each player shows up as a **pseudonym**, `p_` and 20 hex digits: an HMAC of their id under a key derived from `SECRETS_KEY`. The panel counts and lists players by it; an admin who types a player's UUID into the search finds their pseudonym, but the panel never shows a UUID.
+Runs never hold a player's id or name. Each player shows up there as a **pseudonym**, `p_` and 20 hex digits: an HMAC of their id under a key derived from `SECRETS_KEY`. Since 6.4 a separate player directory maps each pseudonym on a server to the name, UUID, and operator status of the player's last question, and the panel shows those to every role. The panel's operators run the service and need to tell players apart, for support and for erasure on request (GDPR art. 6(1)(f)). A rename shows everywhere at once, and an erasure takes the name off every run. The panel shows players' faces, which the backend fetches from mc-heads.net by UUID (or by name on offline-mode servers) and caches for 6 hours, so viewers' browsers never call a third party.
 
 The backend's log carries run ids and tenants. It never holds a player's name, id, question, or answer, nor a key, a license, or a token. The one code it prints is a hosted backend's first setup code.
 
@@ -42,9 +43,9 @@ Under the GDPR a player may ask what a server keeps about them and have it erase
 
 - **In the game**, an operator runs `/allay privacy export <player>` for a copy and `/allay privacy erase <player>` to erase it; see the plugin's wiki.
 - **Through the API**, `GET /api/v2/users/{id}` returns everything about the player of the calling server, and `DELETE` erases it.
-- **In the panel**, an admin erases a player from their page, or under **Erase a player** on the Players page by server and pseudonym or UUID.
+- **In the panel**, an admin erases a player from their page, or under **Erase a player** on the Players page by server and a player picked by name, or a pseudonym or UUID.
 
-Erasure deletes the player's memories, consent, session, pending outcomes, agents' threads, and the traces of their runs. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too; it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym. A block stays: it holds only the pseudonym, and lifting it with an erasure would let a blocked player back in.
+Erasure deletes the player's name in the directory, memories, consent, session, pending outcomes, agents' threads, and the traces of their runs. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too; it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym. A block stays: it holds only the pseudonym, and lifting it with an erasure would let a blocked player back in.
 
 ## Behind a proxy
 
@@ -64,5 +65,15 @@ A self-hosted backend's data belongs to the tenant `self`. To carry it over to a
    ```
 
 `retag` moves memories (also those from before 6.0, which have no tenant) and runs to the license, and turns players' ids in the statistics into pseudonyms under the hosted backend's key. It does nothing a second time. Settings sealed with the old `SECRETS_KEY` open only with the same key; runs pseudonymised by a 6.0 self-hosted backend keep its pseudonyms, so give both backends the same `SECRETS_KEY`, or dump from 5.x, to keep players' statistics continuous. On a hosted backend, memories without a tenant reach nobody: the log warns about them on start, and `purge-untagged` deletes them.
+
+## Naming players from before 6.4
+
+The player directory fills with each question since 6.4, so a player who hasn't asked since shows as a pseudonym. When you know who they are, give their names and UUIDs (with or without dashes; for online-mode servers Mojang's `https://api.mojang.com/users/profiles/minecraft/<name>` gives a UUID, and the server's `usercache.json` lists everyone who joined) inside the backend's container:
+
+```bash
+bun run dist/application/migrate.js players Steve=8667ba71b85a4004af54457a9734eed7 Alex=ec561538f3fd461daff5086b22154bce
+```
+
+It prints each player's pseudonym and the servers whose runs had them. The runs give the first and last question; a UUID without runs changes nothing, and a name a newer question brought stays.
 
 Next: [What Allay can do](What-Allay-can-do)

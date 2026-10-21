@@ -2,17 +2,17 @@ The backend serves a web admin panel at `/admin`. There you change every setting
 
 ## What the panel shows
 
-- Questions, cost, players, servers, errors, answer times, models, and tools, by day.
+- Questions, cost, players, servers, errors and cancellations, answer times, tokens, web searches, the cost of a question, models, tools, and the busiest players, by day.
 - Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings.
-- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund.
+- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund. **Delete** removes a license and its budget windows; its payments stay. A paid license without a refund sends you to “Refund and revoke” first, and only an owner may delete it anyway, after a warning about the payer's rights and a second agreement.
 
-Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player, nor a player's id or name: players are pseudonyms (see [Security and privacy](Security-and-privacy)). The backend never sends those to the browser, whatever the role.
+Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role. Since 6.4 the panel names players with the name and UUID of their last question and shows their faces (see [Security and privacy](Security-and-privacy)).
 
 Statistics come from a `runs` collection, one document per run with numbers only, kept 400 days, plus daily rollups whose sums stay forever and whose lists of players go after 400 days.
 
 ## Players
 
-The Players page lists players by pseudonym with their questions, cost, language, and last question. Type a player's UUID into the search to find their pseudonym.
+The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search takes the start of a name, a UUID, or a pseudonym. A player's page adds their UUID, operator status, questions by day and by hour, and their kinds of runs, models, and tools.
 
 A player's page has **Actions** for admins, on one server the player asked on:
 
@@ -20,7 +20,7 @@ A player's page has **Actions** for admins, on one server the player asked on:
 - **Block** and **Unblock**: a blocked player gets `PLAYER_BLOCKED` on that server until someone unblocks them. **Blocked players** on the Players page lists every block, erased players too.
 - **Erase**: memories, session, agents' threads, and traces go, and runs keep only numbers.
 
-The backend finds who a pseudonym is among the players who agreed to the notice on that server (everyone who asked since 6.1) or have memories there, and the panel never sees the id. When neither knows them, there's no session to clear, and erasing removes what's left: their runs' ties and traces. **Erase a player** under the list takes a pseudonym or a UUID, for a player who sent theirs. Every action lands in the audit log under the pseudonym.
+The backend finds who a pseudonym is in the player directory (everyone who asked since 6.4), among the players who agreed to the notice on that server (since 6.1), or among those with memories there. When none knows them, there's no session to clear, and erasing removes what's left: their runs' ties and traces. **Erase a player** under the list picks the player by name from that server's players, with face and UUID, and still takes a UUID or a pseudonym typed in. Every action lands in the audit log under the pseudonym.
 
 ## Create the first account
 
@@ -102,7 +102,7 @@ Each setting keeps the name of the environment variable it was before 5.7. Chang
 
 | Setting | What it does | Default |
 |---|---|---|
-| `TRACE_SAMPLE` | The share of runs traced; 0 turns tracing off. After a restart | `1` self-hosted, `0.1` hosted |
+| `TRACE_SAMPLE` | The share of runs traced; 0 turns tracing off. After a restart | `1` |
 | `TRACE_DAYS` | How long traces stay, in days. After a restart | `7` |
 
 ### Billing (hosted backends only)

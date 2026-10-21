@@ -42,7 +42,7 @@ A setting is read through `settings.get(...)` where it's used: the environment f
 
 ## Storage
 
-- **MongoDB:** memories (by tenant and player), licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups (players as pseudonyms), and Mastra's traces.
+- **MongoDB:** memories (by tenant and player), licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups (players as pseudonyms), the player directory that names pseudonyms for the panel, and Mastra's traces.
 - **Redis:** chat sessions and their summaries, public and task threads, all keyed by tenant first, and admin panel sessions.
 
 Next: [Building from source](Building-from-source)

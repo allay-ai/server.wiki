@@ -47,8 +47,8 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 | Request | What it does |
 |---|---|
 | `GET /api/health` | The name, status, version, and whether billing is on; open to anyone |
-| `GET /api/v2/users/{user_id}` | Everything kept about the player: memories, consent, session, agents' threads, runs |
-| `DELETE /api/v2/users/{user_id}` | Erases the player: memories, consent, session, threads, and traces go; runs keep only numbers |
+| `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories, consent, session, agents' threads, runs |
+| `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, consent, session, threads, and traces go; runs keep only numbers |
 | `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 1 }`), or withdraws the player's agreement to the plugin's notice. Since 6.1 |
 | `DELETE /api/v2/users/{user_id}/session` | Clears the player's session; memories stay |
 | `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds, or deletes all of the player's memories |
