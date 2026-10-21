@@ -10,6 +10,10 @@ Nobody sees what players asked, what Allay answered, what tools were given and r
 
 Statistics come from a `runs` collection, one document per run with numbers only, kept 400 days, plus daily rollups whose sums stay forever and whose lists of players go after 400 days.
 
+## Servers
+
+The Servers page lists each Minecraft server by who pays, with the license's name, the address players join with (`server.address` in the plugin's config, Allay 6.4), the game software and version, the plugin's version, questions, players, cost, and the last question. Admins also see the address each server connects from; one marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. A license's page shows the same for each server behind it.
+
 ## Players
 
 The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search takes the start of a name, a UUID, or a pseudonym. A player's page adds their UUID, operator status, questions by day and by hour, and their kinds of runs, models, and tools.
