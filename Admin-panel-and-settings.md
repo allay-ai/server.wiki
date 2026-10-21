@@ -12,7 +12,7 @@ Statistics come from a `runs` collection, one document per run with numbers only
 
 ## Servers
 
-The Servers page lists each Minecraft server by who pays, with the license's name, the address players join with (`server.address` in the plugin's config, Allay 6.4), the game software and version, the plugin's version, questions, players, cost, and the last question. Admins also see the address each server connects from; one marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. A license's page shows the same for each server behind it.
+The Servers page lists each Minecraft server by who pays. Each is headed by the name its owner set (`server.name` in the plugin's config, Allay 6.5; unique on the backend, otherwise the server's random id), then the address players join with (`server.address`, Allay 6.4) past a middle dot, and its MOTD below. It also shows the game software and version, the plugin's version, questions, players, cost, and the last question. Admins also see the address each server connects from; one marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. A license's page shows the same for each server behind it.
 
 ## Players
 

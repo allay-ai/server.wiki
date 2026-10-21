@@ -48,6 +48,7 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 |---|---|
 | `GET /api/health` | The name, status, version, and whether billing is on; open to anyone |
 | `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories, consent, session, agents' threads, runs |
+| `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions. A name another tenant's server holds answers `409 NAME_TAKEN` |
 | `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player's name, UUID, and face |
 | `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, consent, session, threads, and traces go; runs keep only numbers |
 | `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 1 }`), or withdraws the player's agreement to the plugin's notice. Since 6.1 |
