@@ -80,8 +80,8 @@ The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` a
 
 Change the version in `image:`, then run `docker compose up -d`. Read the release notes first: they mark anything that needs a step from you.
 
-From 5.x to 6.0: update the plugin to 6.0 first, add `PLUGIN_TOKEN` to the backend and `server.token` to the plugin, and stop publishing MongoDB and Redis. On its first start the backend files every memory under `self`, replaces players' ids in the statistics with pseudonyms, and drops chat sessions from before 6.0.
+From 5.x to 6.0: update the plugin to 6.0 first, add `PLUGIN_TOKEN` to the backend and `server.token` to the plugin, and stop publishing MongoDB. 6.0 to 6.8.0 bring old data up to date on their first start (memories filed under `self`, pseudonyms in the statistics); 6.9 no longer does, so coming from 5.x, start 6.8.0 once before 6.9.
 
-From 6.7 or earlier to 6.8: the backend needs no Redis anymore. Keep `REDIS_URL` (or `REDIS_HOST`) and the Redis service for the first start: the backend copies players' sessions, pending outcomes, and panel sessions into MongoDB with the time they had left and logs how many. Then remove both from `compose.yaml` and run `docker compose up -d --remove-orphans`. Without that start nothing breaks: players' conversations simply start over, and admins sign in again.
+From 6.7 or earlier: only 6.8.0 moves sessions out of Redis. Start 6.8.0 once with `REDIS_URL` (or `REDIS_HOST`) and Redis still there, then remove both and update; skip it, and players' conversations simply start over and admins sign in again. 6.9 seals players' data with `SECRETS_KEY`: keep that key with your backups, since data sealed under it can't be read with another.
 
 Next: [Environment variables](Environment-variables)
