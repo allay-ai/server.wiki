@@ -42,7 +42,7 @@ Since 6.1 the plugin (Allay 6.1) shows each player a notice before their first q
 
 Under the GDPR a player may ask what a server keeps about them and have it erased.
 
-- **In the game**, an operator runs `/allay privacy export <player>` for a copy and `/allay privacy erase <player>` to erase it; see the plugin's wiki. Both also cover what the plugin keeps on the game server, the player's notes and deaths (plugin 6.6+); the backend never sees those files.
+- **In the game**, an operator runs `/allay privacy export <player>` for a copy and `/allay privacy erase <player>` to erase it; see the plugin's wiki. Both also cover what the plugin keeps on the game server, the player's settings, time zone, notes, goals, and deaths (plugin 6.6+); the backend never sees those files.
 - **Through the API**, `GET /api/v2/users/{id}` returns everything about the player of the calling server, and `DELETE` erases it.
 - **In the panel**, an admin erases a player from their page, or under **Erase a player** on the Players page by server and a player picked by name, or a pseudonym or UUID.
 
