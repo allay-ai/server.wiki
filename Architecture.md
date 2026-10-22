@@ -6,8 +6,8 @@ The backend is one Bun process with MongoDB beside it. A question goes through i
 2. `src/features/billing/gate.ts` decides who pays: the plugin's own key, a license with money left, or the backend's key on a self-hosted backend. Limits count per tenant.
 3. `src/agent/` assembles the prompt from `src/prompts/*.md`, the player's memories, and the session, then runs the Mastra agent.
 4. When the model calls a game tool, the bridge in `src/features/chat/` sends a `tool_call` event and waits for the plugin's `POST /api/v2/chat/{run}/tools/{call}`.
-5. Server tools (`search_web`, `exact_calculations`, `remember`, `forget`) run in `src/features/tools/`.
-6. The answer streams back. Afterwards the session is saved to MongoDB, folded into a summary when it grows too long, and the run's numbers land in MongoDB.
+5. Server tools (`search_web`, `exact_calculations`, `memories`) run in `src/features/tools/`, and `get_locations` adds the death history from MongoDB.
+6. The answer streams back. Afterwards the session is saved to MongoDB, sealed, folded into a summary when it grows too long, and the run's numbers land in MongoDB.
 
 The bridge keeps pending calls in memory, so the backend runs as one instance.
 
@@ -24,7 +24,7 @@ The bridge keeps pending calls in memory, so the backend runs as one instance.
 | `src/infrastructure/database/migrations.ts` | What runs on start, and the `migrate` command |
 | `src/agent/` | The agent runner, prompt assembly, the session summarizer, askx command validation |
 | `src/prompts/*.md` | The system prompts, bundled into the build |
-| `src/infrastructure/` | Sessions and memories in MongoDB, the OpenRouter provider, traces |
+| `src/infrastructure/` | Sessions, memories, deaths, players' state, and export links in MongoDB, sealed by `crypto/data.ts`; the OpenRouter provider; traces, sealed by `observability/sealing.ts` |
 | `src/features/billing/`, `src/infrastructure/billing/` | Who pays, plans, licenses, budget windows, payments |
 | `src/features/telegram/` | The payment bot: Stars invoices, payments, renewals, refunds |
 | `src/features/settings/` | Every setting with its type, bounds, and default (`settings.definitions.ts`) |
@@ -42,11 +42,9 @@ A setting is read through `settings.get(...)` where it's used: the environment f
 
 ## Storage
 
-MongoDB holds everything:
+Everything is in MongoDB (since 6.8; Redis before):
 
-- memories (by tenant and player), licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups (players as pseudonyms), the player directory that names pseudonyms for the panel, and Mastra's traces;
-- chat sessions with their summaries, public and task threads (`sessions`, keyed by tenant first), automations' outcomes (`session_outcomes`), and admin panel sessions (`admin_sessions`, by the digest of the cookie). Each expires exactly at its `expires_at`: reads ignore and delete what's past it, and TTL indexes clean up the rest.
-
-Before 6.8 sessions lived in Redis. A backend that still has `REDIS_URL` or `REDIS_HOST` copies them into MongoDB once on its first start, with the time they had left, and never reads Redis again.
+- **Players' data, sealed** (since 6.9): chat sessions and their summaries, public and task threads (keyed by tenant first), memories and places, deaths, players' state, and the words in Mastra's traces.
+- **In the clear:** licenses and payments, admin accounts, panel sessions (by the cookie's digest), the audit log, stored settings (their secrets sealed), the `runs` collection with its rollups (players as pseudonyms), the player directory that names pseudonyms for the panel, consents, and export links (by the token's digest).
 
 Next: [Building from source](Building-from-source)

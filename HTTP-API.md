@@ -2,7 +2,7 @@ The backend speaks two versions of its API. v2 streams the agent's work and is w
 
 ## Who asks and who pays: the headers
 
-Since 6.0 every request but health, a new license, and Telegram's webhook carries `Authorization: Bearer …`: the server's license on a hosted backend, `PLUGIN_TOKEN` on a self-hosted one. Without it the answer is `401`. A server with its own key adds `X-Provider-Key: <key>` and a `provider` block in the body. See [Security and privacy](Security-and-privacy) and [Who pays for the model](Who-pays-for-the-model).
+Since 6.0 every request but health, a new license, a player's copy by link, and Telegram's webhook carries `Authorization: Bearer …`: the server's license on a hosted backend, `PLUGIN_TOKEN` on a self-hosted one. Without it the answer is `401`. A server with its own key adds `X-Provider-Key: <key>` and a `provider` block in the body. See [Security and privacy](Security-and-privacy) and [Who pays for the model](Who-pays-for-the-model).
 
 Everything about a player is filed under the calling server's tenant: a request reaches only its own server's players, whatever `user_id` it names.
 
@@ -46,14 +46,18 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 
 | Request | What it does |
 |---|---|
-| `GET /api/health` | The name, status, version, and whether billing is on; open to anyone |
-| `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories, consent, session, agents' threads, runs |
+| `GET /api/health` | The name, status, version, whether billing is on, and since 6.9 the privacy policy's revision; open to anyone |
+| `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories and places, deaths, state, consent, session, agents' threads, runs |
+| `POST /api/v2/users/{user_id}/export` | A link to that copy, good for 24 hours. Since 6.9 |
+| `GET /api/v2/exports/{token}` | The copy as a JSON file; the link is the key, so no `Authorization`. Since 6.9 |
+| `POST /api/v2/users/{user_id}/deaths` | The plugin reports a death: when, where, the cause, the drops. Since 6.9 |
+| `GET`, `PUT /api/v2/users/{user_id}/state` | The plugin's state for the player: time zone, settings, goals, at most 32 KB. Since 6.9 |
 | `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions. A name another tenant's server holds answers `409 NAME_TAKEN` |
 | `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player's name, UUID, and face |
-| `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, consent, session, threads, and traces go; runs keep only numbers |
-| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 1 }`), or withdraws the player's agreement to the plugin's notice. Since 6.1 |
+| `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go; runs keep only numbers |
+| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true }`), or withdraws the player's agreement to the plugin's notice. Since 6.1; the hash of the notice, the policy's revision, and the age answer since 6.9 |
 | `DELETE /api/v2/users/{user_id}/session` | Clears the player's session; memories stay |
-| `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds, or deletes all of the player's memories |
+| `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds (with a `place` since 6.9), or deletes all of the player's memories |
 | `DELETE /api/v2/users/{user_id}/memories/{id}` | Deletes one memory |
 | `GET`, `POST /api/v2/license` | A license and its status; `POST` without a license makes one, free and open to anyone |
 | `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel; wants `PLUGIN_TOKEN` |

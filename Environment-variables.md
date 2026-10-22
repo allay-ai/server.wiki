@@ -11,13 +11,12 @@ The environment holds only what the backend can't start without. Everything else
 
 | Variable | What it does | Default |
 |---|---|---|
-| `REDIS_URL` | Only for the move from a backend before 6.8: where its Redis lives, like `redis://:password@allay-redis:6379/0`. The first start copies the sessions into MongoDB; then remove it and Redis | – |
 | `SELFHOSTED` | `1` turns billing off: your plugins run on this backend's key, and `/allay init` sets up the panel. See [Who pays for the model](Who-pays-for-the-model) | unset, so billing is on |
 | `PLUGIN_TOKEN` | Self-hosted: the token every plugin sends as `server.token`, at least 24 characters. Without it the backend answers no plugin. A setting too, but `/allay init` needs it before the panel exists | unset |
-| `SECRETS_KEY` | Any string. It seals the secrets you save in the panel (keys, the bot token) with AES-GCM, and keys the players' pseudonyms in the statistics | unset: the backend makes a key in `/data/secrets.key` |
+| `SECRETS_KEY` | Any string. It seals the secrets you save in the panel (keys, the bot token) with AES-GCM, keys the players' pseudonyms in the statistics, and since 6.9 seals players' data: memories, deaths, state, sessions, and traces' words. Keep it safe and never change it: a new key opens none of what was sealed before | unset: the backend makes a key in `/data/secrets.key` |
 | `PUBLIC_URL` | The address people open in a browser, with any path prefix. A setting, but set it here on the first start so the setup link points to your backend | `API_URL`, which is `https://allay.chat` |
 
-Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies with the container, and the secrets saved in the panel die with it.
+Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies with the container, and the secrets saved in the panel and every player's sealed data die with it.
 
 ## Optional
 

@@ -4,7 +4,7 @@
 - **Mastra**: the agent, tools, streaming, and observability, on top of the **AI SDK**.
 - **@openrouter/ai-sdk-provider** and **@ai-sdk/openai-compatible**: OpenRouter and any OpenAI-compatible API.
 - **zod**: request and tool schemas.
-- **MongoDB** with **Mongoose**: sessions, memories, licenses, settings, statistics, and traces.
+- **MongoDB** with **Mongoose**: sessions, memories, deaths, players' state, licenses, settings, statistics, and traces.
 - **math.js**: exact calculations in a worker.
 - **tslog**: structured logging.
 - **React**, **Vite**, **shadcn/ui**, **TanStack Router and Query**, **Recharts**, and **react-i18next**: the admin panel.

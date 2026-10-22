@@ -11,7 +11,7 @@ Make a folder and put this file in it. Replace the version and every `change-me`
 ```yaml
 services:
   allay:
-    image: ghcr.io/allay-ai/server:6.0.0
+    image: ghcr.io/allay-ai/server:6.9.0
     restart: unless-stopped
     depends_on: [allay-mongo]
     # This machine only. Another machine reaches it through a reverse proxy with TLS.
@@ -23,7 +23,7 @@ services:
       SELFHOSTED: "1"
       # The plugin sends this as server.token; without it the backend answers no plugin. 24 characters or more.
       PLUGIN_TOKEN: change-me-plugin-token
-      # Seals the keys you save in the admin panel. Keep it with your other secrets.
+      # Seals the keys you save in the admin panel and players' data in MongoDB. Keep it with your other secrets, and never change it.
       SECRETS_KEY: change-me
       # The address you open in a browser; the panel's setup link starts here.
       PUBLIC_URL: http://localhost:3000
@@ -40,7 +40,7 @@ volumes:
   mongo:
 ```
 
-MongoDB keeps everything: players' memories and sessions and the panel's data, so back its volume up. It needs version 8.0 or later. It publishes no port: only the backend reaches it, inside the Compose network, and it wants its password. MongoDB takes its user only on the first start of an empty volume; for a volume from before, add the user with `mongosh` first.
+MongoDB keeps everything: players' memories, deaths, sessions, and the panel's data, sealed with `SECRETS_KEY` since 6.9. It needs version 8.0 or later, publishes no port (only the backend reaches it, inside the Compose network), and wants its password. Since 6.8 there's no Redis. MongoDB takes its user only on the first start of an empty volume; for a volume from before, add the user with `mongosh` first.
 
 ## 3. Start it
 

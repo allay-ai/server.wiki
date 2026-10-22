@@ -11,7 +11,7 @@ The plugin runs game tools and sends the results back. The agent can:
 - Read a redstone machine and the faults the game's rules make certain (`inspect_redstone`).
 - List the server's plugins with versions (`get_server`), so a question about graves or land claims gets an answer for the plugin that really runs.
 
-The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `notes` adds, finds, and deletes notes; `inventory` gives the overview, what needs repair, food, or brewing supplies; `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so older plugins keep working.
+The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `notes` adds, finds, and deletes notes on plugins before 6.7; `inventory` gives the overview, what needs repair, food, or brewing supplies; `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so older plugins keep working.
 
 ## It keeps to what the player may know
 
@@ -26,7 +26,7 @@ The model sees fewer tools than the plugin runs, so it picks the right one more 
 - Points the compass and draws a particle trail to a spot or a player, as long as the walk needs.
 - Draws glowing boxes, ghost blocks, and labels only the asker sees (`show_marks`): the chests that hold what they look for, ghost torches on dark spots.
 - Draws any build up to 20×15×20 as ghosts the player builds into, layer by layer (`show_draft`).
-- Sorts the inventory, sets reminders, and keeps a notebook. A note pinned to a place (“a villager here sells arrows”) turns up later from a loose question.
+- Sorts the inventory, sets reminders, and remembers places. A place saved where the player stands (“a villager here sells arrows”) turns up later from a loose question, with the way there.
 - Puts buttons under the answer: options, a next question, the way to coordinates, coordinates to copy, brewing steps, the anvil plan, and the recipe, enchanting, and villager windows.
 - Writes long answers into a book (`write_book`) and sets goals like “collect 16 diamonds” as a bar at the top of the screen.
 
@@ -46,7 +46,7 @@ Three tools run on the backend itself:
 
 - `search_web` searches the web. With `PERPLEXITY_API_KEY` it asks Perplexity's Search API and reads up to five pages, in about a second for $0.005. Without it, and for servers with their own key, a search model answers. The agent decides when a search is worth it.
 - `exact_calculations` evaluates expressions with [math.js](https://mathjs.org) at 64 significant digits: stacks, Nether coordinates, XP, unit conversions. Each expression runs in a worker for at most a second.
-- `remember` and `forget` keep a lasting memory about the player.
+- `memories` keeps a lasting memory about the player: facts, and since 6.9 places with their coordinates, found again by meaning or by distance.
 
 ## It knows Allay and the player's time
 
@@ -57,6 +57,6 @@ Three tools run on the backend itself:
 
 ## Public questions
 
-A question from `/askall` reaches every player online, and so does the answer. The agent doesn't reveal the asker's coordinates, notes, or memories, and the run goes without a book or the locator bar. Every player gets the buttons under a public answer.
+A question from `/askall` reaches every player online, and so does the answer. The agent doesn't reveal the asker's coordinates or memories, and the run goes without a book or the locator bar. Every player gets the buttons under a public answer.
 
 Next: [Memory and traces](Memory-and-traces)
