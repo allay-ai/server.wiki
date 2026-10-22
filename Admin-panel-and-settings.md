@@ -1,22 +1,29 @@
-The backend serves a web admin panel at `/admin`. There you change every setting, manage admin accounts, and see what the backend does.
+The backend serves a web admin panel, Allay Room, at `/admin`. There you change every setting, manage admin accounts, and see what the backend does. On a self-hosted backend its sidebar links the project's source, issues, discussions, and releases.
 
 ## What the panel shows
 
 - Questions, cost, players, servers, errors and cancellations, answer times, tokens, web searches, the cost of a question, models, tools, and the busiest players, by day.
-- Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings. Since 6.9 the words in a trace are sealed; an owner opens one run with **Show text** to look into a reported problem, and every look lands in the audit log.
+- Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings, with the player and the server it ran on. Since 6.9 the words in a trace are sealed; an owner opens one run with **Show text** on its page to look into a reported problem, after a confirmation, and every look lands in the audit log.
+- The audit log, filtered by area (accounts, settings, players, licenses, payments, opened runs) and by who, with each change as its old and new value.
 - With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund. **Delete** removes a license and its budget windows; its payments stay. A paid license without a refund sends you to “Refund and revoke” first, and only an owner may delete it anyway, after a warning about the payer's rights and a second agreement.
 
 Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role. Since 6.4 the panel names players with the name and UUID of their last question and shows their faces (see [Security and privacy](Security-and-privacy)).
 
-Statistics come from a `runs` collection, one document per run with numbers only, kept 400 days, plus daily rollups whose sums stay forever and whose lists of players go after 400 days.
+Statistics come from a `runs` collection, one document per run with numbers only, kept 730 days, plus daily rollups whose sums stay forever and whose lists of players go after 730 days.
 
 ## Servers
 
-The Servers page lists each Minecraft server by who pays. Each is headed by the name its owner set (`server.name` in the plugin's config, Allay 6.5; unique on the backend, otherwise the server's random id), then the address players join with (`server.address`, Allay 6.4) past a middle dot, and its MOTD below. It also shows the game software and version, the plugin's version, questions, players, cost, and the last question. Admins also see the address each server connects from; one marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. A license's page shows the same for each server behind it.
+The Servers page lists each Minecraft server with its name (`server.name` in the plugin's config, Allay 6.5; unique on the backend), its domain (`server.address`, Allay 6.4), its license, the game software and the plugin's version (Runtime), questions, and when it was last used. Admins also see the IP it connects from; one marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. Tables never show a MOTD.
+
+Clicking a server opens its page (`GET /api/admin/servers/{tenant}/{server id}`): its details and MOTD, its license as a button, every player who asked there, and its newest runs. A run names its server as a button too.
+
+## Licenses
+
+With billing on, the Licenses page lists each license with its name, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows what's left of the budget now, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**), **Access** (block, refund and revoke), and **Delete**. An owner edits the license's name and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`).
 
 ## Players
 
-The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search takes the start of a name, a UUID, or a pseudonym. A player's page adds their UUID, operator status, questions by day and by hour, and their kinds of runs, models, and tools.
+The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search is a dropdown: it takes the start of a name, a UUID, or a pseudonym, picking a player opens them, and Enter filters the table. A player's page adds their UUID, operator status, every server they asked on with their own numbers there, questions by day and by hour, and their kinds of runs, models, and tools.
 
 A player's page has **Actions** for admins, on one server the player asked on:
 
@@ -24,7 +31,7 @@ A player's page has **Actions** for admins, on one server the player asked on:
 - **Block** and **Unblock**: a blocked player gets `PLAYER_BLOCKED` on that server until someone unblocks them. **Blocked players** on the Players page lists every block, erased players too.
 - **Erase**: memories, deaths, the player's state, session, agents' threads, and traces go, and runs keep only numbers.
 
-The backend finds who a pseudonym is in the player directory (everyone who asked since 6.4), among the players who agreed to the notice on that server (since 6.1), or among those with memories there. When none knows them, there's no session to clear, and erasing removes what's left: their runs' ties and traces. **Erase a player** under the list picks the player by name from that server's players, with face and UUID, and still takes a UUID or a pseudonym typed in. Every action lands in the audit log under the pseudonym.
+The backend finds who a pseudonym is in the player directory (everyone who asked since 6.4), among the players who agreed to the notice on that server (since 6.1), or among those with memories there. When none knows them, there's no session to clear, and erasing removes what's left: their runs' ties and traces. **Erase a player** under the list picks the player by name from every server's players, with face, UUID, and server, and still takes a UUID or a pseudonym typed in, with the server to erase them on. Every action lands in the audit log under the pseudonym.
 
 ## Create the first account
 
@@ -44,7 +51,7 @@ With `ADMIN_USERNAME` and `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`) in the env
 2. This time the link opens a recovery page, with the same rules: once, for 30 minutes.
 3. Enter your name and a new password. Every other session of that account ends, and the audit log notes it.
 
-An owner can also set a new password for anyone on the Accounts page. On a backend with billing on, that's the only way back. The environment's admin is the last resort: its password lives in `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH`, never in the panel.
+An owner can also set a new password for anyone on the Accounts page, typed or made with **Generate** (20 random characters, shown and copied to give to the person). On a backend with billing on, that's the only way back. The environment's admin is the last resort: its password lives in `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH`, never in the panel.
 
 ## Roles
 
@@ -60,7 +67,7 @@ A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie
 
 ## Settings
 
-Each setting keeps the name of the environment variable it was before 5.7. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing and Telegram groups.
+Each setting shows a plain name next to the name of the environment variable it was before 5.7. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing and Telegram groups. The model field marks the recommended model and offers it in one click. The environment card shows where the secrets key comes from with its last four characters, never more.
 
 ### Model
 
