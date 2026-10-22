@@ -1,4 +1,4 @@
-The backend is one Bun process with MongoDB and Redis beside it. A question goes through it like this.
+The backend is one Bun process with MongoDB beside it. A question goes through it like this.
 
 ## A question's way
 
@@ -7,7 +7,7 @@ The backend is one Bun process with MongoDB and Redis beside it. A question goes
 3. `src/agent/` assembles the prompt from `src/prompts/*.md`, the player's memories, and the session, then runs the Mastra agent.
 4. When the model calls a game tool, the bridge in `src/features/chat/` sends a `tool_call` event and waits for the plugin's `POST /api/v2/chat/{run}/tools/{call}`.
 5. Server tools (`search_web`, `exact_calculations`, `remember`, `forget`) run in `src/features/tools/`.
-6. The answer streams back. Afterwards the session is saved to Redis, folded into a summary when it grows too long, and the run's numbers land in MongoDB.
+6. The answer streams back. Afterwards the session is saved to MongoDB, folded into a summary when it grows too long, and the run's numbers land in MongoDB.
 
 The bridge keeps pending calls in memory, so the backend runs as one instance.
 
@@ -24,7 +24,7 @@ The bridge keeps pending calls in memory, so the backend runs as one instance.
 | `src/infrastructure/database/migrations.ts` | What runs on start, and the `migrate` command |
 | `src/agent/` | The agent runner, prompt assembly, the session summarizer, askx command validation |
 | `src/prompts/*.md` | The system prompts, bundled into the build |
-| `src/infrastructure/` | Redis sessions, memories in MongoDB, the OpenRouter provider, traces |
+| `src/infrastructure/` | Sessions and memories in MongoDB, the OpenRouter provider, traces |
 | `src/features/billing/`, `src/infrastructure/billing/` | Who pays, plans, licenses, budget windows, payments |
 | `src/features/telegram/` | The payment bot: Stars invoices, payments, renewals, refunds |
 | `src/features/settings/` | Every setting with its type, bounds, and default (`settings.definitions.ts`) |
@@ -42,7 +42,11 @@ A setting is read through `settings.get(...)` where it's used: the environment f
 
 ## Storage
 
-- **MongoDB:** memories (by tenant and player), licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups (players as pseudonyms), the player directory that names pseudonyms for the panel, and Mastra's traces.
-- **Redis:** chat sessions and their summaries, public and task threads, all keyed by tenant first, and admin panel sessions.
+MongoDB holds everything:
+
+- memories (by tenant and player), licenses and payments, admin accounts and the audit log, stored settings, the `runs` collection with its rollups (players as pseudonyms), the player directory that names pseudonyms for the panel, and Mastra's traces;
+- chat sessions with their summaries, public and task threads (`sessions`, keyed by tenant first), automations' outcomes (`session_outcomes`), and admin panel sessions (`admin_sessions`, by the digest of the cookie). Each expires exactly at its `expires_at`: reads ignore and delete what's past it, and TTL indexes clean up the rest.
+
+Before 6.8 sessions lived in Redis. A backend that still has `REDIS_URL` or `REDIS_HOST` copies them into MongoDB once on its first start, with the time they had left, and never reads Redis again.
 
 Next: [Building from source](Building-from-source)

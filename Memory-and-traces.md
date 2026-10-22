@@ -2,7 +2,7 @@ The backend keeps three things about players: a session, a lasting memory, and t
 
 ## The session
 
-Each player has a session in Redis, kept 24 hours after the last question (`CHAT_TTL_SECONDS`).
+Each player has a session in MongoDB, kept 24 hours after the last question (`CHAT_TTL_SECONDS`).
 
 - It holds whole exchanges: the question, the tool calls with their results, and the answer. A follow-up like “how many were in that chest?” needs no second call.
 - Once a session passes about 32 000 tokens or 100 exchanges, everything but the newest 12 000 tokens (at least 2 exchanges, at most 30) folds into a summary of up to 3000 characters. The fold runs after the answer, so the player doesn't wait.

@@ -4,8 +4,7 @@
 - **Mastra**: the agent, tools, streaming, and observability, on top of the **AI SDK**.
 - **@openrouter/ai-sdk-provider** and **@ai-sdk/openai-compatible**: OpenRouter and any OpenAI-compatible API.
 - **zod**: request and tool schemas.
-- **MongoDB** with **Mongoose**: memories, licenses, settings, statistics, and traces.
-- **Redis**: chat sessions, through Bun's own client.
+- **MongoDB** with **Mongoose**: sessions, memories, licenses, settings, statistics, and traces.
 - **math.js**: exact calculations in a worker.
 - **tslog**: structured logging.
 - **React**, **Vite**, **shadcn/ui**, **TanStack Router and Query**, **Recharts**, and **react-i18next**: the admin panel.
@@ -23,7 +22,7 @@
 ## Checking a change
 
 1. `bun test` and `bun run typecheck`.
-2. Build the image and start it with MongoDB and Redis; `GET /api/health` answers with the version.
+2. Build the image and start it with MongoDB; `GET /api/health` answers with the version.
 3. For a change to the agent or its tools, ask one real question through the plugin's protocol.
 4. For a panel change, run `bunx tsc -b && bunx vite build` in `admin/`, then sign in through the image in a browser: setup, a settings change, sign-out, and the 360 px width.
 

@@ -11,7 +11,7 @@ The environment holds only what the backend can't start without. Everything else
 
 | Variable | What it does | Default |
 |---|---|---|
-| `REDIS_URL` | Where Redis lives, like `redis://:password@allay-redis:6379/0` | `redis://localhost:6379` |
+| `REDIS_URL` | Only for the move from a backend before 6.8: where its Redis lives, like `redis://:password@allay-redis:6379/0`. The first start copies the sessions into MongoDB; then remove it and Redis | – |
 | `SELFHOSTED` | `1` turns billing off: your plugins run on this backend's key, and `/allay init` sets up the panel. See [Who pays for the model](Who-pays-for-the-model) | unset, so billing is on |
 | `PLUGIN_TOKEN` | Self-hosted: the token every plugin sends as `server.token`, at least 24 characters. Without it the backend answers no plugin. A setting too, but `/allay init` needs it before the panel exists | unset |
 | `SECRETS_KEY` | Any string. It seals the secrets you save in the panel (keys, the bot token) with AES-GCM, and keys the players' pseudonyms in the statistics | unset: the backend makes a key in `/data/secrets.key` |

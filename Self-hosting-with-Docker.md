@@ -13,13 +13,12 @@ services:
   allay:
     image: ghcr.io/allay-ai/server:6.0.0
     restart: unless-stopped
-    depends_on: [allay-mongo, allay-redis]
+    depends_on: [allay-mongo]
     # This machine only. Another machine reaches it through a reverse proxy with TLS.
     ports: ["127.0.0.1:3000:3000"]
     environment:
       MONGODB_URI: mongodb://allay:change-me-mongo@allay-mongo:27017/?authSource=admin
       MONGODB_DATABASE: allay
-      REDIS_URL: redis://:change-me-redis@allay-redis:6379
       # Your own backend: no subscriptions, your plugins run on your key.
       SELFHOSTED: "1"
       # The plugin sends this as server.token; without it the backend answers no plugin. 24 characters or more.
@@ -37,18 +36,11 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: change-me-mongo
     volumes: [mongo:/data/db]
 
-  allay-redis:
-    image: redis:8-alpine
-    restart: unless-stopped
-    command: ["redis-server", "--save", "60", "1", "--requirepass", "change-me-redis"]
-    volumes: [redis:/data]
-
 volumes:
   mongo:
-  redis:
 ```
 
-MongoDB keeps players' memories and the panel's data, so its volume matters most. Redis keeps chat sessions, which expire within a day anyway. Both need version 8.0 or later. Neither publishes a port: only the backend reaches them, inside the Compose network, and both want their passwords. MongoDB takes its user only on the first start of an empty volume; for a volume from before, add the user with `mongosh` first.
+MongoDB keeps everything: players' memories and sessions and the panel's data, so back its volume up. It needs version 8.0 or later. It publishes no port: only the backend reaches it, inside the Compose network, and it wants its password. MongoDB takes its user only on the first start of an empty volume; for a volume from before, add the user with `mongosh` first.
 
 ## 3. Start it
 
@@ -89,5 +81,7 @@ The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` a
 Change the version in `image:`, then run `docker compose up -d`. Read the release notes first: they mark anything that needs a step from you.
 
 From 5.x to 6.0: update the plugin to 6.0 first, add `PLUGIN_TOKEN` to the backend and `server.token` to the plugin, and stop publishing MongoDB and Redis. On its first start the backend files every memory under `self`, replaces players' ids in the statistics with pseudonyms, and drops chat sessions from before 6.0.
+
+From 6.7 or earlier to 6.8: the backend needs no Redis anymore. Keep `REDIS_URL` (or `REDIS_HOST`) and the Redis service for the first start: the backend copies players' sessions, pending outcomes, and panel sessions into MongoDB with the time they had left and logs how many. Then remove both from `compose.yaml` and run `docker compose up -d --remove-orphans`. Without that start nothing breaks: players' conversations simply start over, and admins sign in again.
 
 Next: [Environment variables](Environment-variables)

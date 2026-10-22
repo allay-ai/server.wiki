@@ -17,9 +17,9 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 
 | What | Where | How long |
 |---|---|---|
-| The session: questions, tool results, answers, and a summary | Redis | 24 hours after the last question (`CHAT_TTL_SECONDS`) |
-| A server's public thread | Redis | 2 hours after the last public question |
-| An automation agent's thread, and how its tasks ended | Redis | 2 hours after its last wake; outcomes until the next question |
+| The session: questions, tool results, answers, and a summary | MongoDB | 24 hours after the last question (`CHAT_TTL_SECONDS`) |
+| A server's public thread | MongoDB | 2 hours after the last public question |
+| An automation agent's thread, and how its tasks ended | MongoDB | 2 hours after its last wake; outcomes until the next question |
 | Memories: up to 30 short facts | MongoDB | Until the player forgets them, or 365 days after their last question |
 | A player's consent: which notice they agreed to, and when | MongoDB | Until the player withdraws it or is erased |
 | A block: the server, the pseudonym, who blocked, and when | MongoDB | Until an admin unblocks the player, even past an erasure |
@@ -56,7 +56,7 @@ The backend sees a proxy's address, not the player's. Set `TRUSTED_PROXIES` to y
 
 A self-hosted backend's data belongs to the tenant `self`. To carry it over to a license on a hosted backend:
 
-1. Dump the self-hosted MongoDB and restore the collections you want into the hosted one: `memories`, `runs`, `run_days`, and, when the hosted backend is the same operator's, `settings`, `admin_accounts`, `admin_audit`, and Mastra's `mastra_ai_spans`. Redis sessions don't move; they expire within a day anyway.
+1. Dump the self-hosted MongoDB and restore the collections you want into the hosted one: `memories`, `runs`, `run_days`, and, when the hosted backend is the same operator's, `settings`, `admin_accounts`, `admin_audit`, and Mastra's `mastra_ai_spans`. Sessions don't move; they expire within a day anyway.
 2. Inside the hosted backend's container, check and move:
 
    ```bash

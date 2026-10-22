@@ -1,4 +1,4 @@
-You need Bun 1.4.3 or later (older Bun crashes on bson from Mongoose 9) and Docker for MongoDB and Redis.
+You need Bun 1.4.3 or later (older Bun crashes on bson from Mongoose 9) and Docker for MongoDB.
 
 ## 1. Get the code
 
@@ -28,7 +28,7 @@ curl http://localhost:3000/api/health
 
 Put your own `OPENROUTER_API_KEY` into `.env.dev` for real answers, or save it in the panel. Never commit it.
 
-To run the code on your machine instead, start MongoDB and Redis, set `MONGODB_URI`, `MONGODB_DATABASE`, and `REDIS_URL`, and run `bun run dev`.
+To run the code on your machine instead, start MongoDB, set `MONGODB_URI` and `MONGODB_DATABASE`, and run `bun run dev`.
 
 ## 4. Build the admin panel
 
@@ -46,7 +46,7 @@ The backend serves the built panel at `/admin`.
 docker build -t allay-server:check .
 ```
 
-The image is what ships. Start it with MongoDB and Redis and `GET /api/health`: it answers with the version, `dev` when no `APP_VERSION` build argument was passed.
+The image is what ships. Start it with MongoDB and `GET /api/health`: it answers with the version, `dev` when no `APP_VERSION` build argument was passed.
 
 `bun run build` bundles `src/features/tools/calc.worker.ts` next to the entrypoint, since `exact_calculations` runs in that worker.
 
