@@ -46,7 +46,7 @@ The backend traces runs into its MongoDB through Mastra's observability: each ru
 - Traces go after 30 days (`TRACE_DAYS`; 7 before 6.9).
 - Since 6.9 a trace's prompts, answers, tool data, and error texts are sealed before they're written. The model, tokens, steps, and whether each one worked stay readable for the statistics.
 - Keys are redacted. A run takes about 150 KB.
-- The admin panel shows only a trace's shape. An owner can open one run's words to look into a problem a player or server reported (“Show text”); each look goes to the audit log, as does `bun run dist/application/reveal.js <run id>` in the container.
+- The admin panel shows only a trace's shape. An owner can open one run's words to look into a problem a player or server reported (“Show text”), after writing why (10–500 characters); each look goes to the audit log with the reason, as does `bun run dist/application/reveal.js <run id> --reason "…"` in the container. The environment's account, which scripts use, can't open runs.
 - Erasing a player deletes the traces of their runs at once.
 
 ## How it's sealed

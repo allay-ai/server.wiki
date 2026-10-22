@@ -21,6 +21,8 @@ Clicking a server opens its page (`GET /api/admin/servers/{tenant}/{server id}`)
 
 With billing on, the Licenses page lists each license with its name, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows what's left of the budget now, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**), **Access** (block, refund and revoke), and **Delete**. An owner edits the license's name and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`).
 
+**Notify license holders**, an owner's button on the Licenses page, sends one text through the bot to every license's Telegram chat, 20 a second (`POST /api/admin/licenses/notify` with `{ text, licenses? }`, up to 3000 characters, optionally only the listed licenses). It answers how many got it, failed, or have no chat yet, and the audit log keeps the counts, not the text. Use it for a breach notice the servers' owners must get without delay (GDPR art. 33(2)).
+
 ## Players
 
 The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search is a dropdown: it takes the start of a name, a UUID, or a pseudonym, picking a player opens them, and Enter filters the table. A player's page adds their UUID, operator status, every server they asked on with their own numbers there, questions by day and by hour, and their kinds of runs, models, and tools.
@@ -57,7 +59,7 @@ An owner can also set a new password for anyone on the Accounts page, typed or m
 
 - **Owners** do everything, other accounts included.
 - **Admins** change settings and billing, and clear, block, and erase players.
-- **Viewers** only read, and don't see payers' Telegram ids.
+- **Viewers** only read: pseudonyms and numbers, without players' names, faces, or ids (since 6.9), and without payers' Telegram ids.
 
 Every change lands in the audit log with its old and new value, secrets masked, kept 730 days (365 before 6.9). The API shows only the last four characters of a secret.
 
@@ -77,6 +79,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `OPENROUTER_API_URL` | OpenRouter API address | `https://openrouter.ai/api/v1` |
 | `OPENROUTER_API_MODEL` | The agent's model; `~anthropic/claude-haiku-latest` is the recommended one. It must support tool calling: `perplexity/sonar*` won't do | `~anthropic/claude-haiku-latest` (since 6.9) |
 | `OPENROUTER_REASONING_EFFORT` | How hard a model that reasons thinks: `low`, `medium`, `high`, or `unset`, which sends nothing, so OpenRouter leaves it to the model and Claude models don't reason at all | `medium` (since 6.9) |
+| `OPENROUTER_DATA_COLLECTION` | `deny` routes requests only to providers that don't store or train on them; `allow` lets OpenRouter pick any | `deny` (since 6.9) |
 | `API_NAME` | The name OpenRouter shows for this backend's requests | `allay` |
 
 ### Search

@@ -55,7 +55,7 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 | `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions. A name another tenant's server holds answers `409 NAME_TAKEN` |
 | `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player's name, UUID, and face |
 | `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go; runs keep only numbers |
-| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true }`), or withdraws the player's agreement to the plugin's notice. Since 6.1; the hash of the notice, the policy's revision, and the age answer since 6.9 |
+| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player's agreement to the plugin's notice. Since 6.1; the hash of the notice, the policy's revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement |
 | `DELETE /api/v2/users/{user_id}/session` | Clears the player's session; memories stay |
 | `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds (with a `place` since 6.9), or deletes all of the player's memories |
 | `DELETE /api/v2/users/{user_id}/memories/{id}` | Deletes one memory |
