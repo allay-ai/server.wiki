@@ -27,7 +27,7 @@ The model sees fewer tools than the plugin runs, so it picks the right one more 
 - Draws glowing boxes, ghost blocks, and labels only the asker sees (`show_marks`): the chests that hold what they look for, ghost torches on dark spots.
 - Draws any build up to 20×15×20 as ghosts the player builds into, layer by layer (`show_draft`).
 - Sorts the inventory, sets reminders, and remembers places. A place saved where the player stands (“a villager here sells arrows”) turns up later from a loose question, with the way there.
-- Puts buttons under the answer: options, a next question, the way to coordinates, coordinates to copy, brewing steps, the anvil plan, and the recipe, enchanting, and villager windows.
+- Writes buttons right into the answer (since 6.11, with Allay for Minecraft 6.9 or newer): options, a next question, the way to coordinates, coordinates to copy, brewing steps, the anvil plan, the recipe, enchanting, and villager windows, a command the player may run, and a message to the public chat that goes out only when the player clicks.
 - Writes long answers into a book (`write_book`) and sets goals like “collect 16 diamonds” as a bar at the top of the screen.
 
 ## It runs automation agents
@@ -57,6 +57,6 @@ Three tools run on the backend itself:
 
 ## Public questions
 
-A question from `/askall` reaches every player online, and so does the answer. The agent doesn't reveal the asker's coordinates or memories, and the run goes without a book or the locator bar. Every player gets the buttons under a public answer.
+A question from `/askall` reaches every player online, and so does the answer. The agent doesn't reveal the asker's coordinates or memories, and the run goes without a book or the locator bar. Every player gets the buttons in a public answer, except command and chat message buttons, which only private answers carry.
 
 Next: [Memory and traces](Memory-and-traces)
