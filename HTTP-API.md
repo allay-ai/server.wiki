@@ -52,7 +52,7 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 | `GET /api/v2/exports/{token}` | The copy as a JSON file; the link is the key, so no `Authorization`. Since 6.9 |
 | `POST /api/v2/users/{user_id}/deaths` | The plugin reports a death: when, where, the cause, the drops. Since 6.9 |
 | `GET`, `PUT /api/v2/users/{user_id}/state` | The plugin's state for the player: time zone, settings, goals, at most 32 KB. Since 6.9 |
-| `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions. A name another tenant's server holds answers `409 NAME_TAKEN` |
+| `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions, and since 6.12 what Allay runs on and where (`loader`, `side`). A name another tenant's server holds answers `409 NAME_TAKEN` |
 | `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player's name, UUID, and face |
 | `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go; runs keep only numbers |
 | `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player's agreement to the plugin's notice. Since 6.1; the hash of the notice, the policy's revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement |

@@ -28,6 +28,10 @@ The server runs on the backend's own key and models, which the plugin can't chan
 
 The limit counts what the server's questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. There's no free trial: a server pays before its first hosted question.
 
+### Solo licenses
+
+Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player's own game: a singleplayer world, a LAN world they host, or their game on a server without Allay. A Solo license answers its first player only; anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player in the bot's `/status`, once every `SOLO_RELEASE_DAYS`; an admin may on the license's page any time. The backend sells them only with `SOLO_PLANS` on, which stays off until the mods ship: until then every license is a server's.
+
 ## A self-hosted backend
 
 Set `SELFHOSTED=1` and `PLUGIN_TOKEN`, and billing is off:
