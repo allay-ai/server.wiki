@@ -10,6 +10,7 @@ The plugin runs game tools and sends the results back. The agent can:
 - Work out durability, XP, and food, tell where to put torches, and estimate a farm's rate.
 - Read a redstone machine and the faults the game's rules make certain (`inspect_redstone`).
 - List the server's plugins with versions (`get_server`), so a question about graves or land claims gets an answer for the plugin that really runs.
+- Find the server's commands the player may run (`search_commands`, since 6.18 with plugin 6.16), the game's, plugins', and mods', with the plugin or mod each comes from and its usage. `/askx` takes a plugin's command only from there, and before its commands go out the plugin checks each one; what won't run goes back to the model once with the reason.
 
 The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `inventory` gives the overview, what needs repair, food, or brewing supplies; `get_surroundings` the area, its dark spots, or a farm (since 6.16); `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so the plugin needs no change for it.
 
