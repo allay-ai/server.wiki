@@ -30,7 +30,7 @@ The limit counts what the server's questions really cost: the model, web search,
 
 ### Solo licenses
 
-Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player's own game: a singleplayer world, a LAN world they host, or their game on a server without Allay. A Solo license answers its first player only; anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player in the bot's `/status`, once every `SOLO_RELEASE_DAYS`; an admin may on the license's page any time. The backend sells them only with `SOLO_PLANS` on, which stays off until the mods ship: until then every license is a server's.
+Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player's own game: a singleplayer world or a LAN world they host. A Solo license answers its first player only; anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player in the bot's `/status`, once every `SOLO_RELEASE_DAYS`; an admin may on the license's page any time. The backend sells them only with `SOLO_PLANS` on, as allay.chat has it since the mods shipped; with it off, every license is a server's.
 
 ## A self-hosted backend
 
