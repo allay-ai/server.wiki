@@ -11,14 +11,14 @@ The plugin runs game tools and sends the results back. The agent can:
 - Read a redstone machine and the faults the game's rules make certain (`inspect_redstone`).
 - List the server's plugins with versions (`get_server`), so a question about graves or land claims gets an answer for the plugin that really runs.
 
-The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `notes` adds, finds, and deletes notes on plugins before 6.7; `inventory` gives the overview, what needs repair, food, or brewing supplies; `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so older plugins keep working.
+The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `inventory` gives the overview, what needs repair, food, or brewing supplies; `get_surroundings` the area, its dark spots, or a farm (since 6.16); `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so the plugin needs no change for it.
 
 ## It keeps to what the player may know
 
 - Game tools only see the player who asked and the world around them. Other players' coordinates and inventories stay out of reach.
 - Other players reach the agent only as the asker's locator bar shows them (`get_nearby_players`): a name, a distance, and a direction. Whoever hides from the bar hides from the agent too.
 - Tools that give items, teleport, or change the game mode, time, or weather go to operators only. The backend drops them for everyone else, even if a plugin offers them.
-- `/askx` gets only the tools that read the game.
+- `/askx` gets only the tools that read the game, and since 6.16 finds the player's remembered places (“take me to my base”) but never changes their memories.
 - The plugin sends the list of tools it offers, so a server admin can switch any of them off.
 
 ## It acts, harmlessly
