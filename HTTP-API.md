@@ -36,7 +36,7 @@ The server answers with Server-Sent Events while the agent works:
 2. `reasoning` carries pieces of the model's reasoning, when the model exposes it.
 3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`, with the same `Authorization`; another server's result gets `404`.
 4. `tool_status` tells what the agent does right now: reading the inventory, searching the web.
-5. `text` streams the answer as it's written, then `usage` and `done` close the run.
+5. `text` streams the answer as it's written, then `usage` and `done` close the run. A Minecraft answer comes by whole lines, in the game's `&` codes: Markdown the model slips in (`**bold**`, `*italics*`, `# headings`, backticks) becomes `&l`, `&o`, or plain text first, since the chat would show the stars.
 
 For `/askx`, a `commands` event with the command list replaces the text. An `error` event ends a failed run.
 
