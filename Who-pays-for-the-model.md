@@ -28,6 +28,13 @@ The server runs on the backend's own key and models, which the plugin can't chan
 
 The limit counts what the server's questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. There's no free trial: a server pays before its first hosted question.
 
+The bot keeps the money straight:
+
+- While a monthly subscription renews, it doesn't sell a second one, which Telegram would charge alongside: a week or a year adds to it instead.
+- Whoever opens a newer link from `/allay link` takes the server over in the bot. The previous account's subscription stops renewing, and it hears so; what it paid stays until its end.
+- A payment that the backend couldn't book comes again from Telegram and counts once. A renewal for a license that's deleted or revoked goes straight back to the payer, with its subscription.
+- Blocking or deleting a license in the admin panel stops its subscription.
+
 ### Solo licenses
 
 Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player's own game: a singleplayer world or a LAN world they host. A Solo license answers its first player only; anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player in the bot's `/status`, once every `SOLO_RELEASE_DAYS`; an admin may on the license's page any time. The backend sells them only with `SOLO_PLANS` on, as allay.chat has it since the mods shipped; with it off, every license is a server's.
