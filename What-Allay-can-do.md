@@ -7,12 +7,12 @@ The plugin runs game tools and sends the results back. The agent can:
 - See whatever the player looks at in one call: a block, a chest, a mob, or a villager.
 - Find where an item is, even inside shulker boxes and bundles.
 - Examine any item in full: a book's enchantments, a potion's effects, a weapon's damage and speed, a shulker box's contents.
-- Work out durability, XP, and food, tell where to put torches, and estimate a farm's rate.
+- Work out durability, XP, and food, and design fireworks from every color, shape, and effect the game has.
 - Read a redstone machine and the faults the game's rules make certain (`inspect_redstone`).
 - List the server's plugins with versions (`get_server`), so a question about graves or land claims gets an answer for the plugin that really runs.
 - Find the server's commands the player may run (`search_commands`, since 6.18 with plugin 6.16), the game's, plugins', and mods', with the plugin or mod each comes from and its usage. `/askx` takes a plugin's command only from there, and before its commands go out the plugin checks each one; what won't run goes back to the model once with the reason.
 
-The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `inventory` gives the overview, what needs repair, food, or brewing supplies; `get_surroundings` the area, its dark spots, or a farm (since 6.16); `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so the plugin needs no change for it.
+The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `inventory` gives the overview, what needs repair, food, or brewing supplies; `get_surroundings` the area (its dark spots and farms from 6.16 to 6.20); `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so the plugin needs no change for it.
 
 ## It keeps to what the player may know
 
@@ -25,7 +25,7 @@ The model sees fewer tools than the plugin runs, so it picks the right one more 
 ## It acts, harmlessly
 
 - Points the compass and draws a particle trail to a spot or a player, as long as the walk needs.
-- Draws glowing boxes, ghost blocks, and labels only the asker sees (`show_marks`): the chests that hold what they look for, ghost torches on dark spots.
+- Draws glowing boxes, ghost blocks, and labels only the asker sees (`show_marks`): the chests that hold what they look for, with which way to turn to see the nearest.
 - Draws any build up to 20×15×20 as ghosts the player builds into, layer by layer (`show_draft`).
 - Sorts the inventory, sets reminders, and remembers places. A place saved where the player stands (“a villager here sells arrows”) turns up later from a loose question, with the way there.
 - Writes buttons right into the answer (since 6.11, with Allay for Minecraft 6.9 or newer): options, a next question, the way to coordinates, coordinates to copy, brewing steps, the anvil plan, the recipe, enchanting, and villager windows, a command the player may run, and a message to the public chat that goes out only when the player clicks.
