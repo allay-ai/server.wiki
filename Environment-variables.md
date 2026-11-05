@@ -29,6 +29,22 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 | `APP_VERSION` | The version `/api/health` reports. The image build sets it | `dev` |
 | `TZ` | The time zone of the logs | UTC |
 
+## Telemetry
+
+OpenTelemetry's standard variables, read once at start; nothing is sent while they're unset. [Telemetry](Telemetry) explains what goes out and has a compose file with Grafana.
+
+| Variable | What it does | Default |
+|---|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Where traces, metrics, and events go over OTLP (http/protobuf), like `http://collector:4318` | unset: no telemetry |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Headers for the collector, like `Authorization=Basic%20…` | unset |
+| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp` or `none` per signal; metrics may also be `prometheus` | `otlp` with an endpoint |
+| `OTEL_EXPORTER_PROMETHEUS_PORT` | The port Prometheus scrapes with `OTEL_METRICS_EXPORTER=prometheus` | `9464` |
+| `OTEL_METRIC_EXPORT_INTERVAL` | How often metrics go out, in milliseconds | `60000` |
+| `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | Which runs are traced, like `traceidratio` and `0.25` | every run |
+| `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | The service's name and attributes, like `service.instance.id=my-backend` | `allay-server` |
+| `OTEL_LOG_CONTENT` | `1` adds questions, answers, and tool data to traces and events. Self-hosted backends only (`SELFHOSTED=1`) | unset |
+| `OTEL_SDK_DISABLED` | `true` turns telemetry off whatever else is set | unset |
+
 ## Settings in the environment
 
 Any setting from the [settings table](Admin-panel-and-settings#settings) can also come from a variable of the same name, such as `OPENROUTER_API_KEY`. A variable that is set wins and locks its field in the panel (“set by the environment”), so deployments from before 5.7 keep working. **Import from the environment** in the panel copies those values into MongoDB; after that, remove the variables.

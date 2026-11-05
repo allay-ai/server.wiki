@@ -53,4 +53,4 @@ The backend traces runs into its MongoDB through Mastra's observability: each ru
 
 AES-256-GCM with a random 96-bit IV per value and a 128-bit tag, under a key derived with HMAC-SHA256 from the backend's `SECRETS_KEY` (or the key file in `/data`). The key never sits in MongoDB, so a dump or a backup alone reads nothing. Keep `SECRETS_KEY` safe and the same: a new one opens none of what was sealed before. Data from before 6.9 stays in the clear until it expires or is saved again.
 
-Next: [Troubleshooting](Troubleshooting)
+Next: [Telemetry](Telemetry)

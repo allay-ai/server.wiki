@@ -30,6 +30,7 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 | The player directory: a pseudonym's name, UUID, and operator status per server, from the last question | MongoDB | 730 days after the last question |
 | Days: sums of runs, with the day's pseudonyms | MongoDB | Sums forever; who played, 730 days |
 | Traces: prompts, answers, tool calls | MongoDB, sealed but for models, tokens, and steps | `TRACE_DAYS` (30) |
+| [Telemetry](Telemetry) (since 6.24, when set up): numbers per run, step, and tool, the player as a pseudonym, never a word | Your OpenTelemetry collector | The collector's own; allay.chat keeps 30 days |
 | A server: the address it connects from, the address players join with, the game and plugin versions | MongoDB | 730 days after its last question |
 | The audit log: who changed what in the panel, from which address | MongoDB | 730 days |
 
