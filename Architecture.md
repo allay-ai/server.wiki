@@ -30,7 +30,8 @@ The bridge keeps pending calls in memory, so the backend runs as one instance.
 | `src/features/settings/` | Every setting with its type, bounds, and default (`settings.definitions.ts`) |
 | `src/features/admin/`, `src/infrastructure/admin/` | The admin panel's API, accounts, sessions, the audit log |
 | `admin/` | The panel: React, Vite, shadcn/ui, TanStack Router and Query |
-| `docs/protocol-v2.md` | The contract with the plugin |
+
+The contract with the plugin is the [Plugin protocol](Plugin-protocol).
 
 ## Prompts
 

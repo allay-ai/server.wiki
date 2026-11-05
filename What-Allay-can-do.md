@@ -1,4 +1,4 @@
-Allay Server is a [Mastra](https://mastra.ai) agent on top of OpenRouter. In the game it sees what is going on with the player who asks: inventory, health, surroundings, the recipes of that server. This page lists what it can do; the full tool reference lives in [docs/protocol-v2.md](https://github.com/allay-ai/server/blob/master/docs/protocol-v2.md).
+Allay Server is a [Mastra](https://mastra.ai) agent on top of OpenRouter. In the game it sees what is going on with the player who asks: inventory, health, surroundings, the recipes of that server. This page lists what it can do; the full tool reference lives in [Client tools](Plugin-protocol-client-tools) and [Expansions and server tools](Plugin-protocol-expansions).
 
 ## It reads the game
 

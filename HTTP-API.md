@@ -1,4 +1,4 @@
-The backend speaks two versions of its API. v2 streams the agent's work and is what the Allay plugin uses. v1 returns one JSON answer and stays for the archived Telegram bot and plugins before 2.0. The full contract is [docs/protocol-v2.md](https://github.com/allay-ai/server/blob/master/docs/protocol-v2.md); a Postman collection sits in [postman.json](https://github.com/allay-ai/server/blob/master/postman.json).
+The backend speaks two versions of its API. v2 streams the agent's work and is what the Allay plugin uses. v1 returns one JSON answer and stays for the archived Telegram bot and plugins before 2.0. This page is the short tour. The full contract with the plugin is the [Plugin protocol](Plugin-protocol), and a Postman collection sits in [postman.json](https://github.com/allay-ai/server/blob/master/postman.json).
 
 ## Who asks and who pays: the headers
 
@@ -38,11 +38,13 @@ The server answers with Server-Sent Events while the agent works:
 4. `tool_status` tells what the agent does right now: reading the inventory, searching the web.
 5. `text` streams the answer as it's written, then `usage` and `done` close the run. A Minecraft answer comes by whole lines, in the game's `&` codes: Markdown the model slips in (`**bold**`, `*italics*`, `# headings`, backticks) becomes `&l`, `&o`, or plain text first, since the chat would show the stars.
 
-For `/askx`, a `commands` event with the command list replaces the text. An `error` event ends a failed run.
+For `/askx`, a `commands` event with the command list replaces the text. An `error` event ends a failed run. [Plugin protocol](Plugin-protocol#request) has every field of the request and every event.
 
 `mode` is `ask`, `askx`, or `task` (a wake of an automation agent). `visibility: "public"` marks a question everyone online sees.
 
 ## Other endpoints
+
+The player endpoints are spelled out in [Conversation memory](Plugin-protocol-agents-and-memory#conversation-memory), the license in [License endpoints](Plugin-protocol-billing#license-endpoints), and the panel's setup in [Admin panel setup](Plugin-protocol-billing#admin-panel-setup).
 
 | Request | What it does |
 |---|---|
@@ -66,6 +68,6 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 
 ## Errors
 
-Before a stream starts, errors come as `{ "error": { "code", "message" } }` with an HTTP status. After it starts, they come as an `error` event. The codes are listed in [Troubleshooting](Troubleshooting#error-codes-the-plugin-shows) and in the protocol.
+Before a stream starts, errors come as `{ "error": { "code", "message" } }` with an HTTP status. After it starts, they come as an `error` event. The codes are listed in [Troubleshooting](Troubleshooting#error-codes-the-plugin-shows) and in the [Plugin protocol](Plugin-protocol#who-is-asking).
 
-Next: [Architecture](Architecture)
+Next: [Plugin protocol](Plugin-protocol)
