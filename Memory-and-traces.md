@@ -5,7 +5,7 @@ The backend keeps what Allay needs to know about players: a session, a lasting m
 Each player has a session in MongoDB, kept 30 days after the last question (`CHAT_TTL_SECONDS`; a day before 6.9).
 
 - It holds whole exchanges: the question, the tool calls with their results, and the answer. A follow-up like “how many were in that chest?” needs no second call.
-- Once a session passes about 32 000 tokens or 100 exchanges, everything but the newest 12 000 tokens (at least 2 exchanges, at most 30) folds into a summary of up to 3000 characters. The fold runs after the answer, so the player doesn't wait.
+- Once a session passes 32 000 tokens or 100 exchanges (since 6.28 counted with o200k, the open tokenizer of OpenAI's current models, instead of three characters a token; Claude counts Russian about a third higher), everything but the newest 12 000 tokens (at least 2 exchanges, at most 30) folds into a summary of up to 3000 characters. The fold runs after the answer, so the player doesn't wait.
 - Only a session past 42 000 tokens folds before the answer.
 - A player who left gets no summary: the session simply expires.
 - Between folds the session only grows at the end, so the provider's prompt cache keeps it.

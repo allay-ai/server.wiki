@@ -9,7 +9,7 @@ The backend serves a web admin panel, Allay Room, at `/admin`. There you change 
 
 Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role. Since 6.4 the panel names players with the name and UUID of their last question and shows their faces (see [Security and privacy](Security-and-privacy)).
 
-Statistics come from a `runs` collection, one document per run with numbers only, kept 730 days, plus daily rollups whose sums stay forever and whose lists of players go after 730 days.
+Statistics come from a `runs` collection, one document per run with numbers only, kept 730 days, plus daily rollups whose sums stay forever and whose lists of players go after 730 days. Since 6.28 each failed tool call carries a code instead of its words (`invalid_args`, `wrong_agent`, `no_plan`, `changed`, `too_far`, `unknown_name`, `no_station`, `empty_slot`, `wrong_item`, `no_task`, `not_allowed`, `unavailable`, `no_player`, `timeout`, `cancelled`, `crashed`, `other`), and the Dashboard's tool table shows each tool's three most common causes.
 
 ## Servers
 
