@@ -60,7 +60,7 @@ The player endpoints are spelled out in [Conversation memory](Plugin-protocol-ag
 | `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player's agreement to the plugin's notice. Since 6.1; the hash of the notice, the policy's revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement |
 | `DELETE /api/v2/users/{user_id}/session` | Clears the player's session; memories stay |
 | `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds (with a `place` since 6.9), or deletes all of the player's memories |
-| `DELETE /api/v2/users/{user_id}/memories/{id}` | Deletes one memory |
+| `PATCH`, `DELETE /api/v2/users/{user_id}/memories/{id}` | Changes (since 6.27: text, title, tags, the pin, the place) or deletes one memory |
 | `GET`, `POST /api/v2/license` | A license and its status; `POST` without a license makes one, free and open to anyone |
 | `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel; wants `PLUGIN_TOKEN` |
 | `POST /api/telegram/webhook` | The payment bot's updates |

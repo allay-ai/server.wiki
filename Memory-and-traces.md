@@ -22,12 +22,14 @@ The v1 and v2 APIs share the session.
 
 The lasting memory sits in MongoDB until the player clears it, or 365 days after their last question. It holds up to 200 memories (`MEMORY_MAX`): short facts (what the player works on, how they like answers) and, since 6.9, places (their base, a villager that sells arrows), each with its coordinates and dimension. Before 6.9 the plugin kept places on disk as notes; now one `memories` tool saves, finds, and deletes both, and gives the distance and direction to a place from where the player stands.
 
-The prompt lists the 30 newest facts; places and older facts come when the agent looks them up.
+Since 6.27 a memory holds up to 500 characters and has a kind (fact, preference, goal, or place), an optional title for the player's list, up to five tags, and a pin; a place has a category (base, farm, storage, portal, villager, mine, structure, build, other) and a radius for an area. The agent changes a memory in place (`update`) when something changed, instead of adding a second one. Every one of these fields is sealed with the text.
+
+The prompt lists every pinned memory (20 at most), the 30 newest facts, preferences, and goals, and the 5 saved places nearest the player within 256 blocks, with the way there and whether they stand inside one; other places and older facts come when the agent looks them up. A search whose words meet no memory gives the agent a short index of all of them (id, kind, title or the text's start, tags), so it matches by meaning itself.
 
 Players manage it with the plugin's commands:
 
 - `/allay new` starts a fresh session; memories stay.
-- `/allay memory` lists them; with text, it saves one by hand, and a note button under an answer saves a place.
+- `/allay memory` lists them, pinned ones first, and filters them by tag; with text, it saves one by hand, and a note button under an answer saves a place. Since plugin 6.28 its window pins, unpins, and edits one (text, title, tags).
 - `/allay forget` deletes them.
 
 ## Deaths and the player's state
