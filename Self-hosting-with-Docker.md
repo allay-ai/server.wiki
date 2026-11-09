@@ -40,7 +40,7 @@ volumes:
   mongo:
 ```
 
-MongoDB keeps everything: players' memories, deaths, sessions, and the panel's data, sealed with `SECRETS_KEY` since 6.9. It needs version 8.0 or later, publishes no port (only the backend reaches it, inside the Compose network), and wants its password. Since 6.8 there's no Redis. MongoDB takes its user only on the first start of an empty volume; for a volume from before, add the user with `mongosh` first.
+MongoDB keeps everything: players' memories, deaths, sessions, and the panel's data, sealed with `SECRETS_KEY` since 6.9. It needs version 8.0 or later, publishes no port (only the backend reaches it, inside the Compose network), and wants its password. Since 6.8 there's no Redis. MongoDB takes its user only on the first start of an empty volume. For a volume from before, add the user with `mongosh` first.
 
 ## 3. Start it
 
@@ -74,14 +74,14 @@ Settings apply to the next question, without a restart.
 
 ## Behind a reverse proxy
 
-The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` and set `PUBLIC_URL` to the address with it, such as `https://example.com/allay`. Expose only `/admin` and `/api/admin/` to the internet; the plugin's `/api/v2/*` can stay on your internal network. Set `TRUSTED_PROXIES` to the proxy's address, so sign-in limits count each visitor rather than the proxy (see [Security and privacy](Security-and-privacy#behind-a-proxy)).
+The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` and set `PUBLIC_URL` to the address with it, such as `https://example.com/allay`. Expose only `/admin` and `/api/admin/` to the internet. The plugin's `/api/v2/*` can stay on your internal network. Set `TRUSTED_PROXIES` to the proxy's address, so sign-in limits count each visitor rather than the proxy (see [Security and privacy](Security-and-privacy#behind-a-proxy)).
 
 ## Upgrading
 
 Change the version in `image:`, then run `docker compose up -d`. Read the release notes first: they mark anything that needs a step from you.
 
-From 5.x to 6.0: update the plugin to 6.0 first, add `PLUGIN_TOKEN` to the backend and `server.token` to the plugin, and stop publishing MongoDB. 6.0 to 6.8.0 bring old data up to date on their first start (memories filed under `self`, pseudonyms in the statistics); 6.9 no longer does, so coming from 5.x, start 6.8.0 once before 6.9.
+From 5.x to 6.0: update the plugin to 6.0 first, add `PLUGIN_TOKEN` to the backend and `server.token` to the plugin, and stop publishing MongoDB. 6.0 to 6.8.0 bring old data up to date on their first start (memories filed under `self`, pseudonyms in the statistics). 6.9 no longer does, so coming from 5.x, start 6.8.0 once before 6.9.
 
-From 6.7 or earlier: only 6.8.0 moves sessions out of Redis. Start 6.8.0 once with `REDIS_URL` (or `REDIS_HOST`) and Redis still there, then remove both and update; skip it, and players' conversations simply start over and admins sign in again. 6.9 seals players' data with `SECRETS_KEY`: keep that key with your backups, since data sealed under it can't be read with another.
+From 6.7 or earlier: only 6.8.0 moves sessions out of Redis. Start 6.8.0 once with `REDIS_URL` (or `REDIS_HOST`) and Redis still there, then remove both and update. Skip it, and players' conversations simply start over and admins sign in again. 6.9 seals players' data with `SECRETS_KEY`: keep that key with your backups, since data sealed under it can't be read with another.
 
 Next: [Environment variables](Environment-variables)

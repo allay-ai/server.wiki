@@ -16,19 +16,19 @@ The request carries the server's own key in `X-Provider-Key` and the rest in the
 }
 ```
 
-The backend uses the key for this run only. It never stores it, never logs it, and blanks it out of every error message it passes on. OpenRouter gets OpenRouter's own provider; any other `base_url` gets a plain OpenAI-compatible client. On a backend with billing on, `base_url` must be `https://` and resolve to a public address.
+The backend uses the key for this run only. It never stores it, never logs it, and blanks it out of every error message it passes on. OpenRouter gets OpenRouter's own provider, and any other `base_url` gets a plain OpenAI-compatible client. On a backend with billing on, `base_url` must be `https://` and resolve to a public address.
 
-The model must call tools. For OpenRouter the backend checks the model's `supported_parameters` before the run; for other APIs it reads the provider's refusal. Errors before the stream starts:
+The model must call tools. For OpenRouter the backend checks the model's `supported_parameters` before the run. For other APIs it reads the provider's refusal. Errors before the stream starts:
 
 | Code | Status | Meaning |
 |---|---|---|
 | `PROVIDER_AUTH_FAILED` | 401 | The provider refused the key |
 | `MODEL_NOT_FOUND` | 400 | The provider doesn't know this model |
-| `MODEL_NO_TOOLS` | 400 | The model can't call tools; Allay needs that |
+| `MODEL_NO_TOOLS` | 400 | The model can't call tools, and Allay needs that |
 | `PROVIDER_URL_REJECTED` | 400 | `base_url` isn't https, or points into a private network |
-| `RATE_LIMITED` | 429 | Too many questions from this server; `retry_after` (seconds) says when to come back |
+| `RATE_LIMITED` | 429 | Too many questions from this server. `retry_after` (seconds) says when to come back |
 
-The same codes can arrive as an `error` event when the provider only fails mid-run. On a backend with billing on, BYOK is free and needs a license as the server's identity (since 6.0); it's limited per license: 20 questions a minute, 2000 a day, 4 at once, and all BYOK servers together take at most `BYOK_ACTIVE_RUNS` (100) slots, so paying servers always have room. A blocked license can't ask with its own key either. Every request to the provider goes through a guard that checks the address again and refuses redirects.
+The same codes can arrive as an `error` event when the provider only fails mid-run. On a backend with billing on, BYOK is free and needs a license as the server's identity (since 6.0). It's limited per license: 20 questions a minute, 2000 a day, 4 at once, and all BYOK servers together take at most `BYOK_ACTIVE_RUNS` (100) slots, so paying servers always have room. A blocked license can't ask with its own key either. Every request to the provider goes through a guard that checks the address again and refuses redirects.
 
 `X-OpenRouter-Token` without a `provider` block is BYOK on OpenRouter with the backend's default models.
 
@@ -40,7 +40,7 @@ Without a key, the request runs on the backend's own key and models. The plugin 
 |---|---|---|
 | `LICENSE_REQUIRED`, `LICENSE_INVALID` | 401 | See [Who is asking](Plugin-protocol#who-is-asking) |
 | `SUBSCRIPTION_INACTIVE` | 402 | Nothing paid for now, the period ended, or the license is blocked |
-| `QUOTA_EXCEEDED` | 402 | This period's limit is spent; `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps |
+| `QUOTA_EXCEEDED` | 402 | This period's limit is spent. `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps |
 | `PLAYER_BLOCKED` | 403 | Since 6.2: the backend's operators blocked this player on this server (also from `/api/v1/ask` and `/api/v1/askx`). Plugins before 6.2 show it as a general error |
 | `SOLO_PLAYER_TAKEN` | 403 | Since 6.12: a Solo license answers the first player who asked on it, and this is another one (also from `/api/v1/ask` and `/api/v1/askx`). The payer hands it to another player in the bot, an admin in the panel |
 | `CONSENT_REQUIRED` | 403 | Since 6.9, on a hosted backend: the player has no agreement in force on this server, so the backend runs, traces, and keeps nothing (also from `/api/v1/ask` and `/api/v1/askx`, and `POST /memories`, `POST /deaths`, `PUT /state`). `console` and requests without a player pass. The plugin shows the notice again |
@@ -60,7 +60,7 @@ A backend with billing off (`SELFHOSTED=1`, as on a server's own backend) never 
 | `GET /api/v2/license` with `Authorization` | `200` with the status below |
 | any of them with billing off | `200 { "billing": false }` |
 
-Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"? }`: `name` (≤ 64 chars) is the server's name as the bot shows it to the payer; the plugin sends its MOTD without formatting codes. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`); every other is a server's. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
+Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"? }`: `name` (≤ 64 chars) is the server's name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server's. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
 
 The status:
 
@@ -84,14 +84,14 @@ The status:
 
 ### Paying
 
-`https://t.me/<bot>?start=<claim code>` opens the backend's Telegram bot. `/start <claim code>` ties the license to that Telegram account and shows the plans; payment goes in Telegram Stars.
+`https://t.me/<bot>?start=<claim code>` opens the backend's Telegram bot. `/start <claim code>` ties the license to that Telegram account and shows the plans. Payment goes in Telegram Stars.
 
 | Plan | Stars | Period | Budget |
 |---|---|---|---|
 | `week` | 150 | 7 days | $0.75 |
 | `month` | 500 | 30 days, renews by itself as a Stars subscription | $3.00 |
 | `year` | 10 000 | 365 days | $6.00 a month, refilled every 30 days |
-| `infinity` | not sold | 366 days | $1000 for the whole period (`PLAN_INFINITY_BUDGET`); since 6.9 an owner grants it in the admin panel |
+| `infinity` | not sold | 366 days | $1000 for the whole period (`PLAN_INFINITY_BUDGET`). Since 6.9 an owner grants it in the admin panel |
 
 A payment while a period runs adds its budget at once and moves `paid_until` further.
 
@@ -103,7 +103,7 @@ Since 6.12 a Solo license buys Solo plans instead, and a server's license never 
 | `solo_month` | 150 | 30 days, renews by itself as a Stars subscription | $1.00 |
 | `solo_year` | 3000 | 365 days | $2.00 a month, refilled every 30 days |
 
-In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30); an admin may in the panel any time.
+In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
 ## Admin panel setup
 
@@ -111,12 +111,12 @@ Since server 5.7 and plugin 5.9. The backend has a web admin panel at `<PUBLIC_U
 
 | Request | Answer |
 |---|---|
-| `POST /api/v2/admin/init`, no body | `200 { "url": "<PUBLIC_URL>/admin/setup?code=<code>", "expires_at", "mode": "setup" }` while the panel has no admin. The code works once and for 30 minutes; a new call replaces a pending one |
+| `POST /api/v2/admin/init`, no body | `200 { "url": "<PUBLIC_URL>/admin/setup?code=<code>", "expires_at", "mode": "setup" }` while the panel has no admin. The code works once and for 30 minutes. A new call replaces a pending one |
 | the same once an account exists (since server 5.10) | `200 { "url": "<PUBLIC_URL>/admin/recover?code=<code>", "expires_at", "mode": "recover" }`: a recovery link that sets a new password for any account the panel keeps. Same rules: once, 30 minutes, a new call replaces a pending one. Setup and recovery codes never stand in for each other |
 | the same when the only admin is defined in the environment, or on servers before 5.10 once an admin exists | `409 { "error": { "code": "ADMIN_EXISTS", … }, "url": "<PUBLIC_URL>/admin" }` |
 | the same on a backend with billing on | `404 { "error": { "code": "NOT_SELFHOSTED", … } }` for a license holder, `401` for anyone else: its first admin comes from a code in its own log |
 
-The plugin shows the link only to whoever ran the command, as a clickable chat line, and never logs it; from the console it prints it to the console. It reads `mode` to say which link it is; an answer without `mode` is a setup link. Older backends answer `404` without that code: the plugin then says the backend has no panel.
+The plugin shows the link only to whoever ran the command, as a clickable chat line, and never logs it. From the console it prints it to the console. It reads `mode` to say which link it is, and an answer without `mode` is a setup link. Older backends answer `404` without that code: the plugin then says the backend has no panel.
 
 The recovery page posts `{ code, username, password }` to the panel's `POST /api/admin/recover`. It sets the new password, ends every session of that account, writes `recover` to the audit log, and signs in. A wrong or spent code answers `400 BAD_CODE`, and five of them from one address lock recovery for 15 minutes. The environment's admin (`ENV_ADMIN`) and an unknown name (`NO_ACCOUNT`) keep the code alive.
 

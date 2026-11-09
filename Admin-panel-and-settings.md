@@ -3,9 +3,9 @@ The backend serves a web admin panel, Allay Room, at `/admin`. There you change 
 ## What the panel shows
 
 - Questions, cost, players, servers, errors and cancellations, answer times, tokens, web searches, the cost of a question, models, tools, and the busiest players, by day.
-- Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings, with the player and the server it ran on. Since 6.9 the words in a trace are sealed; an owner opens one run with **Show text** on its page to look into a reported problem, after a confirmation, and every look lands in the audit log.
+- Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings, with the player and the server it ran on. Since 6.9 the words in a trace are sealed. An owner opens one run with **Show text** on its page to look into a reported problem, after a confirmation, and every look lands in the audit log.
 - The audit log, filtered by area (accounts, settings, players, licenses, payments, opened runs) and by who, with each change as its old and new value.
-- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund. **Delete** removes a license and its budget windows; its payments stay. Blocking or deleting a license stops its subscription, and unblocking leaves renewal to the payer. A paid license without a refund sends you to “Refund and revoke” first, and only an owner may delete it anyway, after a warning about the payer's rights and a second agreement.
+- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund. **Delete** removes a license and its budget windows, but its payments stay. Blocking or deleting a license stops its subscription, and unblocking leaves renewal to the payer. A paid license without a refund sends you to “Refund and revoke” first, and only an owner may delete it anyway, after a warning about the payer's rights and a second agreement.
 
 Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role. Since 6.4 the panel names players with the name and UUID of their last question and shows their faces (see [Security and privacy](Security-and-privacy)).
 
@@ -13,13 +13,13 @@ Statistics come from a `runs` collection, one document per run with numbers only
 
 ## Servers
 
-The Servers page lists each Minecraft server with its name (`server.name` in the plugin's config, Allay 6.5; unique on the backend), its domain (`server.address`, Allay 6.4), its license, the game software and the plugin's version (Runtime), with the mod and where it runs once a Fabric or NeoForge build reports them (since 6.12), questions, and when it was last used. Admins also see the IP it connects from; one marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. Tables never show a MOTD.
+The Servers page lists each Minecraft server with its name (`server.name` in the plugin's config, Allay 6.5, unique on the backend), its domain (`server.address`, Allay 6.4), its license, the game software and the plugin's version (Runtime), with the mod and where it runs once a Fabric or NeoForge build reports them (since 6.12), questions, and when it was last used. Admins also see the IP it connects from. One marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. Tables never show a MOTD.
 
 Clicking a server opens its page (`GET /api/admin/servers/{tenant}/{server id}`): its details, its MOTD line by line in a block of its own (the only place the panel shows a MOTD), its license as a button, every player who asked there, and its newest runs. A run names its server as a button too.
 
 ## Licenses
 
-With billing on, the Licenses page lists each license by the name its owner gave a server behind it (`server.name`), else the name the license got at `/allay link`, else its id, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows its plan (a hand-given budget of Infinity's size counts as Infinity), the paid date with the days left, what's left of the budget now, when it resets with how many days it lasts at the open windows' average spend a day, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**), **Access** (block, refund and revoke), and **Delete**. An owner edits the license's stored name, shown only while none of its servers has a name of its own, and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`). Since 6.12 a license's details show its kind, a server's or **Solo**, and for a Solo one since when its player has it. **Access** then has **Hand to another player** for admins (`POST /api/admin/licenses/{id}/release`), and an owner makes a license Solo or a server's (`PATCH` with `kind`); either way it starts over without a player.
+With billing on, the Licenses page lists each license by the name its owner gave a server behind it (`server.name`), else the name the license got at `/allay link`, else its id, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows its plan (a hand-given budget of Infinity's size counts as Infinity), the paid date with the days left, what's left of the budget now, when it resets with how many days it lasts at the open windows' average spend a day, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**), **Access** (block, refund and revoke), and **Delete**. An owner edits the license's stored name, shown only while none of its servers has a name of its own, and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`). Since 6.12 a license's details show its kind, a server's or **Solo**, and for a Solo one since when its player has it. **Access** then has **Hand to another player** for admins (`POST /api/admin/licenses/{id}/release`), and an owner makes a license Solo or a server's (`PATCH` with `kind`). Either way it starts over without a player.
 
 **Notify license holders**, an owner's button on the Licenses page, sends one text through the bot to every license's Telegram chat, 20 a second (`POST /api/admin/licenses/notify` with `{ text, licenses? }`, up to 3000 characters, optionally only the listed licenses). It answers how many got it, failed, or have no chat yet, and the audit log keeps the counts, not the text. Use it for a breach notice the servers' owners must get without delay (GDPR art. 33(2)).
 
@@ -77,9 +77,9 @@ Each setting shows a plain name next to the name of the environment variable it 
 |---|---|---|
 | `OPENROUTER_API_KEY` | OpenRouter key for runs on this backend's own key | required for answers |
 | `OPENROUTER_API_URL` | OpenRouter API address | `https://openrouter.ai/api/v1` |
-| `OPENROUTER_API_MODEL` | The agent's model; `~anthropic/claude-haiku-latest` is the recommended one. It must support tool calling: `perplexity/sonar*` won't do | `~anthropic/claude-haiku-latest` (since 6.9) |
+| `OPENROUTER_API_MODEL` | The agent's model. `~anthropic/claude-haiku-latest` is the recommended one. It must support tool calling: `perplexity/sonar*` won't do | `~anthropic/claude-haiku-latest` (since 6.9) |
 | `OPENROUTER_REASONING_EFFORT` | How hard a model that reasons thinks: `low`, `medium`, `high`, or `unset`, which sends nothing, so OpenRouter leaves it to the model and Claude models don't reason at all | `medium` (since 6.9) |
-| `OPENROUTER_DATA_COLLECTION` | `deny` routes requests only to providers that don't store or train on them; `allow` lets OpenRouter pick any | `deny` (since 6.9) |
+| `OPENROUTER_DATA_COLLECTION` | `deny` routes requests only to providers that don't store or train on them, and `allow` lets OpenRouter pick any | `deny` (since 6.9) |
 | `API_NAME` | The name OpenRouter shows for this backend's requests | `allay` |
 
 ### Search
@@ -118,7 +118,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 
 | Setting | What it does | Default |
 |---|---|---|
-| `TRACE_SAMPLE` | The share of runs traced; 0 turns tracing off. After a restart | `1` |
+| `TRACE_SAMPLE` | The share of runs traced: 0 turns tracing off. After a restart | `1` |
 | `TRACE_DAYS` | How long traces stay, in days. After a restart | `30` (since 6.9) |
 
 ### Billing (hosted backends only)
@@ -130,7 +130,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `SOLO_PLANS` | Sell Solo plans, for one player in their own game, and make new licenses from a player's game Solo (see [Who pays for the model](Who-pays-for-the-model)). Since 6.12 | `false` |
 | `PLAN_SOLO_WEEK_STARS`, `PLAN_SOLO_MONTH_STARS`, `PLAN_SOLO_YEAR_STARS` | Solo prices in Stars. Since 6.12 | `50`, `150`, `3000` |
 | `PLAN_SOLO_WEEK_BUDGET`, `PLAN_SOLO_MONTH_BUDGET`, `PLAN_SOLO_YEAR_BUDGET` | What a Solo period's runs may cost, in US dollars (a year's per 30 days). Since 6.12 | `0.25`, `1`, `2` |
-| `SOLO_RELEASE_DAYS` | How often a Solo license's payer may hand it to another player in the bot, in days; `0` any time. Since 6.12 | `30` |
+| `SOLO_RELEASE_DAYS` | How often a Solo license's payer may hand it to another player in the bot, in days. `0` any time. Since 6.12 | `30` |
 | `PLAN_INFINITY_BUDGET` | What Infinity's 366 days may cost in all, in US dollars. Never sold: an owner grants it on a license's page. Since 6.9 | `1000` |
 | `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key, per license | `20`, `2000`, `4` |
 | `BYOK_ACTIVE_RUNS` | Questions at once from all servers with their own key together, so free servers can't take every slot from paying ones | `100` |
@@ -140,10 +140,10 @@ Each setting shows a plain name next to the name of the environment variable it 
 
 | Setting | What it does | Default |
 |---|---|---|
-| `TELEGRAM_BOT_TOKEN` | The payment bot's token; without it there are no payment links | unset |
+| `TELEGRAM_BOT_TOKEN` | The payment bot's token. Without it there are no payment links | unset |
 | `TELEGRAM_ADMIN_IDS` | Telegram user ids, comma-separated, that may `/refund <charge id>` in the bot | unset |
 | `TELEGRAM_WEBHOOK_SECRET` | The webhook's secret token | derived from the bot token |
-| `SUPPORT_CONTACT` | Who to contact for more than the plans give, like `@name` or an email; the bot shows it under the plans. Since 6.9 | unset |
+| `SUPPORT_CONTACT` | Who to contact for more than the plans give, like `@name` or an email. The bot shows it under the plans. Since 6.9 | unset |
 | `TELEGRAM_POLLING` | Take updates by long polling instead of the webhook, for local runs | off |
 | `TELEGRAM_API_URL` | A Bot API server of your own | `https://api.telegram.org` |
 | `TELEGRAM_TEST_ENV` | Talk to Telegram's test environment | off |
@@ -152,7 +152,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 
 | Setting | What it does | Default |
 |---|---|---|
-| `API_URL` | The backend's public address; the Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
+| `API_URL` | The backend's public address. The Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
 | `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
 
 ### Access
@@ -160,7 +160,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | Setting | What it does | Default |
 |---|---|---|
 | `PLUGIN_TOKEN` | Self-hosted: the token every plugin sends as `Authorization: Bearer` (`server.token` in its `config.yml`), at least 24 characters. Without it the backend answers no plugin | unset |
-| `TRUSTED_PROXIES` | Addresses and CIDR ranges of the reverse proxies in front of the backend, comma-separated; only their forwarding headers count | unset: nobody |
+| `TRUSTED_PROXIES` | Addresses and CIDR ranges of the reverse proxies in front of the backend, comma-separated. Only their forwarding headers count | unset: nobody |
 | `CLIENT_IP_HEADER` | The header a trusted proxy puts the client's address in: `x-forwarded-for`, `x-real-ip`, or `cf-connecting-ip` | `x-forwarded-for` |
 
 Next: [Who pays for the model](Who-pays-for-the-model)

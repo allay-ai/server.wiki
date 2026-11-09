@@ -8,7 +8,7 @@ Everything about a player is filed under the calling server's tenant: a request 
 
 ## v1: one JSON answer
 
-`POST /api/ask` answers a question; `POST /api/askx` turns a request into commands. They run the same agent without game tools.
+`POST /api/ask` answers a question, and `POST /api/askx` turns a request into commands. They run the same agent without game tools.
 
 ```bash
 curl -X POST https://allay.chat/api/ask \
@@ -34,7 +34,7 @@ The server answers with Server-Sent Events while the agent works:
 
 1. `start` names the run and the model.
 2. `reasoning` carries pieces of the model's reasoning, when the model exposes it.
-3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`, with the same `Authorization`; another server's result gets `404`.
+3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`, with the same `Authorization`. Another server's result gets `404`.
 4. `tool_status` tells what the agent does right now: reading the inventory, searching the web.
 5. `text` streams the answer as it's written, then `usage` and `done` close the run. A Minecraft answer comes by whole lines, in the game's `&` codes: Markdown the model slips in (`**bold**`, `*italics*`, `# headings`, backticks) becomes `&l`, `&o`, or plain text first, since the chat would show the stars.
 
@@ -48,21 +48,21 @@ The player endpoints are spelled out in [Conversation memory](Plugin-protocol-ag
 
 | Request | What it does |
 |---|---|
-| `GET /api/health` | The name, status, version, whether billing is on, and since 6.9 the privacy policy's revision; open to anyone |
+| `GET /api/health` | The name, status, version, whether billing is on, and since 6.9 the privacy policy's revision. Open to anyone |
 | `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories and places, deaths, state, consent, session, agents' threads, runs |
 | `POST /api/v2/users/{user_id}/export` | A link to that copy, good for 24 hours. Since 6.9 |
-| `GET /api/v2/exports/{token}` | The copy as a JSON file; the link is the key, so no `Authorization`. Since 6.9 |
+| `GET /api/v2/exports/{token}` | The copy as a JSON file. The link is the key, so no `Authorization`. Since 6.9 |
 | `POST /api/v2/users/{user_id}/deaths` | The plugin reports a death: when, where, the cause, the drops. Since 6.9 |
 | `GET`, `PUT /api/v2/users/{user_id}/state` | The plugin's state for the player: time zone, settings, goals, at most 32 KB. Since 6.9 |
 | `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions, and since 6.12 what Allay runs on and where (`loader`, `side`). A name another tenant's server holds answers `409 NAME_TAKEN` |
 | `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player's name, UUID, and face |
-| `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go; runs keep only numbers |
-| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player's agreement to the plugin's notice. Since 6.1; the hash of the notice, the policy's revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement |
-| `DELETE /api/v2/users/{user_id}/session` | Clears the player's session; memories stay |
+| `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go. Runs keep only numbers |
+| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player's agreement to the plugin's notice. Since 6.1, and the hash of the notice, the policy's revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement |
+| `DELETE /api/v2/users/{user_id}/session` | Clears the player's session. Memories stay |
 | `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds (with a `place` since 6.9), or deletes all of the player's memories |
 | `PATCH`, `DELETE /api/v2/users/{user_id}/memories/{id}` | Changes (since 6.27: text, title, tags, the pin, the place) or deletes one memory |
-| `GET`, `POST /api/v2/license` | A license and its status; `POST` without a license makes one, free and open to anyone |
-| `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel; wants `PLUGIN_TOKEN` |
+| `GET`, `POST /api/v2/license` | A license and its status. `POST` without a license makes one, free and open to anyone |
+| `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel. Wants `PLUGIN_TOKEN` |
 | `POST /api/telegram/webhook` | The payment bot's updates |
 | `/api/admin/*` | The admin panel's own API |
 

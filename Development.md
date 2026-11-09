@@ -22,7 +22,7 @@
 ## Checking a change
 
 1. `bun test` and `bun run typecheck`.
-2. Build the image and start it with MongoDB; `GET /api/health` answers with the version.
+2. Build the image and start it with MongoDB. `GET /api/health` answers with the version.
 3. For a change to the agent or its tools, ask one real question through the plugin's protocol.
 4. For a panel change, run `bunx tsc -b && bunx vite build` in `admin/`, then sign in through the image in a browser: setup, a settings change, sign-out, and the 360 px width.
 

@@ -9,7 +9,7 @@ Nothing deploys by itself. Every push to `master` that touches the server runs t
    gh workflow run release.yml -R allay-ai/server -f version=X.Y.Z
    ```
 
-   Its `changelog` field overrides the section; one of the two must be there.
+   Its `changelog` field overrides the section. One of the two must be there.
 3. Watch it with `gh run watch`.
 
 The workflow tests the code, pushes `ghcr.io/allay-ai/server:X.Y.Z`, tags `vX.Y.Z`, and creates the GitHub release with a `docker pull` line.
@@ -22,7 +22,7 @@ Nothing in the repository holds the version. The image gets it as the `APP_VERSI
 
 With its `moonlands` switch on (the default), the workflow's `deploy` job starts Moonlands' `ship-plugin.yml`, which puts the new backend on that server. It needs the `FAMILY_ACTIONS_TOKEN` secret.
 
-Never delete or re-tag a published release; finish a half-failed one by hand.
+Never delete or re-tag a published release. Finish a half-failed one by hand.
 
 ## The weekly autopilot
 

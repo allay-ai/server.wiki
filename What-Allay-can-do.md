@@ -1,4 +1,4 @@
-Allay Server is a [Mastra](https://mastra.ai) agent on top of OpenRouter. In the game it sees what is going on with the player who asks: inventory, health, surroundings, the recipes of that server. This page lists what it can do; the full tool reference lives in [Client tools](Plugin-protocol-client-tools) and [Expansions and server tools](Plugin-protocol-expansions).
+Allay Server is a [Mastra](https://mastra.ai) agent on top of OpenRouter. In the game it sees what is going on with the player who asks: inventory, health, surroundings, the recipes of that server. This page lists what it can do. The full tool reference lives in [Client tools](Plugin-protocol-client-tools) and [Expansions and server tools](Plugin-protocol-expansions).
 
 ## It reads the game
 
@@ -10,7 +10,7 @@ The plugin runs game tools and sends the results back. The agent can:
 - Work out durability, XP, and food, and design fireworks from every color, shape, and effect the game has.
 - Read a redstone machine and the faults the game's rules make certain (`inspect_redstone`).
 - List the server's plugins with versions (`get_server`), so a question about graves or land claims gets an answer for the plugin that really runs.
-- Find the server's commands the player may run (`search_commands`, since 6.18 with plugin 6.16), the game's, plugins', and mods', with the plugin or mod each comes from and its usage. `/askx` takes a plugin's command only from there, and before its commands go out the plugin checks each one; what won't run goes back to the model once with the reason.
+- Find the server's commands the player may run (`search_commands`, since 6.18 with plugin 6.16), the game's, plugins', and mods', with the plugin or mod each comes from and its usage. `/askx` takes a plugin's command only from there, and before its commands go out the plugin checks each one. What won't run goes back to the model once with the reason.
 
 The model sees fewer tools than the plugin runs, so it picks the right one more often and every step costs fewer tokens. `inventory` gives the overview, what needs repair, food, or brewing supplies; `get_surroundings` the area (its dark spots and farms from 6.16 to 6.20); `locate` finds a structure or a biome. The backend calls the plugin's own tools under their own names, so the plugin needs no change for it.
 
@@ -53,7 +53,7 @@ Three tools run on the backend itself:
 
 - Asked “what can you do?”, the agent calls `get_allay_guide`: the plugin answers with the commands this player may use and what this server has switched on. So the agent never names a command that isn't there.
 - `allay_settings` turns chat mode and its tip on or off when the player asks in words.
-- The agent answers in the language of the question; the game locale matters only when the message has no clear language.
+- The agent answers in the language of the question. The game locale matters only when the message has no clear language.
 - Each question starts with the player's real date and time, like `[Mon, 12 Oct 2026, 23:42 Europe/Moscow]`. It goes into the message, not the system prompt, so the provider's prompt cache keeps working.
 
 ## Public questions

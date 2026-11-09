@@ -1,4 +1,4 @@
-The environment holds only what the backend can't start without. Everything else—keys, models, limits—is a setting in the [admin panel](Admin-panel-and-settings).
+The environment holds only what the backend can't start without. Everything else – keys, models, limits – is a setting in the [admin panel](Admin-panel-and-settings).
 
 ## Required
 
@@ -23,7 +23,7 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 | Variable | What it does | Default |
 |---|---|---|
 | `PORT` | The port to listen on | `3000` |
-| `HOST` | The address to listen on inside the container; publish the port on `127.0.0.1` instead of changing it | `0.0.0.0` |
+| `HOST` | The address to listen on inside the container. Publish the port on `127.0.0.1` instead of changing it | `0.0.0.0` |
 | `SECRETS_KEY_FILE` | Where the key file lives when `SECRETS_KEY` is unset | `/data/secrets.key` |
 | `ADMIN_USERNAME` with `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | An owner account defined here. It turns setup off, and the panel can't change it. `ADMIN_PASSWORD_HASH` is an argon2id hash from `Bun.password` | unset |
 | `APP_VERSION` | The version `/api/health` reports. The image build sets it | `dev` |
@@ -31,13 +31,13 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 
 ## Telemetry
 
-OpenTelemetry's standard variables, read once at start; nothing is sent while they're unset. [Telemetry](Telemetry) explains what goes out and has a compose file with Grafana.
+OpenTelemetry's standard variables, read once at start. Nothing is sent while they're unset. [Telemetry](Telemetry) explains what goes out and has a compose file with Grafana.
 
 | Variable | What it does | Default |
 |---|---|---|
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Where traces, metrics, and events go over OTLP (http/protobuf), like `http://collector:4318` | unset: no telemetry |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Headers for the collector, like `Authorization=Basic%20…` | unset |
-| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp` or `none` per signal; metrics may also be `prometheus` | `otlp` with an endpoint |
+| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp` or `none` per signal. Metrics may also be `prometheus` | `otlp` with an endpoint |
 | `OTEL_EXPORTER_PROMETHEUS_PORT` | The port Prometheus scrapes with `OTEL_METRICS_EXPORTER=prometheus` | `9464` |
 | `OTEL_METRIC_EXPORT_INTERVAL` | How often metrics go out, in milliseconds | `60000` |
 | `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | Which runs are traced, like `traceidratio` and `0.25` | every run |
@@ -47,7 +47,7 @@ OpenTelemetry's standard variables, read once at start; nothing is sent while th
 
 ## Settings in the environment
 
-Any setting from the [settings table](Admin-panel-and-settings#settings) can also come from a variable of the same name, such as `OPENROUTER_API_KEY`. A variable that is set wins and locks its field in the panel (“set by the environment”), so deployments from before 5.7 keep working. **Import from the environment** in the panel copies those values into MongoDB; after that, remove the variables.
+Any setting from the [settings table](Admin-panel-and-settings#settings) can also come from a variable of the same name, such as `OPENROUTER_API_KEY`. A variable that is set wins and locks its field in the panel (“set by the environment”), so deployments from before 5.7 keep working. **Import from the environment** in the panel copies those values into MongoDB. After that, remove the variables.
 
 The old `SYSTEM_MESSAGE*` variables are no longer read: the prompts ship inside the build.
 

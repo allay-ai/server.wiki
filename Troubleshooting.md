@@ -1,6 +1,6 @@
 ## The backend doesn't start
 
-- **`MONGODB_URI is not set` or `MONGODB_DATABASE is not set`.** Both are required; see [Environment variables](Environment-variables).
+- **`MONGODB_URI is not set` or `MONGODB_DATABASE is not set`.** Both are required: see [Environment variables](Environment-variables).
 - **It crashes on bson.** You run it on Bun older than 1.4.3. Use the published image, or Bun 1.4.3 or later.
 
 ## The setup link points to allay.chat
@@ -9,7 +9,7 @@
 
 ## The plugin gets `401` everywhere after updating to 6.0
 
-A 6.0 backend wants every plugin request identified. On a self-hosted backend, set `PLUGIN_TOKEN` (24 characters or more) and put the same value in the plugin's `server.token`; `TOKEN_NOT_SET` means the backend has none. On a hosted backend the plugin needs Allay 6.0, which sends its license, or makes one when it brings its own key.
+A 6.0 backend wants every plugin request identified. On a self-hosted backend, set `PLUGIN_TOKEN` (24 characters or more) and put the same value in the plugin's `server.token`. `TOKEN_NOT_SET` means the backend has none. On a hosted backend the plugin needs Allay 6.0, which sends its license, or makes one when it brings its own key.
 
 ## `/allay init` answers that the backend isn't self-hosted
 
@@ -29,10 +29,10 @@ The panel's cookie is `Secure` everywhere but `localhost`. Put the backend behin
 |---|---|---|
 | `PROVIDER_AUTH_FAILED` | The provider refused the key | Check the key in the plugin's `provider.byok.api_key` |
 | `MODEL_NOT_FOUND` | The provider doesn't know the model | Check the model's name |
-| `MODEL_NO_TOOLS` | The model can't call tools | Pick a model that can; `perplexity/sonar*` only searches |
+| `MODEL_NO_TOOLS` | The model can't call tools | Pick a model that can. `perplexity/sonar*` only searches |
 | `PROVIDER_URL_REJECTED` | The base URL isn't https, or points into a private network | Use a public https address |
 | `RATE_LIMITED` | Too many questions from this server with its own key | Wait `retry_after` seconds |
-| `LICENSE_REQUIRED`, `LICENSE_INVALID` | A hosted backend got no license, one it doesn't know, or one it revoked after a refund (since 6.3) | Run `/allay link`; after a revoke, delete `license.key` first. With your own key, Allay 6.0 makes one by itself |
+| `LICENSE_REQUIRED`, `LICENSE_INVALID` | A hosted backend got no license, one it doesn't know, or one it revoked after a refund (since 6.3) | Run `/allay link`. After a revoke, delete `license.key` first. With your own key, Allay 6.0 makes one by itself |
 | `TOKEN_REQUIRED`, `TOKEN_INVALID` | A self-hosted backend got no token, or the wrong one | Set `server.token` to the backend's `PLUGIN_TOKEN` |
 | `TOKEN_NOT_SET` | The self-hosted backend has no `PLUGIN_TOKEN` | Set one of 24 characters or more, and the same in `server.token` |
 | `SUBSCRIPTION_INACTIVE`, `QUOTA_EXCEEDED` | Nothing paid for now, or the period's limit is spent | Pay again, or wait for `resets_at` |
