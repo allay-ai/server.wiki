@@ -45,7 +45,7 @@ Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugi
   "user_id": "5627dd98-e6be-3c21-b8a8-e92344183641",
   "locale": "ru_ru",
   "timezone": "Europe/Moscow",
-  "player": { "name": "Steve", "uuid": "5627dd98-…", "op": false, "dimension": "the_nether", "position": { "x": -212, "y": 64, "z": 540, "dimension": "the_nether", "world": "world_nether" } },
+  "player": { "name": "Steve", "uuid": "5627dd98-…", "op": false, "dimension": "the_nether", "position": { "x": -212, "y": 64, "z": 540, "dimension": "the_nether", "world": "world_nether" }, "game_mode": "survival" },
   "server": { "id": "0f8c…", "software": "Paper", "version": "26.3", "plugin_version": "3.0.0", "loader": "spigot", "side": "server" },
   "tools": ["get_player_status", "get_inventory", "get_surroundings", "look_at", "get_world", "get_statistics", "get_advancements", "get_recipes", "locate_structure", "get_server"]
 }
@@ -64,6 +64,8 @@ Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugi
 `server.about` (optional, since 6.20) is what the server's operator wrote about it in the plugin's `server.about`: what the server is, its rules and places, and how they'd like Allay to talk with players. A question's prompt (mode `ask`) carries it under “About this server”, after the base prompt and the expansions' notes, framed so that Allay's own rules still come first. `askx` and automation agents don't get it. The backend trims it and reads at most 10,000 characters, cutting the rest rather than refusing the request. The plugin warns past 2,000, since every question pays for it. It isn't stored or shown in the admin panel.
 
 `player.position` (optional, since 6.9) is where the player stands: whole `x`, `y`, `z`, a `dimension` as above, and the Bukkit `world` (≤ 64 chars). The backend measures distances and directions to remembered places and deaths from it, and the `memories` tool saves `here` there. A bad one is dropped, not refused.
+
+`player.game_mode` (optional, since 6.33) is `survival`, `creative`, `adventure`, or `spectator`. The prompt's Player line names it, so the model never asks a player in creative for blocks. One the backend doesn't know is dropped.
 
 Every request through OpenRouter carries `provider: { data_collection: "deny" }` since 6.9, so OpenRouter routes it only to providers that don't store or train on it (`OPENROUTER_DATA_COLLECTION=allow` lifts that).
 
