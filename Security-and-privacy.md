@@ -23,7 +23,7 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 | Memories: up to 200 short facts and places | MongoDB, sealed | Until the player deletes them, or 365 days after their last question |
 | Deaths: the newest 100, with place, cause, and drops | MongoDB, sealed | 365 days after the player's last question |
 | The player's state: time zone, settings, goals | MongoDB, sealed | 365 days after the player's last question |
-| The player's automation agents on each server: brief, job, what they wait for. Since 6.31 | MongoDB, sealed | Until they end, or 30 days after their last change |
+| The work state of the player's automation agents on each server: brief, job, what they wait for. Since 6.31 | MongoDB, sealed (`work_states`) | Until they end, or 30 days after its last change |
 | A link to the player's copy: only its token's digest | MongoDB | 24 hours |
 | A player's consent: which notice they agreed to, its hash, the policy's revision, the age answer, and when | MongoDB | Until the player withdraws it or is erased, at most 730 days after their last question |
 | A block: the server, the pseudonym, who blocked, and when | MongoDB | Until an admin unblocks the player, even past an erasure |
