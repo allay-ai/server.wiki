@@ -26,7 +26,6 @@ The model sees fewer tools than the plugin runs, so it picks the right one more 
 
 - Points the compass and draws a particle trail to a spot or a player, as long as the walk needs.
 - Draws glowing boxes, ghost blocks, and labels only the asker sees (`show_marks`): the chests that hold what they look for, with which way to turn to see the nearest.
-- Draws any build up to 20×15×20 as ghosts the player builds into, layer by layer (`show_draft`).
 - Sorts the inventory, sets reminders, and remembers places. A place saved where the player stands (“a villager here sells arrows”) turns up later from a loose question, with the way there.
 - Writes buttons right into the answer (since 6.11, with Allay for Minecraft 6.9 or newer): options, a next question, the way to coordinates, coordinates to copy, brewing steps, the anvil plan, the recipe, enchanting, and villager windows, a command the player may run, and a message to the public chat that goes out only when the player clicks.
 - Writes long answers into a book (`write_book`) and sets goals like “collect 16 diamonds” as a bar at the top of the screen.
