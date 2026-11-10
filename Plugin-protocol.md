@@ -67,7 +67,7 @@ Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugi
 
 `player.game_mode` (optional, since 6.33) is `survival`, `creative`, `adventure`, or `spectator`. The prompt's Player line names it, so the model never asks a player in creative for blocks. One the backend doesn't know is dropped.
 
-`player.time` (optional, since 6.33) is the time of day in the player's world, 0–23999 with 0 at sunrise, and `player.weather` is `clear`, `rain`, or `thunder`; both only where the sky turns (the overworld). The prompt shows them as “In the game: 14:30, day, rain”. A bad one is dropped.
+`player.time` (optional, since 6.33) is the time of day in the player's world, 0–23999 with 0 at sunrise, and `player.weather` is `clear`, `rain`, or `thunder`; both only where the sky turns (the overworld). `player.day` (since 6.33) is the world's day, the first one 1. The prompt shows them as “In the game: day 12, 14:30, day, rain”. A bad one is dropped.
 
 Every request through OpenRouter carries `provider: { data_collection: "deny" }` since 6.9, so OpenRouter routes it only to providers that don't store or train on it (`OPENROUTER_DATA_COLLECTION=allow` lifts that).
 
