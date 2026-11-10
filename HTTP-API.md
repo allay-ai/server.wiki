@@ -54,6 +54,7 @@ The player endpoints are spelled out in [Conversation memory](Plugin-protocol-ag
 | `GET /api/v2/exports/{token}` | The copy as a JSON file. The link is the key, so no `Authorization`. Since 6.9 |
 | `POST /api/v2/users/{user_id}/deaths` | The plugin reports a death: when, where, the cause, the drops. Since 6.9 |
 | `GET`, `PUT /api/v2/users/{user_id}/state` | The plugin's state for the player: time zone, settings, goals, at most 32 KB. Since 6.9 |
+| `GET`, `PUT /api/v2/users/{user_id}/agents` | The player's automation agents on one server, so they go on after a restart, at most 64 KB. Since 6.31 |
 | `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions, and since 6.12 what Allay runs on and where (`loader`, `side`). A name another tenant's server holds answers `409 NAME_TAKEN` |
 | `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player's name, UUID, and face |
 | `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go. Runs keep only numbers |

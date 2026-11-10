@@ -23,6 +23,7 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 | Memories: up to 200 short facts and places | MongoDB, sealed | Until the player deletes them, or 365 days after their last question |
 | Deaths: the newest 100, with place, cause, and drops | MongoDB, sealed | 365 days after the player's last question |
 | The player's state: time zone, settings, goals | MongoDB, sealed | 365 days after the player's last question |
+| The player's automation agents on each server: brief, job, what they wait for. Since 6.31 | MongoDB, sealed | Until they end, or 30 days after their last change |
 | A link to the player's copy: only its token's digest | MongoDB | 24 hours |
 | A player's consent: which notice they agreed to, its hash, the policy's revision, the age answer, and when | MongoDB | Until the player withdraws it or is erased, at most 730 days after their last question |
 | A block: the server, the pseudonym, who blocked, and when | MongoDB | Until an admin unblocks the player, even past an erasure |
@@ -48,7 +49,7 @@ Since 6.1 the plugin (Allay 6.1) shows each player a notice before their first q
 
 On a hosted backend the agreement is enforced (since 6.9): a question, an automation's wake, a memory, a death, or a state from a player with no agreement in force gets `403 CONSENT_REQUIRED`, and nothing runs, is traced, or is kept, whatever the plugin's settings. A self-hosted backend leaves the notice to its operator.
 
-Withdrawing (since 6.9) erases what the agreement covered: memories and places, deaths, state, links to the player's copy, the session, pending outcomes, and agents' threads. The record of the agreement stays, marked withdrawn, as proof of what the data rested on, until the player's records go. The runs keep their numbers under the pseudonym.
+Withdrawing (since 6.9) erases what the agreement covered: memories and places, deaths, state, automation agents (since 6.31), links to the player's copy, the session, pending outcomes, and agents' threads. The record of the agreement stays, marked withdrawn, as proof of what the data rested on, until the player's records go. The runs keep their numbers under the pseudonym.
 
 Requests through OpenRouter go only to providers that don't store or train on them (`provider.data_collection: "deny"`, since 6.9, and `OPENROUTER_DATA_COLLECTION=allow` lifts it).
 

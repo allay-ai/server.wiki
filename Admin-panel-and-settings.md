@@ -113,6 +113,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `CHAT_TTL_SECONDS` | How long a chat session lives after the last question | `2592000`, 30 days (since 6.9) |
 | `PUBLIC_CHAT_TTL_SECONDS` | How long a server's thread of public questions lives after the last one | `7200` |
 | `TASK_CHAT_TTL_SECONDS` | How long an automation agent's thread lives after its last wake | `7200` |
+| `TASK_CHAT_MAX_KEEP_SECONDS` | The longest an agent waiting for items may keep its thread after its last wake (`task.keep_until`). Since 6.31 | `604800` |
 | `CHAT_FOLD_TOKENS` | A session folds into its summary past this many tokens | `32000` |
 | `CHAT_KEEP_TOKENS` | About how many tokens of the newest exchanges stay verbatim after a fold | `12000` |
 | `CHAT_MAX_TOKENS` | Past this many tokens, a session folds before the answer | `42000` |
