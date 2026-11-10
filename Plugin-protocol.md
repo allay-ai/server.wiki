@@ -67,6 +67,8 @@ Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugi
 
 Every request through OpenRouter carries `provider: { data_collection: "deny" }` since 6.9, so OpenRouter routes it only to providers that don't store or train on it (`OPENROUTER_DATA_COLLECTION=allow` lifts that).
 
+`building` (optional, since 6.33, plugin 6.37) is `{ "max_blocks"?, "max_size"?, "data_version"? }`: the biggest build the player may build on this server, its longest side, and the server's game. `search_schematics` keeps to them; the model can't lift them.
+
 `player.private` (optional, since 6.5) is `true` while the player has full privacy on. The backend then keeps no name, UUID, or operator status for the admin panel and forgets what it had, so the panel knows the player by pseudonym only. Memories, the session, and traces work as before.
 
 `tools` lists the client tools this plugin offers (server admins can switch some off). The backend registers only those for this run. The plugin lists operator tools only when the asking player is an operator, and the backend drops them anyway when `player.op` is false. An `askx` run gets only the tools that read the game: no actions (`point_to`, `show_marks`, `reminders`, `goals`, books, automations) and no operator tools. Since 6.16 it finds the player's memories but never changes them. Since 5.5 the backend also sorts the automation tools by mode (see [Automation agents](Plugin-protocol-agents-and-memory#automation-agents)): `ask` keeps `start_task`, `message_task`, and `cancel_task` and drops the ones only agents use, and a public `ask` drops those three too.
