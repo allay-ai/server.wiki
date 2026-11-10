@@ -1,6 +1,6 @@
 The plugin opens one streaming request per question. The backend agent (Mastra) streams back what it is doing, and when it needs to know something about the game it asks the plugin to run a tool and post the result back. Web search runs on the backend.
 
-This page covers who is asking, the request, the stream, tool results, and compatibility. The rest of the contract lives on its own pages:
+This page covers who is asking, the request, the stream, a dropped connection, tool results, and compatibility. The rest of the contract lives on its own pages:
 
 - [Client tools](Plugin-protocol-client-tools): the game tools the plugin runs, items, automation tools, and operator tools.
 - [Expansions and server tools](Plugin-protocol-expansions): other plugins' tools and prompt lines, and the tools the backend runs itself.
@@ -131,6 +131,18 @@ Since server 6.11 the model writes buttons straight into the answer text, and th
 
 `dimension` is `overworld`, `the_nether`, or `the_end`, and `x`, `y`, and `z` are integers. Books (`write_book`) and automation agents' `say` keep their own buttons.
 
+## A dropped connection
+
+Since 6.31 a plugin that sends `request_id` (8–64 letters, digits, `-`, or `_`, the same on every try of one question) gets a run that outlives its connection. Each event then comes with `id: <n>`, counting from 1.
+
+- **Reading on.** When the connection drops, the run goes on and waits up to `RUN_DETACH_SECONDS` (240) for the plugin. `GET /api/v2/chat/{run_id}/events` with `Last-Event-ID: <n>` streams every event after `n`, then the rest live. A second reader replaces the first. While nobody reads, client calls' timeouts stop, and each unanswered call gets its whole timeout again once the plugin is back.
+- **Asking again.** A `POST /api/v2/chat` with a `request_id` whose run still runs or just ended reads that run from the start, or from `Last-Event-ID`: one question never runs or pays twice, even when its first answer never arrived.
+- **After the end.** A finished run's events stay for `RUN_LINGER_SECONDS` (120), so a plugin that lost the last of them still reads `done`.
+- **Cancelling.** Closing the connection no longer stops such a run. `DELETE /api/v2/chat/{run_id}` stops it at once: `200 { "cancelled": true }`.
+- **Answers.** `404 RUN_NOT_FOUND` for a run that's unknown, over and gone, or another tenant's. `410 RUN_GONE` when the run kept more than `RUN_JOURNAL_BYTES` since `Last-Event-ID`, so the plugin can only ask again.
+
+Without `request_id` a run stops with its connection, as before.
+
 ## Tool results
 
 `POST /api/v2/chat/{run_id}/tools/{call_id}` with
@@ -140,7 +152,7 @@ Since server 6.11 the model writes buttons straight into the answer text, and th
 { "ok": false, "error": "player is offline" }
 ```
 
-with the same `Authorization` as the question. Since 6.24 either may add `"timing": { "queued_ms": 3, "run_ms": 12 }`: how long the tool waited for the server thread and then ran there, for the run's [trace](Telemetry). The backend drops a `timing` it can't read rather than refuse the answer. Answers: `200 { "accepted": true }`, `401` without credentials, `404` unknown or finished run or call, or another tenant's run (since 6.0), `409` already answered. The backend waits up to 15 s per client call. Past that the model gets an error result and the run goes on.
+with the same `Authorization` as the question. Since 6.24 either may add `"timing": { "queued_ms": 3, "run_ms": 12 }`: how long the tool waited for the server thread and then ran there, for the run's [trace](Telemetry). The backend drops a `timing` it can't read rather than refuse the answer. Answers: `200 { "accepted": true }`, `401` without credentials, `404` unknown or finished run or call, or another tenant's run (since 6.0), `409` already answered. The backend waits up to 15 s per client call. Past that the model gets an error result and the run goes on. A plugin that posts again after a dropped connection takes `409` as delivered.
 
 ## Compatibility
 
@@ -156,5 +168,7 @@ with the same `Authorization` as the question. Since 6.24 either may add `"timin
 Since server 6.11 buttons come inline in the answer text (see [Buttons in the answer](#buttons-in-the-answer)) and the tool that put buttons under the answer is gone. Allay 6.8 and older keep working against it, but show the tags as text. Allay 6.9 or newer is needed for buttons.
 
 Since server 6.9 the backend keeps what the plugin kept on disk. Allay 6.6 and older keep working against it: their own death history and their files stay as they were until the plugin updates, but since 6.16 the model no longer gets their notes tool. Allay 6.7 needs server 6.9: against an older backend its deaths, state, and export link answer `404`, and it keeps them in memory only.
+
+Since server 6.31 a run with a `request_id` outlives a dropped connection (see [A dropped connection](#a-dropped-connection)). Allay 6.34 and older send none, and their runs stop with the connection, as before. Allay 6.35 against an older backend sees no event ids and asks again from the start when the connection drops before the answer began.
 
 Next: [Client tools](Plugin-protocol-client-tools)

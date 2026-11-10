@@ -99,6 +99,9 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `MAX_TASK_STEPS` | Model calls per wake of an automation agent | `32` (since 6.9) |
 | `MAX_ACTIVE_RUNS` | Streaming questions at once | `200` |
 | `SSE_PING_MS` | Ping interval that keeps proxies from closing the stream | `15000` |
+| `RUN_DETACH_SECONDS` | How long a run goes on after its plugin's connection dropped, waiting for it to read on. Since 6.31 | `240` |
+| `RUN_LINGER_SECONDS` | How long a finished run's events stay for a plugin that lost the last of them. Since 6.31 | `120` |
+| `RUN_JOURNAL_BYTES` | The most of a run's events kept for a plugin to read again. Since 6.31 | `4000000` |
 | `MEMORY_MAX` | Memories a player may keep, places included. Since 6.9 | `200` |
 | `DEATHS_MAX` | Deaths kept per player, newest first. Since 6.9 | `100` |
 | `CALC_TIMEOUT_MS` | How long `exact_calculations` gives one expression | `1000` |

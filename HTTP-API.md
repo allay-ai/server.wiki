@@ -38,7 +38,7 @@ The server answers with Server-Sent Events while the agent works:
 4. `tool_status` tells what the agent does right now: reading the inventory, searching the web.
 5. `text` streams the answer as it's written, then `usage` and `done` close the run. A Minecraft answer comes by whole lines, in the game's `&` codes: Markdown the model slips in (`**bold**`, `*italics*`, `# headings`, backticks) becomes `&l`, `&o`, or plain text first, since the chat would show the stars.
 
-For `/askx`, a `commands` event with the command list replaces the text. An `error` event ends a failed run. [Plugin protocol](Plugin-protocol#request) has every field of the request and every event.
+For `/askx`, a `commands` event with the command list replaces the text. An `error` event ends a failed run. With a `request_id` in the body (since 6.31) the run outlives a dropped connection: `GET /api/v2/chat/{run_id}/events` with `Last-Event-ID` reads on, and `DELETE /api/v2/chat/{run_id}` cancels it ([A dropped connection](Plugin-protocol#a-dropped-connection)). [Plugin protocol](Plugin-protocol#request) has every field of the request and every event.
 
 `mode` is `ask`, `askx`, or `task` (a wake of an automation agent). `visibility: "public"` marks a question everyone online sees.
 

@@ -16,7 +16,7 @@ The bridge keeps pending calls in memory, so the backend runs as one instance.
 | Path | What it does |
 |---|---|
 | `src/application/` | Entrypoint, routes, shared dependencies |
-| `src/features/chat/` | `POST /api/v2/chat`: the SSE stream and the tool bridge |
+| `src/features/chat/` | `POST /api/v2/chat`: the SSE stream, the tool bridge, and the runs a plugin reads on after a dropped connection (`chat.live.ts`) |
 | `src/features/ask`, `src/features/askx` | v1 endpoints. Their request and response shapes stay |
 | `src/features/tools/` | Client tool definitions (run by the plugin) and the server tools |
 | `src/features/users/` | Sessions and memories for `/allay new`, `/allay memory`, `/allay forget`, plus a player's export and erasure |
