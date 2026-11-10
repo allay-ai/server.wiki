@@ -45,7 +45,7 @@ Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugi
   "user_id": "5627dd98-e6be-3c21-b8a8-e92344183641",
   "locale": "ru_ru",
   "timezone": "Europe/Moscow",
-  "player": { "name": "Steve", "uuid": "5627dd98-…", "op": false, "dimension": "the_nether", "position": { "x": -212, "y": 64, "z": 540, "dimension": "the_nether", "world": "world_nether" }, "game_mode": "survival" },
+  "player": { "name": "Steve", "uuid": "5627dd98-…", "op": false, "dimension": "the_nether", "position": { "x": -212, "y": 64, "z": 540, "dimension": "the_nether", "world": "world_nether" }, "game_mode": "survival", "time": 8500, "weather": "rain" },
   "server": { "id": "0f8c…", "software": "Paper", "version": "26.3", "plugin_version": "3.0.0", "loader": "spigot", "side": "server" },
   "tools": ["get_player_status", "get_inventory", "get_surroundings", "look_at", "get_world", "get_statistics", "get_advancements", "get_recipes", "locate_structure", "get_server"]
 }
@@ -66,6 +66,8 @@ Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugi
 `player.position` (optional, since 6.9) is where the player stands: whole `x`, `y`, `z`, a `dimension` as above, and the Bukkit `world` (≤ 64 chars). The backend measures distances and directions to remembered places and deaths from it, and the `memories` tool saves `here` there. A bad one is dropped, not refused.
 
 `player.game_mode` (optional, since 6.33) is `survival`, `creative`, `adventure`, or `spectator`. The prompt's Player line names it, so the model never asks a player in creative for blocks. One the backend doesn't know is dropped.
+
+`player.time` (optional, since 6.33) is the time of day in the player's world, 0–23999 with 0 at sunrise, and `player.weather` is `clear`, `rain`, or `thunder`; both only where the sky turns (the overworld). The prompt shows them as “In the game: 14:30, day, rain”. A bad one is dropped.
 
 Every request through OpenRouter carries `provider: { data_collection: "deny" }` since 6.9, so OpenRouter routes it only to providers that don't store or train on it (`OPENROUTER_DATA_COLLECTION=allow` lifts that).
 
