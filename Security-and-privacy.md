@@ -25,6 +25,7 @@ The backend files every player under a **tenant**: `license:<id>` on a hosted ba
 | The player's state: time zone, settings, goals | MongoDB, sealed | 365 days after the player's last question |
 | The work state of the player's automation agents on each server: brief, job, what they wait for. Since 6.31 | MongoDB, sealed (`work_states`) | Until they end, or 30 days after its last change |
 | A link to the player's copy: only its token's digest | MongoDB | 24 hours |
+| A server's chat, while the plugin's `chat_history` is on: public lines, local lines with who saw them, private messages. It needs nobody's consent, since everyone on the server reads the chat, and the plugin's `/allay privacy` says it's kept. Since 6.34 | MongoDB (`chat_history`): names and texts sealed, the sender and readers as pseudonyms | 72 hours after each line |
 | A player's consent: which notice they agreed to, its hash, the policy's revision, the age answer, and when | MongoDB | Until the player withdraws it or is erased, at most 730 days after their last question |
 | A block: the server, the pseudonym, who blocked, and when | MongoDB | Until an admin unblocks the player, even past an erasure |
 | Runs: numbers per question, the player as a pseudonym | MongoDB | 730 days |
@@ -63,7 +64,7 @@ Under the GDPR a player may ask what a server keeps about them and have it erase
 
 A breach that touches players' data reaches the servers' owners through the bot: an owner sends one text to every license holder from the Licenses page (`POST /api/admin/licenses/notify`), and the audit log keeps how many got it, not the text.
 
-Erasure deletes the player's name in the directory, memories, deaths, state, open links to their copy, consent, session, pending outcomes, agents' threads, and the traces of their runs. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too, and it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym. A block stays: it holds only the pseudonym, and lifting it with an erasure would let a blocked player back in.
+Erasure deletes the player's name in the directory, memories, deaths, state, the chat lines they wrote, open links to their copy, consent, session, pending outcomes, agents' threads, and the traces of their runs. A copy carries the chat lines they wrote over the last 72 hours too. Their runs keep only numbers, under `erased`, so the statistics still add up and point at nobody. The server's public thread holds other players' talk too, and it expires within 2 hours by itself. The audit log keeps that an erasure happened, under the pseudonym. A block stays: it holds only the pseudonym, and lifting it with an erasure would let a blocked player back in.
 
 ## Behind a proxy
 
