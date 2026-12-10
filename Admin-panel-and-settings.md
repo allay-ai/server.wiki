@@ -79,6 +79,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `OPENROUTER_API_URL` | OpenRouter API address | `https://openrouter.ai/api/v1` |
 | `OPENROUTER_API_MODEL` | The agent's model. `~anthropic/claude-haiku-latest` is the recommended one. It must support tool calling: `perplexity/sonar*` won't do | `~anthropic/claude-haiku-latest` (since 6.9) |
 | `OPENROUTER_REASONING_EFFORT` | How hard a model that reasons thinks: `low`, `medium`, `high`, or `unset`, which sends nothing, so OpenRouter leaves it to the model and Claude models don't reason at all | `medium` (since 6.9) |
+| `OPENROUTER_PROMPT_CACHE` | How long Claude models keep the stable start of the prompt (Allay's rules, the server's expansions and about text) cached: `1h` lets every question within the hour, any player's, read it from the cache, at twice the input price for the write instead of 1.25×; `5m` caches only within a run and questions minutes apart | `1h` (since 6.35) |
 | `OPENROUTER_DATA_COLLECTION` | `deny` routes requests only to providers that don't store or train on them, and `allow` lets OpenRouter pick any | `deny` (since 6.9) |
 | `API_NAME` | The name OpenRouter shows for this backend's requests | `allay` |
 
