@@ -96,7 +96,7 @@ Every request through OpenRouter carries `provider: { data_collection: "deny" }`
 | `text` | `{ "delta": "…" }` | A piece of the answer, in `&` codes (see [Answer text](#answer-text) below). In task mode, a piece of the agent's note to itself: don't show it |
 | `commands` | `{ "is_sequence": true, "commands": ["give @s diamond_sword 1"] }` | askx only: the commands to run (≤ 12, no leading slash) |
 | `usage` | `{ "input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "cost": 0.0 }` | Totals for the run so far: sent after every model step and once more, final, right before `done`. Each one replaces the last |
-| `done` | `{ "answer": "full text", "duration_ms": 5321 }` | The run finished. For askx `answer` may be a short note, for task it is the agent's note to itself, often empty |
+| `done` | `{ "answer": "full text", "duration_ms": 5321, "quota"?: { "used_percent": 84, "trial": false } }` | The run finished. For askx `answer` may be a short note, for task it is the agent's note to itself, often empty. Since 6.37 a run on a hosted license's money adds `quota`: how much of the limit is used once the run's costs landed, and whether that money is a trial (see [Billing](Plugin-protocol-billing#subscription-hosted)). BYOK and self-hosted runs have none |
 | `error` | `{ "code": "AI_REQUEST_FAILED", "message": "…" }` | The run failed, and the stream ends after it. Codes stay compatible with v1 (`QUESTION_TOO_LONG`, `NETWORK_ERROR`, …) plus `TOOL_TIMEOUT`, `RUN_NOT_FOUND` |
 
 ### Checking askx commands

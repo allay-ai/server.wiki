@@ -42,13 +42,15 @@ Since 6.37 a license that never paid gets a trial on its first `POST /api/v2/cha
 |---|---|---|
 | `LICENSE_REQUIRED`, `LICENSE_INVALID` | 401 | See [Who is asking](Plugin-protocol#who-is-asking) |
 | `SUBSCRIPTION_INACTIVE` | 402 | Nothing paid for now, the period ended, or the license is blocked |
-| `QUOTA_EXCEEDED` | 402 | This period's limit is spent. `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps |
+| `QUOTA_EXCEEDED` | 402 | This period's limit is spent. `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps. Since 6.37 `trial: true` means the trial is over, spent or past its end, and only a subscription helps. Older plugins read it as a spent limit |
 | `TRIAL_BUSY` | 402 | Since 6.37: a new license's trial doesn't fit the trials' shared windows now. `retry_at` (ISO-8601) says when it will, absent when only a payment helps. The plugin tells players many people are trying Allay, never that a limit ran out. Plugins before 6.39 show it as a general error |
 | `PLAYER_BLOCKED` | 403 | Since 6.2: the backend's operators blocked this player on this server (also from `/api/v1/ask` and `/api/v1/askx`). Plugins before 6.2 show it as a general error |
 | `SOLO_PLAYER_TAKEN` | 403 | Since 6.12: a Solo license answers the first player who asked on it, and this is another one (also from `/api/v1/ask` and `/api/v1/askx`). The payer hands it to another player in the bot, an admin in the panel |
 | `CONSENT_REQUIRED` | 403 | Since 6.9, on a hosted backend: the player has no agreement in force on this server, so the backend runs, traces, and keeps nothing (also from `/api/v1/ask` and `/api/v1/askx`, and `POST /memories`, `POST /deaths`, `PUT /state`). `console` and requests without a player pass. The plugin shows the notice again |
 
-Before a stream these come as `{ "error": { "code", "message", "resets_at"?, "retry_after"?, "retry_at"? } }`.
+Before a stream these come as `{ "error": { "code", "message", "resets_at"?, "retry_after"?, "retry_at"?, "trial"? } }`.
+
+Since 6.37 the last event of a run on a license's money, `done`, carries `quota: { used_percent, trial }`, so the plugin can hint at a subscription right after an answer instead of waiting for its next status check. Plugins that don't know the field ignore it.
 
 The limit is a budget in US dollars: what the server's questions really cost, counting the model, web search, and the session summaries. Each run is charged when it ends, so one run can overshoot a little.
 
@@ -79,7 +81,8 @@ The status:
   "paid_until": "2026-11-14T10:00:00Z",   // null before the first payment
   "renews": true,                         // a Telegram Stars subscription renews it by itself
   "quota": { "used_percent": 62, "resets_at": "2026-11-14T10:00:00Z" },
-  "last_payment_at": "2026-10-14T10:00:00Z"
+  "last_payment_at": "2026-10-14T10:00:00Z",
+  "trial": null                           // since 6.37: active on a trial alone, ended once it's over with nothing paid
 }
 ```
 
