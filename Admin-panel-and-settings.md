@@ -132,12 +132,14 @@ Each setting shows a plain name next to the name of the environment variable it 
 
 | Setting | What it does | Default |
 |---|---|---|
-| `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund | `150`, `500`, `10000` |
-| `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period's runs may cost, in US dollars (a year's per 30 days) | `0.75`, `3`, `6` |
-| `PLAN_MONTH_EUR`, `PLAN_YEAR_EUR`, `PLAN_SOLO_MONTH_EUR`, `PLAN_SOLO_YEAR_EUR` | Prices by card in euros, VAT included. A month renews every month. `0` doesn't sell the plan by card, and weeks are never sold by card, since the card's fixed fee would eat up to half the price. Since 6.37 | `0` |
+| `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund. A year costs about ten months since 6.37 | `150`, `500`, `5000` |
+| `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period's runs may cost, in US dollars. A year's is the most it spends in each 30 days from the purchase | `0.75`, `3`, `6` |
+| `PLAN_YEAR_TOTAL` | What a year's runs may cost in all, in US dollars, open from the first day. Since 6.37; a year bought earlier keeps twelve windows of `PLAN_YEAR_BUDGET` | `36` |
+| `PLAN_MONTH_EUR`, `PLAN_YEAR_EUR`, `PLAN_SOLO_MONTH_EUR`, `PLAN_SOLO_YEAR_EUR` | Prices by card in euros, VAT included. A month renews every month. `0` doesn't sell the plan by card, and weeks are never sold by card, since the card's fixed fee would eat up to half the price. Since 6.37 | `7`, `70`, `3`, `25` |
 | `SOLO_PLANS` | Sell Solo plans, for one player in their own game, and make new licenses from a player's game Solo (see [Who pays for the model](Who-pays-for-the-model)). Since 6.12 | `false` |
-| `PLAN_SOLO_WEEK_STARS`, `PLAN_SOLO_MONTH_STARS`, `PLAN_SOLO_YEAR_STARS` | Solo prices in Stars. Since 6.12 | `50`, `150`, `3000` |
-| `PLAN_SOLO_WEEK_BUDGET`, `PLAN_SOLO_MONTH_BUDGET`, `PLAN_SOLO_YEAR_BUDGET` | What a Solo period's runs may cost, in US dollars (a year's per 30 days). Since 6.12 | `0.25`, `1`, `2` |
+| `PLAN_SOLO_WEEK_STARS`, `PLAN_SOLO_MONTH_STARS`, `PLAN_SOLO_YEAR_STARS` | Solo prices in Stars. Since 6.12 | `50`, `150`, `1500` |
+| `PLAN_SOLO_WEEK_BUDGET`, `PLAN_SOLO_MONTH_BUDGET`, `PLAN_SOLO_YEAR_BUDGET` | What a Solo period's runs may cost, in US dollars (a year's most in each 30 days). Since 6.12 | `0.25`, `1`, `2` |
+| `PLAN_SOLO_YEAR_TOTAL` | What a Solo year's runs may cost in all, open from the first day. Since 6.37 | `12` |
 | `SOLO_RELEASE_DAYS` | How often a Solo license's payer may hand it to another player in the bot, in days. `0` any time. Since 6.12 | `30` |
 | `PLAN_INFINITY_BUDGET` | What Infinity's 366 days may cost in all, in US dollars. Never sold: an owner grants it on a license's page. Since 6.9 | `1000` |
 | `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key, per license | `20`, `2000`, `4` |
@@ -145,6 +147,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `PLAYER_WRITES_PER_MINUTE` | Writes a minute from one license to its players' data, its servers, and export links; erasures don't count. Past it a write gets `429 RATE_LIMITED`. Since 6.36 | `600` |
 | `MAX_PLAYERS_PER_LICENSE` | Players with an agreement in force on one license; a new one past it gets `403 PLAYER_LIMIT`. Since 6.36 | `5000` |
 | `MAX_SERVERS_PER_LICENSE` | Servers one license may have seen in 30 days; a new one past it gets `409 SERVER_LIMIT` and isn't listed. Since 6.36 | `10` |
+| `LICENSES_PER_ADDRESS_DAY` | New licenses one address may make in 24 hours (an IPv6 /64 counts as one). 500 an hour from everyone stays the ceiling. Since 6.37, before that 10 an hour | `5` |
 | `STAR_USD` | What a Star brings in US dollars, for the revenue estimates | `0.013` |
 | `TRIAL_BUDGET`, `TRIAL_DAYS` | A new license's trial for its first questions on our models, in US dollars, and how many days it lasts. `0` turns trials off. Since 6.37 (see [Who pays for the model](Who-pays-for-the-model#the-trial)) | `0.1`, `7` |
 | `TRIAL_WINDOW_DAY`, `TRIAL_WINDOW_WEEK`, `TRIAL_WINDOW_MONTH` | All trials together in the last 24 hours, 7 days, and 30 days: what they spent plus what running trials still hold, in US dollars. A new trial starts only if it fits all three | `3`, `12`, `30` |

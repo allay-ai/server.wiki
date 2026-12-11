@@ -24,7 +24,7 @@ The server runs on the backend's own key and models, which the plugin can't chan
 |---|---|---|---|
 | Week | 150 | 7 days | $0.75 of model costs |
 | Month | 500 | 30 days, renews by itself | $3.00 |
-| Year | 10 000 | 365 days | $6.00 a month, refilled every 30 days |
+| Year | 5000 | 365 days | $36 for the year from day one, at most $6 in each 30 days |
 
 The limit counts what the server's questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
 

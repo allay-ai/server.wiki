@@ -60,7 +60,7 @@ A backend with billing off (`SELFHOSTED=1`, as on a server's own backend) never 
 
 | Request | Answer |
 |---|---|
-| `POST /api/v2/license` without `Authorization` | `200 { "license": "<id>.<secret>", "license_id", "claim_code", "pay_url": "https://t.me/<bot>?start=<claim code>", "claim_expires_at" }`: a new license. The plugin keeps `license` in `plugins/Allay/license.key` and shows `pay_url`. Free, and limited to 10 an hour per client address (an IPv6 /64 counts as one) and 500 an hour in all |
+| `POST /api/v2/license` without `Authorization` | `200 { "license": "<id>.<secret>", "license_id", "claim_code", "pay_url": "https://t.me/<bot>?start=<claim code>", "claim_expires_at" }`: a new license. The plugin keeps `license` in `plugins/Allay/license.key` and shows `pay_url`. Free, and limited to 5 a day per client address since 6.37 (`LICENSES_PER_ADDRESS_DAY`, an IPv6 /64 counts as one; 10 an hour before) and 500 an hour in all |
 | `POST /api/v2/license` with `Authorization: Bearer <license>` | The same shape without `license`: a fresh claim code for the existing license |
 | `GET /api/v2/license` with `Authorization` | `200` with the status below |
 | any of them with billing off | `200 { "billing": false }` |
@@ -96,7 +96,7 @@ The status:
 |---|---|---|---|
 | `week` | 150 | 7 days | $0.75 |
 | `month` | 500 | 30 days, renews by itself as a Stars subscription | $3.00 |
-| `year` | 10 000 | 365 days | $6.00 a month, refilled every 30 days |
+| `year` | 5000 | 365 days | $36 for the year from day one, at most $6 in each 30 days (since 6.37; before, 10 000 ⭐ for $6 every 30 days) |
 | `infinity` | not sold | 366 days | $1000 for the whole period (`PLAN_INFINITY_BUDGET`). Since 6.9 an owner grants it in the admin panel |
 
 A payment while a period runs adds its budget at once and moves `paid_until` further.
@@ -107,7 +107,7 @@ Since 6.12 a Solo license buys Solo plans instead, and a server's license never 
 |---|---|---|---|
 | `solo_week` | 50 | 7 days | $0.25 |
 | `solo_month` | 150 | 30 days, renews by itself as a Stars subscription | $1.00 |
-| `solo_year` | 3000 | 365 days | $2.00 a month, refilled every 30 days |
+| `solo_year` | 1500 | 365 days | $12 for the year from day one, at most $2 in each 30 days (since 6.37; before, 3000 ⭐ for $2 every 30 days) |
 
 In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
