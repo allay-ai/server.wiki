@@ -13,6 +13,8 @@ Only four things stay open: `GET /api/health`, `POST /api/v2/license` (a new lic
 
 The backend files every player under a **tenant**: `license:<id>` on a hosted backend, `self` on a self-hosted one. Memories, deaths, players' state, sessions, agents' threads, task outcomes, the public thread, the statistics, and the rate limits all carry it. A server names any player id it likes, but only ever reaches its own players: the same Minecraft account on two servers is two players. A tool result counts only from the server whose run asked for it.
 
+Since 6.36 a hosted license also has limits of its own, so no license, free ones included, fills the database every license shares: `PLAYER_WRITES_PER_MINUTE` writes a minute to its players' data and servers, `MAX_PLAYERS_PER_LICENSE` players in agreement, `MAX_SERVERS_PER_LICENSE` servers in 30 days, and `MAX_CHAT_PER_MINUTE` chat lines a minute for the license as a whole. Erasures never count.
+
 ## What the backend keeps
 
 | What | Where | How long |

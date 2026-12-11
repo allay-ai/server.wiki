@@ -19,7 +19,7 @@ Clicking a server opens its page (`GET /api/admin/servers/{tenant}/{server id}`)
 
 ## Licenses
 
-With billing on, the Licenses page lists each license by the name its owner gave a server behind it (`server.name`), else the name the license got at `/allay link`, else its id, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows its plan (a hand-given budget of Infinity's size counts as Infinity), the paid date with the days left, what's left of the budget now, when it resets with how many days it lasts at the open windows' average spend a day, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**), **Access** (block, refund and revoke), and **Delete**. An owner edits the license's stored name, shown only while none of its servers has a name of its own, and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`). Since 6.12 a license's details show its kind, a server's or **Solo**, and for a Solo one since when its player has it. **Access** then has **Hand to another player** for admins (`POST /api/admin/licenses/{id}/release`), and an owner makes a license Solo or a server's (`PATCH` with `kind`). Either way it starts over without a player.
+With billing on, the Licenses page lists each license by the name its owner gave a server behind it (`server.name`), else the name the license got at `/allay link`, else its id, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows its plan (a hand-given budget of Infinity's size counts as Infinity), the paid date with the days left, what's left of the budget now, when it resets with how many days it lasts at the open windows' average spend a day, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**; since 6.36 a grant as large as Infinity's budget is the owner's too), **Access** (block, refund and revoke), and **Delete**. An owner edits the license's stored name, shown only while none of its servers has a name of its own, and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`). Since 6.12 a license's details show its kind, a server's or **Solo**, and for a Solo one since when its player has it. **Access** then has **Hand to another player** for admins (`POST /api/admin/licenses/{id}/release`), and an owner makes a license Solo or a server's (`PATCH` with `kind`). Either way it starts over without a player.
 
 **Notify license holders**, an owner's button on the Licenses page, sends one text through the bot to every license's Telegram chat, 20 a second (`POST /api/admin/licenses/notify` with `{ text, licenses? }`, up to 3000 characters, optionally only the listed licenses). It answers how many got it, failed, or have no chat yet, and the audit log keeps the counts, not the text. Use it for a breach notice the servers' owners must get without delay (GDPR art. 33(2)).
 
@@ -76,7 +76,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | Setting | What it does | Default |
 |---|---|---|
 | `OPENROUTER_API_KEY` | OpenRouter key for runs on this backend's own key | required for answers |
-| `OPENROUTER_API_URL` | OpenRouter API address | `https://openrouter.ai/api/v1` |
+| `OPENROUTER_API_URL` | OpenRouter API address. Since 6.36 a new address asks for `OPENROUTER_API_KEY` again in the same save | `https://openrouter.ai/api/v1` |
 | `OPENROUTER_API_MODEL` | The agent's model. `~anthropic/claude-haiku-latest` is the recommended one. It must support tool calling: `perplexity/sonar*` won't do | `~anthropic/claude-haiku-latest` (since 6.9) |
 | `OPENROUTER_REASONING_EFFORT` | How hard a model that reasons thinks: `low`, `medium`, `high`, or `unset`, which sends nothing, so OpenRouter leaves it to the model and Claude models don't reason at all | `medium` (since 6.9) |
 | `OPENROUTER_PROMPT_CACHE` | How long Claude models keep the stable start of the prompt (Allay's rules, the server's expansions and about text) cached: `1h` lets every question within the hour, any player's, read it from the cache, at twice the input price for the write instead of 1.25×; `5m` caches only within a run and questions minutes apart | `1h` (since 6.35) |
@@ -141,6 +141,9 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `PLAN_INFINITY_BUDGET` | What Infinity's 366 days may cost in all, in US dollars. Never sold: an owner grants it on a license's page. Since 6.9 | `1000` |
 | `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key, per license | `20`, `2000`, `4` |
 | `BYOK_ACTIVE_RUNS` | Questions at once from all servers with their own key together, so free servers can't take every slot from paying ones | `100` |
+| `PLAYER_WRITES_PER_MINUTE` | Writes a minute from one license to its players' data, its servers, and export links; erasures don't count. Past it a write gets `429 RATE_LIMITED`. Since 6.36 | `600` |
+| `MAX_PLAYERS_PER_LICENSE` | Players with an agreement in force on one license; a new one past it gets `403 PLAYER_LIMIT`. Since 6.36 | `5000` |
+| `MAX_SERVERS_PER_LICENSE` | Servers one license may have seen in 30 days; a new one past it gets `409 SERVER_LIMIT` and isn't listed. Since 6.36 | `10` |
 | `STAR_USD` | What a Star brings in US dollars, for the revenue estimates | `0.013` |
 
 ### Telegram (hosted backends only)
@@ -152,7 +155,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `TELEGRAM_WEBHOOK_SECRET` | The webhook's secret token | derived from the bot token |
 | `SUPPORT_CONTACT` | Who to contact for more than the plans give, like `@name` or an email. The bot shows it under the plans. Since 6.9 | unset |
 | `TELEGRAM_POLLING` | Take updates by long polling instead of the webhook, for local runs | off |
-| `TELEGRAM_API_URL` | A Bot API server of your own | `https://api.telegram.org` |
+| `TELEGRAM_API_URL` | A Bot API server of your own. Since 6.36 a new address asks for `TELEGRAM_BOT_TOKEN` again in the same save | `https://api.telegram.org` |
 | `TELEGRAM_TEST_ENV` | Talk to Telegram's test environment | off |
 
 ### Address
