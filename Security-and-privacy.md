@@ -36,6 +36,7 @@ Since 6.36 a hosted license also has limits of its own, so no license, free ones
 | Traces: prompts, answers, tool calls | MongoDB, sealed but for models, tokens, and steps | `TRACE_DAYS` (30) |
 | [Telemetry](Telemetry) (since 6.24, when set up): numbers per run, step, and tool, the player as a pseudonym, never a word | Your OpenTelemetry collector | The collector's own. allay.chat keeps 30 days |
 | A server: the address it connects from, the address players join with, the game and plugin versions | MongoDB | 730 days after its last question |
+| A trial's fingerprint of a server: its name and MOTD normalised, `max-players`, the address only as an HMAC (an IPv6 address by its /64). Since 6.37 | MongoDB (`trial_prints`) | 365 days, or until the license is deleted. Never in the log, nor the score |
 | The audit log: who changed what in the panel, from which address | MongoDB | 730 days |
 
 “Sealed” means AES-256-GCM with a random IV per value, under a key derived with HMAC-SHA256 from `SECRETS_KEY` (or the key file in `/data`), which never sits in MongoDB: a dump or a backup alone reads nothing (since 6.9). The backend opens what it needs to answer. An owner can open one run's trace in the panel to look into a reported problem, after saying why. Every such look goes to the audit log with the reason, and the environment's account, which scripts use, can't open any. Nothing else shows a player's words.

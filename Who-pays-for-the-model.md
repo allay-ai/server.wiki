@@ -26,7 +26,7 @@ The server runs on the backend's own key and models, which the plugin can't chan
 | Month | 500 | 30 days, renews by itself | $3.00 |
 | Year | 10 000 | 365 days | $6.00 a month, refilled every 30 days |
 
-The limit counts what the server's questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. There's no free trial: a server pays before its first hosted question.
+The limit counts what the server's questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
 
 The bot keeps the money straight:
 
@@ -34,6 +34,20 @@ The bot keeps the money straight:
 - Whoever opens a newer link from `/allay link` takes the server over in the bot. The previous account's subscription stops renewing, and it hears so. What it paid stays until its end.
 - A payment that the backend couldn't book comes again from Telegram and counts once. A renewal for a license that's deleted or revoked goes straight back to the payer, with its subscription.
 - Blocking or deleting a license in the admin panel stops its subscription.
+
+### The trial
+
+Since 6.37 a new license gets a trial budget on its first question to the backend's models: $0.10 for 7 days, about 33 questions (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
+
+The backend remembers each server that had a trial for 365 days, so a fresh `license.key` on the same server doesn't start another:
+
+- The same IPv4 address or IPv6 /64 is the same server.
+- Otherwise it compares the server's name (`server.name`) and MOTD by trigram similarity, after taking out colour codes, versions, and words every server has (server, smp, survival…). A similar name gives 60 points, a similar MOTD 45, and the same unusual `max-players` 15 more next to either. 50 points make it the same server.
+- Stock values count for nothing: “A Minecraft Server”, a LAN world's “Steve - New World”, 20 players on a dedicated server and 8 in a LAN world.
+
+A recognised server shares the trial of the server it resembles: what's left and when it ends. When the money runs out, both hear that the trial is over. Two unrelated servers with the same name may be taken for one: an admin then gives the license a trial of its own on its page in the panel.
+
+All trials together stay within rolling windows: $3 in 24 hours, $12 in 7 days, $30 in 30 days, and at most 5 trial answers at once. A window counts what trials spent plus what running trials still hold, so a trial once given always runs to its end, and what an ended trial didn't spend goes back. When a new trial doesn't fit, the license gets `TRIAL_BUSY` with the time it will, and players hear that lots of people are trying Allay, never that a limit ran out. Paying servers and BYOK never wait for trials. Every number here is a setting in the admin panel.
 
 ### Solo licenses
 

@@ -36,16 +36,19 @@ The same codes can arrive as an `error` event when the provider only fails mid-r
 
 Without a key, the request runs on the backend's own key and models. The plugin sends `Authorization: Bearer <license>`, where the license is `<license id>.<secret>` from `POST /api/v2/license`. The backend ignores everything the plugin says about the model.
 
+Since 6.37 a license that never paid gets a trial on its first `POST /api/v2/chat` on the backend's key: a budget like a paid one, or a share of the trial of a server it was recognised as (see [Who pays for the model](Who-pays-for-the-model#the-trial)). The v1 endpoints never start one.
+
 | Code | Status | Meaning |
 |---|---|---|
 | `LICENSE_REQUIRED`, `LICENSE_INVALID` | 401 | See [Who is asking](Plugin-protocol#who-is-asking) |
 | `SUBSCRIPTION_INACTIVE` | 402 | Nothing paid for now, the period ended, or the license is blocked |
 | `QUOTA_EXCEEDED` | 402 | This period's limit is spent. `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps |
+| `TRIAL_BUSY` | 402 | Since 6.37: a new license's trial doesn't fit the trials' shared windows now. `retry_at` (ISO-8601) says when it will, absent when only a payment helps. The plugin tells players many people are trying Allay, never that a limit ran out. Plugins before 6.39 show it as a general error |
 | `PLAYER_BLOCKED` | 403 | Since 6.2: the backend's operators blocked this player on this server (also from `/api/v1/ask` and `/api/v1/askx`). Plugins before 6.2 show it as a general error |
 | `SOLO_PLAYER_TAKEN` | 403 | Since 6.12: a Solo license answers the first player who asked on it, and this is another one (also from `/api/v1/ask` and `/api/v1/askx`). The payer hands it to another player in the bot, an admin in the panel |
 | `CONSENT_REQUIRED` | 403 | Since 6.9, on a hosted backend: the player has no agreement in force on this server, so the backend runs, traces, and keeps nothing (also from `/api/v1/ask` and `/api/v1/askx`, and `POST /memories`, `POST /deaths`, `PUT /state`). `console` and requests without a player pass. The plugin shows the notice again |
 
-Before a stream these come as `{ "error": { "code", "message", "resets_at"?, "retry_after"? } }`.
+Before a stream these come as `{ "error": { "code", "message", "resets_at"?, "retry_after"?, "retry_at"? } }`.
 
 The limit is a budget in US dollars: what the server's questions really cost, counting the model, web search, and the session summaries. Each run is charged when it ends, so one run can overshoot a little.
 
@@ -60,7 +63,7 @@ A backend with billing off (`SELFHOSTED=1`, as on a server's own backend) never 
 | `GET /api/v2/license` with `Authorization` | `200` with the status below |
 | any of them with billing off | `200 { "billing": false }` |
 
-Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"? }`: `name` (≤ 64 chars) is the server's name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server's. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
+Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"?, "max_players"? }`: `name` (≤ 64 chars) is the server's name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. `max_players` (since 6.37) is `max-players` from server.properties, which helps recognise a server that had a trial. A value that isn't a whole number is dropped. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server's. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
 
 The status:
 
