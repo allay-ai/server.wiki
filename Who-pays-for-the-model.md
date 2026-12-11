@@ -37,7 +37,7 @@ The bot keeps the money straight:
 
 ### The trial
 
-Since 6.37 a new license gets a trial budget on its first question to the backend's models: $0.10 for 7 days, about 33 questions (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
+Since 6.37 a new license gets a trial budget on its first question to the backend's models: $0.10 for 7 days, about 20 questions on today's model (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
 
 The backend remembers each server that had a trial for 365 days, so a fresh `license.key` on the same server doesn't start another:
 
