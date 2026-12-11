@@ -134,6 +134,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 |---|---|---|
 | `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund | `150`, `500`, `10000` |
 | `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period's runs may cost, in US dollars (a year's per 30 days) | `0.75`, `3`, `6` |
+| `PLAN_MONTH_EUR`, `PLAN_YEAR_EUR`, `PLAN_SOLO_MONTH_EUR`, `PLAN_SOLO_YEAR_EUR` | Prices by card in euros, VAT included. A month renews every month. `0` doesn't sell the plan by card, and weeks are never sold by card, since the card's fixed fee would eat up to half the price. Since 6.37 | `0` |
 | `SOLO_PLANS` | Sell Solo plans, for one player in their own game, and make new licenses from a player's game Solo (see [Who pays for the model](Who-pays-for-the-model)). Since 6.12 | `false` |
 | `PLAN_SOLO_WEEK_STARS`, `PLAN_SOLO_MONTH_STARS`, `PLAN_SOLO_YEAR_STARS` | Solo prices in Stars. Since 6.12 | `50`, `150`, `3000` |
 | `PLAN_SOLO_WEEK_BUDGET`, `PLAN_SOLO_MONTH_BUDGET`, `PLAN_SOLO_YEAR_BUDGET` | What a Solo period's runs may cost, in US dollars (a year's per 30 days). Since 6.12 | `0.25`, `1`, `2` |
