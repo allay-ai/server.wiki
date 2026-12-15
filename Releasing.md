@@ -20,7 +20,7 @@ Nothing in the repository holds the version. The image gets it as the `APP_VERSI
 
 ## After the release
 
-With its `moonlands` switch on (the default), the workflow's `deploy` job starts Moonlands' `ship-plugin.yml`, which puts the new backend on that server. It needs the `FAMILY_ACTIONS_TOKEN` secret.
+With its `moonlands` switch on (the default), the workflow’s `deploy` job starts Moonlands’ `ship-plugin.yml`, which puts the new backend on that server. It needs the `FAMILY_ACTIONS_TOKEN` secret.
 
 Never delete or re-tag a published release. Finish a half-failed one by hand.
 

@@ -40,7 +40,7 @@ volumes:
   mongo:
 ```
 
-MongoDB keeps everything: players' memories, deaths, sessions, and the panel's data, sealed with `SECRETS_KEY` since 6.9. It needs version 8.0 or later, publishes no port (only the backend reaches it, inside the Compose network), and wants its password. Since 6.8 there's no Redis. MongoDB takes its user only on the first start of an empty volume. For a volume from before, add the user with `mongosh` first.
+MongoDB keeps everything: players’ memories, deaths, sessions, and the panel’s data, sealed with `SECRETS_KEY` since 6.9. It needs version 8.0 or later, publishes no port (only the backend reaches it, inside the Compose network), and wants its password. Since 6.8 there’s no Redis. MongoDB takes its user only on the first start of an empty volume. For a volume from before, add the user with `mongosh` first.
 
 ## 3. Start it
 
@@ -49,11 +49,11 @@ docker compose up -d
 curl http://localhost:3000/api/health
 ```
 
-The health answer names the version and says `"billing": false`. If it doesn't answer, `docker compose logs allay` tells why.
+The health answer names the version and says `"billing": false`. If it doesn’t answer, `docker compose logs allay` tells why.
 
 ## 4. Point the plugin at it
 
-In `plugins/Allay/config.yml` on your Minecraft server, set the backend's address and its token:
+In `plugins/Allay/config.yml` on your Minecraft server, set the backend’s address and its token:
 
 ```yaml
 server:
@@ -61,12 +61,12 @@ server:
   token: "the PLUGIN_TOKEN from compose.yaml"
 ```
 
-When Minecraft runs in the same Compose project, use the service name: `http://allay:3000`. Then run `/allay reload`. The plugin's `provider` block doesn't matter here: a self-hosted backend serves its plugins on its own key.
+When Minecraft runs in the same Compose project, use the service name: `http://allay:3000`. Then run `/allay reload`. The plugin’s `provider` block doesn’t matter here: a self-hosted backend serves its plugins on its own key.
 
 ## 5. Open the admin panel and add your key
 
 1. In the game, as an operator, run `/allay init`. The plugin shows a link that works once, for 30 minutes.
-2. Open it and create the panel's owner account.
+2. Open it and create the panel’s owner account.
 3. On the Settings page, paste your `OPENROUTER_API_KEY`. Optionally set the model and a `PERPLEXITY_API_KEY` for faster web search.
 4. Ask something in the game with `/ask`.
 
@@ -74,7 +74,7 @@ Settings apply to the next question, without a restart.
 
 ## Behind a reverse proxy
 
-The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` and set `PUBLIC_URL` to the address with it, such as `https://example.com/allay`. Expose only `/admin` and `/api/admin/` to the internet. The plugin's `/api/v2/*` can stay on your internal network. Set `TRUSTED_PROXIES` to the proxy's address, so sign-in limits count each visitor rather than the proxy (see [Security and privacy](Security-and-privacy#behind-a-proxy)).
+The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` and set `PUBLIC_URL` to the address with it, such as `https://example.com/allay`. Expose only `/admin` and `/api/admin/` to the internet. The plugin’s `/api/v2/*` can stay on your internal network. Set `TRUSTED_PROXIES` to the proxy’s address, so sign-in limits count each visitor rather than the proxy (see [Security and privacy](Security-and-privacy#behind-a-proxy)).
 
 ## Upgrading
 
@@ -82,6 +82,6 @@ Change the version in `image:`, then run `docker compose up -d`. Read the releas
 
 From 5.x to 6.0: update the plugin to 6.0 first, add `PLUGIN_TOKEN` to the backend and `server.token` to the plugin, and stop publishing MongoDB. 6.0 to 6.8.0 bring old data up to date on their first start (memories filed under `self`, pseudonyms in the statistics). 6.9 no longer does, so coming from 5.x, start 6.8.0 once before 6.9.
 
-From 6.7 or earlier: only 6.8.0 moves sessions out of Redis. Start 6.8.0 once with `REDIS_URL` (or `REDIS_HOST`) and Redis still there, then remove both and update. Skip it, and players' conversations simply start over and admins sign in again. 6.9 seals players' data with `SECRETS_KEY`: keep that key with your backups, since data sealed under it can't be read with another.
+From 6.7 or earlier: only 6.8.0 moves sessions out of Redis. Start 6.8.0 once with `REDIS_URL` (or `REDIS_HOST`) and Redis still there, then remove both and update. Skip it, and players’ conversations simply start over and admins sign in again. 6.9 seals players’ data with `SECRETS_KEY`: keep that key with your backups, since data sealed under it can’t be read with another.
 
 Next: [Environment variables](Environment-variables)

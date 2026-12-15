@@ -1,22 +1,22 @@
-The environment holds only what the backend can't start without. Everything else – keys, models, limits – is a setting in the [admin panel](Admin-panel-and-settings).
+The environment holds only what the backend can’t start without. Everything else – keys, models, limits – is a setting in the [admin panel](Admin-panel-and-settings).
 
 ## Required
 
 | Variable | What it does |
 |---|---|
-| `MONGODB_URI` | Where MongoDB lives, like `mongodb://user:password@allay-mongo:27017/?authSource=admin`. The backend won't start without it |
-| `MONGODB_DATABASE` | The database's name, like `allay`. The backend won't start without it |
+| `MONGODB_URI` | Where MongoDB lives, like `mongodb://user:password@allay-mongo:27017/?authSource=admin`. The backend won’t start without it |
+| `MONGODB_DATABASE` | The database’s name, like `allay`. The backend won’t start without it |
 
 ## Recommended
 
 | Variable | What it does | Default |
 |---|---|---|
-| `SELFHOSTED` | `1` turns billing off: your plugins run on this backend's key, and `/allay init` sets up the panel. See [Who pays for the model](Who-pays-for-the-model) | unset, so billing is on |
+| `SELFHOSTED` | `1` turns billing off: your plugins run on this backend’s key, and `/allay init` sets up the panel. See [Who pays for the model](Who-pays-for-the-model) | unset, so billing is on |
 | `PLUGIN_TOKEN` | Self-hosted: the token every plugin sends as `server.token`, at least 24 characters. Without it the backend answers no plugin. A setting too, but `/allay init` needs it before the panel exists | unset |
-| `SECRETS_KEY` | Any string. It seals the secrets you save in the panel (keys, the bot token) with AES-GCM, keys the players' pseudonyms in the statistics, and since 6.9 seals players' data: memories, deaths, state, sessions, and traces' words. Keep it safe and never change it: a new key opens none of what was sealed before | unset: the backend makes a key in `/data/secrets.key` |
+| `SECRETS_KEY` | Any string. It seals the secrets you save in the panel (keys, the bot token) with AES-GCM, keys the players’ pseudonyms in the statistics, and since 6.9 seals players’ data: memories, deaths, state, sessions, and traces’ words. Keep it safe and never change it: a new key opens none of what was sealed before | unset: the backend makes a key in `/data/secrets.key` |
 | `PUBLIC_URL` | The address people open in a browser, with any path prefix. A setting, but set it here on the first start so the setup link points to your backend | `API_URL`, which is `https://allay.chat` |
 
-Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies with the container, and the secrets saved in the panel and every player's sealed data die with it.
+Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies with the container, and the secrets saved in the panel and every player’s sealed data die with it.
 
 ## Optional
 
@@ -25,13 +25,13 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 | `PORT` | The port to listen on | `3000` |
 | `HOST` | The address to listen on inside the container. Publish the port on `127.0.0.1` instead of changing it | `0.0.0.0` |
 | `SECRETS_KEY_FILE` | Where the key file lives when `SECRETS_KEY` is unset | `/data/secrets.key` |
-| `ADMIN_USERNAME` with `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | An owner account defined here. It turns setup off, and the panel can't change it. `ADMIN_PASSWORD_HASH` is an argon2id hash from `Bun.password` | unset |
+| `ADMIN_USERNAME` with `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | An owner account defined here. It turns setup off, and the panel can’t change it. `ADMIN_PASSWORD_HASH` is an argon2id hash from `Bun.password` | unset |
 | `APP_VERSION` | The version `/api/health` reports. The image build sets it | `dev` |
 | `TZ` | The time zone of the logs | UTC |
 
 ## Telemetry
 
-OpenTelemetry's standard variables, read once at start. Nothing is sent while they're unset. [Telemetry](Telemetry) explains what goes out and has a compose file with Grafana.
+OpenTelemetry’s standard variables, read once at start. Nothing is sent while they’re unset. [Telemetry](Telemetry) explains what goes out and has a compose file with Grafana.
 
 | Variable | What it does | Default |
 |---|---|---|
@@ -41,7 +41,7 @@ OpenTelemetry's standard variables, read once at start. Nothing is sent while th
 | `OTEL_EXPORTER_PROMETHEUS_PORT` | The port Prometheus scrapes with `OTEL_METRICS_EXPORTER=prometheus` | `9464` |
 | `OTEL_METRIC_EXPORT_INTERVAL` | How often metrics go out, in milliseconds | `60000` |
 | `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | Which runs are traced, like `traceidratio` and `0.25` | every run |
-| `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | The service's name and attributes, like `service.instance.id=my-backend` | `allay-server` |
+| `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | The service’s name and attributes, like `service.instance.id=my-backend` | `allay-server` |
 | `OTEL_LOG_CONTENT` | `1` adds questions, answers, and tool data to traces and events. Self-hosted backends only (`SELFHOSTED=1`) | unset |
 | `OTEL_SDK_DISABLED` | `true` turns telemetry off whatever else is set | unset |
 
