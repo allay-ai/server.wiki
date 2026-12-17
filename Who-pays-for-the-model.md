@@ -20,13 +20,15 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours.
 3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars and pays in the backend’s Telegram bot. Before 7.0 the link opened the bot, and `PAY_ON_SITE` off still does.
 
-| Plan | Stars | Period | Limit |
-|---|---|---|---|
-| Week | 150 | 7 days | $0.75 of model costs |
-| Month | 500 or €7 by card | 30 days, renews by itself | $3.00 |
-| Year | 5000 or €70 by card | 365 days. By card it renews every year | $36 for the year from day one, at most $6 in each 30 days |
-| Advanced month | 1200 or €19 by card | 30 days, renews by itself | $8.00 |
-| Advanced year | 10 000 or €190 by card | 365 days. By card it renews every year | $96 for the year from day one, at most $16 in each 30 days |
+| Plan | Stars | Period |
+|---|---|---|
+| Week | 150 | 7 days |
+| Month | 500 or €7 by card | 30 days, renews by itself |
+| Year | 5000 or €70 by card | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days. By card it renews every year |
+| Advanced month | 1200 or €19 by card | 30 days, renews by itself |
+| Advanced year | 10 000 or €190 by card | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days. By card it renews every year |
+
+Each plan’s limit is a budget of model costs, a setting of the backend (`PLAN_*_BUDGET`, `PLAN_*_TOTAL`). allay.chat names no amount in dollars: the models and their prices change, so an amount would be no promise.
 
 A backend may sell plans of its own next to these, declared in [`allay.toml`](Configuration-file#plans), and take any plan off sale. `PAYMENT_PROVIDERS` picks whether it takes Stars, cards, or both.
 
@@ -47,7 +49,7 @@ A card subscription keeps the same rules, one subscription at a time across Star
 Since 7.0 a server that pays for one plan can buy another at any time, by card or in Stars, even while its subscription renews. The new plan is paid in full and starts today. What the old plan is still worth carries over as a bonus on the new plan’s tier:
 
 - The old plan is worth what was paid for it × the smaller of the share of its time left and the share of its limit left. So a month that spent two thirds of its limit on day 10 is worth a third of its price, not two thirds.
-- That worth buys the new plan’s limit at the new plan’s price in the same currency: Stars at its Stars price, euros at its euro price. A month in Stars, a third left, buys about $1.11 of an Advanced month (1200 ⭐ for $8). By card, €7 × ⅓ buys about $0.98 of it (€19 for $8).
+- That worth buys the new plan’s limit at the new plan’s price in the same currency: Stars at its Stars price, euros at its euro price. A month in Stars with a third left adds about 14 % to an Advanced month’s limit. By card, €7 × ⅓ adds about 12 %.
 - The bonus lives until the new plan’s period ends and isn’t held to a year’s monthly cap. Where the new plan has no price in the old currency, like a week after a month by card, the old plan’s unspent limit carries over as it is.
 - The old plan’s windows close at once. A card subscription ends at once in Polar, without a refund, since its worth went into the bonus. A Stars subscription stops renewing.
 - The pay page, the plugin, and the bot show the bonus before you pay (`switch.bonus_percent` and `limit_percent`), and afterwards the status carries `bonus_percent` on top of the plan’s limit.
@@ -57,7 +59,7 @@ The new plan’s price keeps its margin, since the bonus is bought at that price
 
 ### Basic and Advanced
 
-Since 7.0 a plan buys a tier: which models answer. Basic runs on the backend’s own model, Claude Haiku on allay.chat. Advanced runs on a stronger one, Claude Sonnet (`TIER_ADVANCED_MODEL`), with its own search model and reasoning. A Sonnet question costs about twelve times a Haiku one, so the same money buys fewer questions, and the pay page gives no count for Advanced.
+Since 7.0 a plan buys a tier: which models answer. Basic gives quick answers for everyday play on the backend’s own model (`OPENROUTER_API_MODEL`). Advanced thinks deeper over hard questions on a stronger one (`TIER_ADVANCED_MODEL`), with its own search model and reasoning. Its question costs many times a Basic one, so the same money buys fewer questions. allay.chat names neither model nor a question count: both may change.
 
 Each budget window keeps its tier. A question runs on the best tier that still has money: an Advanced month bought on top of a Basic year spends first, and the year takes over when it ends or runs out. Trials, budgets an admin gives without a tier, and everything bought before 7.0 are Basic. A backend declares tiers of its own in [`allay.toml`](Configuration-file#tiers).
 
@@ -88,7 +90,7 @@ One license serves a BungeeCord or Velocity network: copy the same `license.key`
 
 ### The trial
 
-Since 7.0 a new license gets a trial budget on its first question to the backend’s models: $0.10 for 7 days, about 20 questions on today’s model (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
+Since 7.0 a new license gets a trial budget on its first question to the backend’s models: a small budget for 7 days (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
 
 The backend remembers each server that had a trial for 365 days, so a fresh `license.key` on the same server doesn’t start another:
 

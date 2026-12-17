@@ -115,12 +115,14 @@ Since 7.0 the status carries everything the plugin’s plan screen, the site’s
 
 Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and sends Stars to the bot. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot, which takes Stars only. `/start <claim code>` ties the license to that Telegram account and shows the plans. Since 7.0, when that account paid in Stars for another server of the same kind that still runs on it, the bot first offers to move it here ([A lost license.key](Who-pays-for-the-model#a-lost-licensekey)). The old license is revoked and keeps `moved_to`, and a Stars renewal for it, whose payload Telegram never changes, books on the license it moved to.
 
-| Plan | Stars | Period | Budget |
-|---|---|---|---|
-| `week` | 150 | 7 days | $0.75 |
-| `month` | 500 | 30 days, renews by itself as a Stars subscription | $3.00 |
-| `year` | 5000 | 365 days | $36 for the year from day one, at most $6 in each 30 days (since 7.0. Before, 10 000 ⭐ for $6 every 30 days) |
-| `infinity` | not sold | 366 days | $1000 for the whole period (`PLAN_INFINITY_BUDGET`). Since 6.9 an owner grants it in the admin panel |
+| Plan | Stars | Period |
+|---|---|---|
+| `week` | 150 | 7 days |
+| `month` | 500 | 30 days, renews by itself as a Stars subscription |
+| `year` | 5000 | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days (since 7.0. Before, 10 000 ⭐ for twelve windows of 30 days) |
+| `infinity` | not sold | 366 days. Since 6.9 an owner grants it in the admin panel |
+
+Each plan’s budget is a setting (`PLAN_*_BUDGET`, `PLAN_*_TOTAL`, `PLAN_INFINITY_BUDGET`), and operators see it as a percentage only.
 
 A payment for the same plan while a period runs adds its budget at once and moves `paid_until` further. Another plan switches, as above.
 
@@ -128,11 +130,11 @@ Since 7.0 the backend also sells `month` (€7) and `year` (€70), and for Solo
 
 Since 6.12 a Solo license buys Solo plans instead, and a server’s license never does. The bot sells them only while `SOLO_PLANS` is on (off until the mods ship):
 
-| Plan | Stars | Period | Budget |
-|---|---|---|---|
-| `solo_week` | 50 | 7 days | $0.25 |
-| `solo_month` | 150 | 30 days, renews by itself as a Stars subscription | $1.00 |
-| `solo_year` | 1500 | 365 days | $12 for the year from day one, at most $2 in each 30 days (since 7.0. Before, 3000 ⭐ for $2 every 30 days) |
+| Plan | Stars | Period |
+|---|---|---|
+| `solo_week` | 50 | 7 days |
+| `solo_month` | 150 | 30 days, renews by itself as a Stars subscription |
+| `solo_year` | 1500 | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days (since 7.0. Before, 3000 ⭐ for twelve windows of 30 days) |
 
 In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
