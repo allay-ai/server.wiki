@@ -1,4 +1,4 @@
-The environment holds only what the backend can’t start without. Everything else – keys, models, limits – is a setting in the [admin panel](Admin-panel-and-settings). Since 6.37 every value on this page can also live in [`allay.toml`](Configuration-file), and a variable wins over the file.
+The environment holds only what the backend can’t start without. Everything else – keys, models, limits – is a setting in the [admin panel](Admin-panel-and-settings). Since 7.0 every value on this page can also live in [`allay.toml`](Configuration-file), and a variable wins over the file.
 
 ## Required
 
@@ -23,13 +23,13 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 |---|---|---|
 | `PORT` | The port to listen on | `3000` |
 | `HOST` | The address to listen on inside the container. Publish the port on `127.0.0.1` instead of changing it | `0.0.0.0` |
-| `MONGODB_PASSWORD` | The password for a `MONGODB_URI` that names a user without one, so the URI can sit in `allay.toml` and the password stays here. Since 6.37 | unset |
+| `MONGODB_PASSWORD` | The password for a `MONGODB_URI` that names a user without one, so the URI can sit in `allay.toml` and the password stays here. Since 7.0 | unset |
 | `SECRETS_KEY_FILE` | Where the key file lives when `SECRETS_KEY` is unset | `/data/secrets.key` |
 | `ADMIN_USERNAME` with `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | An owner account defined here. It turns setup off, and the panel can’t change it. `ADMIN_PASSWORD_HASH` is an argon2id hash from `Bun.password` | unset |
 | `APP_VERSION` | The version `/api/health` reports. The image build sets it | `dev` |
 | `TZ` | The time zone of the logs | UTC |
-| `LOG_LEVEL` | The least a log line must weigh to show: `debug`, `info`, `warn`, or `error`. Since 6.37 | `info` |
-| `LOG_FORMAT` | `text`, or `json` for one JSON object a line (`time`, `level`, `message`, `trace_id`) that Loki or Elasticsearch read as is. Since 6.37 | `text` |
+| `LOG_LEVEL` | The least a log line must weigh to show: `debug`, `info`, `warn`, or `error`. Since 7.0 | `info` |
+| `LOG_FORMAT` | `text`, or `json` for one JSON object a line (`time`, `level`, `message`, `trace_id`) that Loki or Elasticsearch read as is. Since 7.0 | `text` |
 
 ## The settings file
 

@@ -18,7 +18,7 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 
 1. An operator runs `/allay link`.
 2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours.
-3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars and pays in the backend’s Telegram bot. Before 6.37 the link opened the bot, and `PAY_ON_SITE` off still does.
+3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars and pays in the backend’s Telegram bot. Before 7.0 the link opened the bot, and `PAY_ON_SITE` off still does.
 
 | Plan | Stars | Period | Limit |
 |---|---|---|---|
@@ -44,9 +44,9 @@ A card subscription keeps the same rules, one subscription at a time across Star
 
 ### Basic and Advanced
 
-Since 6.37 a plan buys a tier: which models answer. Basic runs on the backend’s own model, Claude Haiku on allay.chat. Advanced runs on a stronger one, Claude Sonnet (`TIER_ADVANCED_MODEL`), with its own search model and reasoning. A Sonnet question costs about twelve times a Haiku one, so the same money buys fewer questions, and the pay page gives no count for Advanced.
+Since 7.0 a plan buys a tier: which models answer. Basic runs on the backend’s own model, Claude Haiku on allay.chat. Advanced runs on a stronger one, Claude Sonnet (`TIER_ADVANCED_MODEL`), with its own search model and reasoning. A Sonnet question costs about twelve times a Haiku one, so the same money buys fewer questions, and the pay page gives no count for Advanced.
 
-Each budget window keeps its tier. A question runs on the best tier that still has money: an Advanced month bought on top of a Basic year spends first, and the year takes over when it ends or runs out. Trials, budgets an admin gives without a tier, and everything bought before 6.37 are Basic. A backend declares tiers of its own in [`allay.toml`](Configuration-file#tiers).
+Each budget window keeps its tier. A question runs on the best tier that still has money: an Advanced month bought on top of a Basic year spends first, and the year takes over when it ends or runs out. Trials, budgets an admin gives without a tier, and everything bought before 7.0 are Basic. A backend declares tiers of its own in [`allay.toml`](Configuration-file#tiers).
 
 ### Personal offers and promo codes
 
@@ -61,15 +61,15 @@ The panel makes one code or a batch of random ones, with limits on uses in all a
 
 ### A lost license.key
 
-A server reinstalled without its `license.key` gets a new license at the next `/allay link`. Since 6.37 a card subscription follows it: on the new link’s page the payer gives the email and the order number from Polar’s receipt, either the order’s id or its invoice number. The backend looks for the license that email pays for, reads the order from Polar, and checks that Polar has the same email for it. The new license then takes the old one’s subscription, its paid windows, and its payments, renewals land on it, and the old key stops working. A wrong email or order number says only that nothing matches, and each license and each address get five tries an hour. A subscription in Stars stays in the bot, as before.
+A server reinstalled without its `license.key` gets a new license at the next `/allay link`. Since 7.0 a card subscription follows it: on the new link’s page the payer gives the email and the order number from Polar’s receipt, either the order’s id or its invoice number. The backend looks for the license that email pays for, reads the order from Polar, and checks that Polar has the same email for it. The new license then takes the old one’s subscription, its paid windows, and its payments, renewals land on it, and the old key stops working. A wrong email or order number says only that nothing matches, and each license and each address get five tries an hour. A subscription in Stars stays in the bot, as before.
 
 ### A network of servers
 
-One license serves a BungeeCord or Velocity network: copy the same `license.key` to every server. They share the plan’s limit, and the pay page lists every server that asked on the license, with its software and when it last asked. Since 6.37 each server asks at most 4 questions at once (`HOSTED_CONCURRENT`) and the license 12 in all (`HOSTED_CONCURRENT_LICENSE`), so three servers each run their four. Before, the whole license had 4.
+One license serves a BungeeCord or Velocity network: copy the same `license.key` to every server. They share the plan’s limit, and the pay page lists every server that asked on the license, with its software and when it last asked. Since 7.0 each server asks at most 4 questions at once (`HOSTED_CONCURRENT`) and the license 12 in all (`HOSTED_CONCURRENT_LICENSE`), so three servers each run their four. Before, the whole license had 4.
 
 ### The trial
 
-Since 6.37 a new license gets a trial budget on its first question to the backend’s models: $0.10 for 7 days, about 20 questions on today’s model (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
+Since 7.0 a new license gets a trial budget on its first question to the backend’s models: $0.10 for 7 days, about 20 questions on today’s model (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
 
 The backend remembers each server that had a trial for 365 days, so a fresh `license.key` on the same server doesn’t start another:
 

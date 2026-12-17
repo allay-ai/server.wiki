@@ -36,21 +36,21 @@ The same codes can arrive as an `error` event when the provider only fails mid-r
 
 Without a key, the request runs on the backend’s own key and models. The plugin sends `Authorization: Bearer <license>`, where the license is `<license id>.<secret>` from `POST /api/v2/license`. The backend ignores everything the plugin says about the model.
 
-Since 6.37 a license that never paid gets a trial on its first `POST /api/v2/chat` on the backend’s key: a budget like a paid one, or a share of the trial of a server it was recognised as (see [Who pays for the model](Who-pays-for-the-model#the-trial)). The v1 endpoints never start one.
+Since 7.0 a license that never paid gets a trial on its first `POST /api/v2/chat` on the backend’s key: a budget like a paid one, or a share of the trial of a server it was recognised as (see [Who pays for the model](Who-pays-for-the-model#the-trial)). The v1 endpoints never start one.
 
 | Code | Status | Meaning |
 |---|---|---|
 | `LICENSE_REQUIRED`, `LICENSE_INVALID` | 401 | See [Who is asking](Plugin-protocol#who-is-asking) |
 | `SUBSCRIPTION_INACTIVE` | 402 | Nothing paid for now, the period ended, or the license is blocked |
-| `QUOTA_EXCEEDED` | 402 | This period’s limit is spent. `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps. Since 6.37 `trial: true` means the trial is over, spent or past its end, and only a subscription helps. Older plugins read it as a spent limit |
-| `TRIAL_BUSY` | 402 | Since 6.37: a new license’s trial doesn’t fit the trials’ shared windows now. `retry_at` (ISO-8601) says when it will, absent when only a payment helps. The plugin tells players many people are trying Allay, never that a limit ran out. Plugins before 6.40 show it as a general error |
+| `QUOTA_EXCEEDED` | 402 | This period’s limit is spent. `resets_at` (ISO-8601) says when it refills, absent when only a new payment helps. Since 7.0 `trial: true` means the trial is over, spent or past its end, and only a subscription helps. Older plugins read it as a spent limit |
+| `TRIAL_BUSY` | 402 | Since 7.0: a new license’s trial doesn’t fit the trials’ shared windows now. `retry_at` (ISO-8601) says when it will, absent when only a payment helps. The plugin tells players many people are trying Allay, never that a limit ran out. Plugins before 7.0 show it as a general error |
 | `PLAYER_BLOCKED` | 403 | Since 6.2: the backend’s operators blocked this player on this server (also from `/api/v1/ask` and `/api/v1/askx`). Plugins before 6.2 show it as a general error |
 | `SOLO_PLAYER_TAKEN` | 403 | Since 6.12: a Solo license answers the first player who asked on it, and this is another one (also from `/api/v1/ask` and `/api/v1/askx`). The payer hands it to another player in the bot, an admin in the panel |
 | `CONSENT_REQUIRED` | 403 | Since 6.9, on a hosted backend: the player has no agreement in force on this server, so the backend runs, traces, and keeps nothing (also from `/api/v1/ask` and `/api/v1/askx`, and `POST /memories`, `POST /deaths`, `PUT /state`). `console` and requests without a player pass. The plugin shows the notice again |
 
 Before a stream these come as `{ "error": { "code", "message", "resets_at"?, "retry_after"?, "retry_at"?, "trial"? } }`.
 
-Since 6.37 the last event of a run on a license’s money, `done`, carries `quota: { used_percent, trial }`, so the plugin can hint at a subscription right after an answer instead of waiting for its next status check. Plugins that don’t know the field ignore it.
+Since 7.0 the last event of a run on a license’s money, `done`, carries `quota: { used_percent, trial }`, so the plugin can hint at a subscription right after an answer instead of waiting for its next status check. Plugins that don’t know the field ignore it.
 
 The limit is a budget in US dollars: what the server’s questions really cost, counting the model, web search, and the session summaries. Each run is charged when it ends, so one run can overshoot a little.
 
@@ -60,12 +60,12 @@ A backend with billing off (`SELFHOSTED=1`, as on a server’s own backend) neve
 
 | Request | Answer |
 |---|---|
-| `POST /api/v2/license` without `Authorization` | `200 { "license": "<id>.<secret>", "license_id", "claim_code", "pay_url": "https://allay.chat/pay/<claim code>/", "claim_expires_at" }`: a new license. The plugin keeps `license` in `plugins/Allay/license.key` and shows `pay_url` without reading it, so older plugins get the pay page too. Before 6.37, and with `PAY_ON_SITE` off, `pay_url` is `https://t.me/<bot>?start=<claim code>`. Free, and limited to 5 a day per client address since 6.37 (`LICENSES_PER_ADDRESS_DAY`, an IPv6 /64 counts as one. 10 an hour before) and 500 an hour in all |
+| `POST /api/v2/license` without `Authorization` | `200 { "license": "<id>.<secret>", "license_id", "claim_code", "pay_url": "https://allay.chat/pay/<claim code>/", "claim_expires_at" }`: a new license. The plugin keeps `license` in `plugins/Allay/license.key` and shows `pay_url` without reading it, so older plugins get the pay page too. Before 7.0, and with `PAY_ON_SITE` off, `pay_url` is `https://t.me/<bot>?start=<claim code>`. Free, and limited to 5 a day per client address since 7.0 (`LICENSES_PER_ADDRESS_DAY`, an IPv6 /64 counts as one. 10 an hour before) and 500 an hour in all |
 | `POST /api/v2/license` with `Authorization: Bearer <license>` | The same shape without `license`: a fresh claim code for the existing license |
 | `GET /api/v2/license` with `Authorization` | `200` with the status below |
 | any of them with billing off | `200 { "billing": false }` |
 
-Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"?, "max_players"? }`: `name` (≤ 64 chars) is the server’s name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. `max_players` (since 6.37) is `max-players` from server.properties, which helps recognise a server that had a trial. A value that isn’t a whole number is dropped. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server’s. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
+Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"?, "max_players"? }`: `name` (≤ 64 chars) is the server’s name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. `max_players` (since 7.0) is `max-players` from server.properties, which helps recognise a server that had a trial. A value that isn’t a whole number is dropped. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server’s. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
 
 The status:
 
@@ -82,27 +82,27 @@ The status:
   "renews": true,                         // a Stars or card subscription renews it by itself
   "quota": { "used_percent": 62, "resets_at": "2026-11-14T10:00:00Z" },
   "last_payment_at": "2026-10-14T10:00:00Z",
-  "trial": null,                          // since 6.37: active on a trial alone, ended once it's over with nothing paid
-  "manage_url": "https://polar.sh/…/portal" // since 6.37, only when the license's subscription is a card one: Polar's customer portal
+  "trial": null,                          // since 7.0: active on a trial alone, ended once it's over with nothing paid
+  "manage_url": "https://polar.sh/…/portal" // since 7.0, only when the license's subscription is a card one: Polar's customer portal
 }
 ```
 
-`quota.resets_at` is when the current budget ends: the period’s end, or for a year the next monthly refill. A claim code works for 24 hours, and since 6.37 reading it never uses it up. A newer `POST` replaces it. The plugin polls the status every few minutes, tells online operators when `last_payment_at` changes, when `used_percent` passes 80 and 100, and three days before `paid_until`.
+`quota.resets_at` is when the current budget ends: the period’s end, or for a year the next monthly refill. A claim code works for 24 hours, and since 7.0 reading it never uses it up. A newer `POST` replaces it. The plugin polls the status every few minutes, tells online operators when `last_payment_at` changes, when `used_percent` passes 80 and 100, and three days before `paid_until`.
 
 ### Paying
 
-Since 6.37 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and sends Stars to the bot. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot, which takes Stars only. `/start <claim code>` ties the license to that Telegram account and shows the plans.
+Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and sends Stars to the bot. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot, which takes Stars only. `/start <claim code>` ties the license to that Telegram account and shows the plans.
 
 | Plan | Stars | Period | Budget |
 |---|---|---|---|
 | `week` | 150 | 7 days | $0.75 |
 | `month` | 500 | 30 days, renews by itself as a Stars subscription | $3.00 |
-| `year` | 5000 | 365 days | $36 for the year from day one, at most $6 in each 30 days (since 6.37. Before, 10 000 ⭐ for $6 every 30 days) |
+| `year` | 5000 | 365 days | $36 for the year from day one, at most $6 in each 30 days (since 7.0. Before, 10 000 ⭐ for $6 every 30 days) |
 | `infinity` | not sold | 366 days | $1000 for the whole period (`PLAN_INFINITY_BUDGET`). Since 6.9 an owner grants it in the admin panel |
 
 A payment while a period runs adds its budget at once and moves `paid_until` further.
 
-Since 6.37 the backend also sells `month` (€7) and `year` (€70), and for Solo `solo_month` (€3) and `solo_year` (€25), by card through Polar, as subscriptions: a month renews every 30 days, a year every 365. Weeks aren’t sold by card. `manage_url` in the status links to Polar’s customer portal, where the payer cancels after signing in with a code sent to their email. The plugin may show it to operators as is.
+Since 7.0 the backend also sells `month` (€7) and `year` (€70), and for Solo `solo_month` (€3) and `solo_year` (€25), by card through Polar, as subscriptions: a month renews every 30 days, a year every 365. Weeks aren’t sold by card. `manage_url` in the status links to Polar’s customer portal, where the payer cancels after signing in with a code sent to their email. The plugin may show it to operators as is.
 
 Since 6.12 a Solo license buys Solo plans instead, and a server’s license never does. The bot sells them only while `SOLO_PLANS` is on (off until the mods ship):
 
@@ -110,7 +110,7 @@ Since 6.12 a Solo license buys Solo plans instead, and a server’s license neve
 |---|---|---|---|
 | `solo_week` | 50 | 7 days | $0.25 |
 | `solo_month` | 150 | 30 days, renews by itself as a Stars subscription | $1.00 |
-| `solo_year` | 1500 | 365 days | $12 for the year from day one, at most $2 in each 30 days (since 6.37. Before, 3000 ⭐ for $2 every 30 days) |
+| `solo_year` | 1500 | 365 days | $12 for the year from day one, at most $2 in each 30 days (since 7.0. Before, 3000 ⭐ for $2 every 30 days) |
 
 In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 

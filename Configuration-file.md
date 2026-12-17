@@ -1,4 +1,4 @@
-Since 6.37 every setting the backend reads can live in one file, `allay.toml`. Profiles in it keep the differences between your machines, such as a sandbox for development and live payments in production. Without the file the backend works as before, from the environment and the [admin panel](Admin-panel-and-settings).
+Since 7.0 every setting the backend reads can live in one file, `allay.toml`. Profiles in it keep the differences between your machines, such as a sandbox for development and live payments in production. Without the file the backend works as before, from the environment and the [admin panel](Admin-panel-and-settings).
 
 ## Where the backend finds it
 
@@ -14,7 +14,7 @@ In Compose, mount it read-only:
 ```yaml
 services:
   allay:
-    image: ghcr.io/allay-ai/server:6.37.0
+    image: ghcr.io/allay-ai/server:7.0.0
     environment:
       ALLAY_PROFILE: prod
       MONGODB_PASSWORD: ${MONGODB_PASSWORD}
@@ -34,7 +34,7 @@ Each value comes from the strongest place that sets it, weakest first:
 4. The admin panel.
 5. The environment: a variable of the setting’s own name (`OPENROUTER_API_MODEL`) or an `ALLAY__` path (`ALLAY__MODEL__NAME`).
 
-A value from the environment locks its field in the panel, as before 6.37. A value from the file shows **Set in allay.toml** in the panel, and the panel may still change it: a save there wins over the file until you reset the field. What the backend needs before it reaches MongoDB (the `server`, `database`, `secrets`, `admin`, and `log` sections) never comes from the panel.
+A value from the environment locks its field in the panel, as before 7.0. A value from the file shows **Set in allay.toml** in the panel, and the panel may still change it: a save there wins over the file until you reset the field. What the backend needs before it reaches MongoDB (the `server`, `database`, `secrets`, `admin`, and `log` sections) never comes from the panel.
 
 ## Profiles
 
@@ -78,7 +78,7 @@ uri = "mongodb://allay@allay-mongo:27017/?authSource=admin"
 name = "allay"
 ```
 
-A full `MONGODB_URI` in the environment still wins, so deployments from before 6.37 change nothing.
+A full `MONGODB_URI` in the environment still wins, so deployments from before 7.0 change nothing.
 
 ## Checks and the editor
 
@@ -104,7 +104,7 @@ The first line of the file can point editors at the JSON Schema, so they complet
 
 ## Plans
 
-The built-in plans (`week`, `month`, `year`, `solo_week`, `solo_month`, `solo_year`, and since 6.37 `advanced_month`, `advanced_year`, `solo_advanced_month`, `solo_advanced_year`) take their prices, budgets, and products under `[plans.<plan>]`. Their period, kind, tier, and renewal stay as the code has them. `sale = false` takes a plan off sale, while subscriptions already sold renew and count as before.
+The built-in plans (`week`, `month`, `year`, `solo_week`, `solo_month`, `solo_year`, and since 7.0 `advanced_month`, `advanced_year`, `solo_advanced_month`, `solo_advanced_year`) take their prices, budgets, and products under `[plans.<plan>]`. Their period, kind, tier, and renewal stay as the code has them. `sale = false` takes a plan off sale, while subscriptions already sold renew and count as before.
 
 A plan of your own is sold in Stars and by card next to the built-in ones, on the pay page and in the bot:
 
@@ -128,7 +128,7 @@ product = "00000000-0000-4000-8000-000000000003"
 | Key | What it does |
 |---|---|
 | `kind` | `server` or `solo`, which licenses may buy it. `server` when left out |
-| `tier` | The tier it buys: `basic`, `advanced`, or one of [`[tiers]`](#tiers). `basic` when left out. Since 6.37 |
+| `tier` | The tier it buys: `basic`, `advanced`, or one of [`[tiers]`](#tiers). `basic` when left out. Since 7.0 |
 | `days`, `budget` | The period and what its runs may cost. Required |
 | `cap` | The most it spends in each 30 days of a longer period, as a year does |
 | `renews` | A subscription. In Stars only a 30-day plan renews, since Telegram knows no other period. By card it renews as its Polar product does |
@@ -143,7 +143,7 @@ A plan’s id is 2–32 lower-case letters, digits, and underscores, starting wi
 
 ## Tiers
 
-Since 6.37 a plan buys a tier, the models its questions run on ([Basic and Advanced](Who-pays-for-the-model#basic-and-advanced)). Basic takes its models from `[model]` and `[search]`, Advanced from `[tiers.advanced]`, and both may rename themselves. A tier of your own needs a model and a rank:
+Since 7.0 a plan buys a tier, the models its questions run on ([Basic and Advanced](Who-pays-for-the-model#basic-and-advanced)). Basic takes its models from `[model]` and `[search]`, Advanced from `[tiers.advanced]`, and both may rename themselves. A tier of your own needs a model and a rank:
 
 ```toml
 [tiers.advanced]
