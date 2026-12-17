@@ -72,6 +72,10 @@ When Minecraft runs in the same Compose project, use the service name: `http://a
 
 Settings apply to the next question, without a restart.
 
+## Settings in a file
+
+Everything the panel sets, and the environment above, can also live in one [`allay.toml`](Configuration-file) mounted at `/etc/allay/allay.toml`. Profiles in it keep one file for your test and live machines, and `${NAME}` takes secrets from the environment.
+
 ## Behind a reverse proxy
 
 The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` and set `PUBLIC_URL` to the address with it, such as `https://example.com/allay`. Expose only `/admin` and `/api/admin/` to the internet. The plugin’s `/api/v2/*` can stay on your internal network. Set `TRUSTED_PROXIES` to the proxy’s address, so sign-in limits count each visitor rather than the proxy (see [Security and privacy](Security-and-privacy#behind-a-proxy)).

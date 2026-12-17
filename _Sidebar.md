@@ -3,6 +3,7 @@
 **For server owners**
 
 - [Self-hosting with Docker](Self-hosting-with-Docker)
+- [Configuration file](Configuration-file)
 - [Environment variables](Environment-variables)
 - [Admin panel and settings](Admin-panel-and-settings)
 - [Who pays for the model](Who-pays-for-the-model)

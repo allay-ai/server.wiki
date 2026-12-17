@@ -26,6 +26,8 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 | Month | 500 or €7 by card | 30 days, renews by itself | $3.00 |
 | Year | 5000 or €70 by card | 365 days. By card it renews every year | $36 for the year from day one, at most $6 in each 30 days |
 
+A backend may sell plans of its own next to these, declared in [`allay.toml`](Configuration-file#plans), and take any plan off sale. `PAYMENT_PROVIDERS` picks whether it takes Stars, cards, or both.
+
 The limit counts what the server’s questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
 
 The bot keeps the money straight:

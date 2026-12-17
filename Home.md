@@ -3,13 +3,14 @@ Allay Server is the backend behind [Allay](https://github.com/allay-ai/minecraft
 ## For server owners
 
 1. [Self-hosting with Docker](Self-hosting-with-Docker): run your own backend in five steps.
-2. [Environment variables](Environment-variables): the few values the backend needs to start.
-3. [Admin panel and settings](Admin-panel-and-settings): the first account, roles, and every setting.
-4. [Who pays for the model](Who-pays-for-the-model): your own key, a subscription, or a self-hosted backend.
-5. [What Allay can do](What-Allay-can-do): the tools, automation agents, buttons, and public questions.
-6. [Memory and traces](Memory-and-traces): what the backend keeps about players, and for how long.
-7. [Security and privacy](Security-and-privacy): who may call the backend, how servers stay apart, a player’s copy and erasure, and moving to a hosted backend.
-8. [Troubleshooting](Troubleshooting): error codes and common mistakes.
+2. [Configuration file](Configuration-file): every setting in `allay.toml`, with profiles for each machine.
+3. [Environment variables](Environment-variables): the few values the backend needs to start.
+4. [Admin panel and settings](Admin-panel-and-settings): the first account, roles, and every setting.
+5. [Who pays for the model](Who-pays-for-the-model): your own key, a subscription, or a self-hosted backend.
+6. [What Allay can do](What-Allay-can-do): the tools, automation agents, buttons, and public questions.
+7. [Memory and traces](Memory-and-traces): what the backend keeps about players, and for how long.
+8. [Security and privacy](Security-and-privacy): who may call the backend, how servers stay apart, a player’s copy and erasure, and moving to a hosted backend.
+9. [Troubleshooting](Troubleshooting): error codes and common mistakes.
 
 ## For developers
 

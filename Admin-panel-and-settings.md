@@ -69,7 +69,7 @@ A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie
 
 ## Settings
 
-Each setting shows a plain name next to the name of the environment variable it was before 5.7. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing, card, and Telegram groups. The model field marks the recommended model and offers it in one click. The environment card shows where the secrets key comes from with its last four characters, never more.
+Each setting shows a plain name next to the name of the environment variable it was before 5.7, and where its value comes from: the environment (locked), [`allay.toml`](Configuration-file), the panel, or the default. A save in the panel wins over the file, and the environment wins over both. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing, card, and Telegram groups. The model field marks the recommended model and offers it in one click. The environment card shows where the secrets key comes from with its last four characters, never more, and which settings file and profile the backend read.
 
 ### Model
 
@@ -132,7 +132,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 
 | Setting | What it does | Default |
 |---|---|---|
-| `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund. A year costs about ten months since 6.37 | `150`, `500`, `5000` |
+| `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund, with a warning since 6.37. A year costs about ten months since 6.37 | `150`, `500`, `5000` |
 | `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period’s runs may cost, in US dollars. A year’s is the most it spends in each 30 days from the purchase | `0.75`, `3`, `6` |
 | `PLAN_YEAR_TOTAL` | What a year’s runs may cost in all, in US dollars, open from the first day. Since 6.37. A year bought earlier keeps twelve windows of `PLAN_YEAR_BUDGET` | `36` |
 | `PLAN_MONTH_EUR`, `PLAN_YEAR_EUR`, `PLAN_SOLO_MONTH_EUR`, `PLAN_SOLO_YEAR_EUR` | Prices by card in euros, VAT included. A month renews every month and a year every 365 days. `0` doesn’t sell the plan by card, and weeks are never sold by card, since the card’s fixed fee would eat up to half the price. Since 6.37 | `7`, `70`, `3`, `25` |
@@ -148,6 +148,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `MAX_PLAYERS_PER_LICENSE` | Players with an agreement in force on one license; a new one past it gets `403 PLAYER_LIMIT`. Since 6.36 | `5000` |
 | `MAX_SERVERS_PER_LICENSE` | Servers one license may have seen in 30 days; a new one past it gets `409 SERVER_LIMIT` and isn't listed. Since 6.36 | `10` |
 | `HOSTED_CONCURRENT`, `HOSTED_CONCURRENT_LICENSE` | Questions at once on a license’s money: from one server, and from all servers of the license together, so a network’s servers don’t wait on each other. Since 6.37, before that 4 per license | `4`, `12` |
+| `PAYMENT_PROVIDERS` | The ways to pay, comma-separated: `stars`, `polar`, or `none`. Empty, every provider whose token is set sells. After a restart. Since 6.37 | empty |
 | `PAY_URL` | The site’s pay page that `/allay link` opens, with the claim code after it. Since 6.37 | `https://allay.chat/pay/` |
 | `PAY_ON_SITE` | `/allay link` opens the pay page. Off, it opens the bot, as before 6.37 | on |
 | `LICENSES_PER_ADDRESS_DAY` | New licenses one address may make in 24 hours (an IPv6 /64 counts as one). 500 an hour from everyone stays the ceiling. Since 6.37, before that 10 an hour | `5` |
@@ -171,15 +172,17 @@ Since 6.37 Polar sells subscriptions by card as the merchant of record: it takes
 
 Polar sends its events to `API_URL/api/polar/webhook`. Create the endpoint in the “Raw” format with the API version 2026-10, and subscribe it to `order.paid`, `order.refunded`, `subscription.canceled`, `subscription.uncanceled`, `subscription.revoked`, `dispute.created`, and `dispute.updated`. The backend pins the same version on every call it makes (the `Polar-Version` header). Polar retires a version about nine months after it appears, 2026-10 in April 2027, so a newer backend moves both together.
 
-Try it all on the sandbox first: `POLAR_SANDBOX` on, a sandbox token, and the sandbox’s own products and endpoint. Polar’s test card is 4242 4242 4242 4242. Don’t test production with a real card: Polar takes that for card testing. A 100% discount code does the same job.
+Try it all on the sandbox first: `POLAR_MODE` `sandbox`, a sandbox token, and the sandbox’s own products and endpoint. Polar’s test card is 4242 4242 4242 4242. Don’t test production with a real card: Polar takes that for card testing. A 100% discount code does the same job.
 
 | Setting | What it does | Default |
 |---|---|---|
 | `POLAR_ACCESS_TOKEN` | Polar’s organization access token, with `checkouts:write`, `subscriptions:write`, `refunds:write`, and `orders:read`. Without it nothing is sold by card | unset |
 | `POLAR_WEBHOOK_SECRET` | The webhook endpoint’s secret (`whsec_…`). Without it the webhook answers `404` | unset |
-| `POLAR_SANDBOX` | Talk to Polar’s sandbox (`sandbox-api.polar.sh`) instead of taking real money | off |
+| `POLAR_MODE` | `live` takes real money, `sandbox` talks to Polar’s sandbox (`sandbox-api.polar.sh`). Since 6.37. `POLAR_SANDBOX` from before still works, with a warning | `live` |
 | `POLAR_ORGANIZATION` | The organization’s slug, for the customer portal at `polar.sh/<slug>/portal`, where a payer signs in with a code by email and cancels | unset |
 | `POLAR_PRODUCT_MONTH`, `POLAR_PRODUCT_YEAR`, `POLAR_PRODUCT_SOLO_MONTH`, `POLAR_PRODUCT_SOLO_YEAR` | Polar’s product id for each plan sold by card. A plan without one isn’t sold by card | unset |
+
+Plans of your own, with their own prices, budgets, and products, live in [`allay.toml`](Configuration-file#plans).
 
 ### Telegram (hosted backends only)
 

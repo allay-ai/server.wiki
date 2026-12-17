@@ -39,7 +39,7 @@ The prompts live in `src/prompts`: `minecraft-ask.md`, `minecraft-askx.md`, `min
 
 ## Settings
 
-A setting is read through `settings.get(...)` where it’s used: the environment first, then MongoDB, then the default. A save in the panel applies to the next run. Only what the backend needs to start reads `process.env` directly.
+A setting is read through `settings.get(...)` where it’s used: the environment first, then MongoDB, then [`allay.toml`](Configuration-file) with its profile (since 6.37), then the default. A save in the panel applies to the next run. Only what the backend needs to start reads `process.env` directly.
 
 ## Storage
 
