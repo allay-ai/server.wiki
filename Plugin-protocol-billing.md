@@ -91,7 +91,7 @@ The status:
 
 ### Paying
 
-Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and sends Stars to the bot. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot, which takes Stars only. `/start <claim code>` ties the license to that Telegram account and shows the plans.
+Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and sends Stars to the bot. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot, which takes Stars only. `/start <claim code>` ties the license to that Telegram account and shows the plans. Since 7.0, when that account paid in Stars for another server of the same kind that still runs on it, the bot first offers to move it here ([A lost license.key](Who-pays-for-the-model#a-lost-licensekey)). The old license is revoked and keeps `moved_to`, and a Stars renewal for it, whose payload Telegram never changes, books on the license it moved to.
 
 | Plan | Stars | Period | Budget |
 |---|---|---|---|
