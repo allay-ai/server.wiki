@@ -61,9 +61,9 @@ The enter page trades the token for a cookie that is `HttpOnly`, `Secure`, `Same
 
 Links, entries, and “Sign out everywhere” go to the audit log under the server’s tenant, with who asked for the link: a player’s pseudonym, `console`, or `telegram`. The panel names the player from the directory, and a player with full privacy stays a pseudonym. The log never holds a token or a session.
 
-## Who holds a server in the bot
+## Who manages a server in the bot
 
-A claim code from `/allay link` shows that someone has access to the server, the console or an operator’s chat, not that they pay for it. Since 7.0 the code alone no longer takes a server from the Telegram account that pays for it in Stars. Another account that opens it sees the server and can ask for it, and the server moves only when the payer agrees or after `HANDOVER_DAYS` without an answer. The “Ask” button works only for the account that opened a valid code in the last hour, so a forged button does nothing, and a payer hears at most 3 requests a day.
+A claim code from `/allay link` shows that someone has access to the server, the console or an operator’s chat, not that they pay for it. Since 7.0 the code alone no longer takes control of a server in the bot from the Telegram account that pays for it in Stars. Another account that opens it sees the server and can ask for control, which moves only when the payer agrees or after `HANDOVER_DAYS` without an answer. The license itself never moves this way. The “Ask” button works only for the account that opened a valid code in the last hour, so a forged button does nothing, and a payer hears at most 3 requests a day.
 
 A move never touches the money. Everything paid stays on the license to its end, only the payer’s own Stars subscription stops renewing, and the bot lets only that payer stop or resume it. A card subscription doesn’t depend on Telegram at all. The log names the license and what happened, never a Telegram id, and the request on the license is gone once it’s answered or done.
 
