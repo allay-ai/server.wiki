@@ -30,17 +30,30 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 
 A backend may sell plans of its own next to these, declared in [`allay.toml`](Configuration-file#plans), and take any plan off sale. `PAYMENT_PROVIDERS` picks whether it takes Stars, cards, or both.
 
-The limit counts what the server’s questions really cost: the model, web search, and session summaries. A payment while a period runs adds its limit at once and moves the end date. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
+The limit counts what the server’s questions really cost: the model, web search, and session summaries. Paying for the same plan while a period runs adds its limit at once and moves the end date. Another plan is a switch, described below. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
 
 The bot keeps the money straight:
 
-- While a monthly subscription renews, it doesn’t sell a second one, which Telegram would charge alongside: a week or a year adds to it instead.
+- While a subscription renews, it doesn’t sell the same plan again, which Telegram would charge alongside. Any other plan is a switch.
 - Opening a link doesn’t use it up: it works for its 24 hours, and a newer `/allay link` replaces it. Only operators see it, in the game and in the console.
 - Whoever opens a link from `/allay link` in the bot with another Telegram account takes the server over there. The previous account’s subscription stops renewing, and it hears so. What it paid stays until its end.
 - A payment that the backend couldn’t book comes again from Telegram and counts once. A renewal for a license that’s deleted or revoked goes straight back to the payer, with its subscription.
 - Blocking or deleting a license in the admin panel stops its subscription.
 
 A card subscription keeps the same rules, one subscription at a time across Stars and card included. Polar sends the receipt by email, and the payer cancels in Polar’s customer portal after signing in with a code sent to that email: the pay page links to it, and nothing else cancels. A refund or a lost chargeback in Polar closes what the payment bought, and the backend keeps the payer’s email with the license until the license is deleted.
+
+### Switching plans
+
+Since 7.0 a server that pays for one plan can buy another at any time, by card or in Stars, even while its subscription renews. The new plan is paid in full and starts today. What the old plan is still worth carries over as a bonus on the new plan’s tier:
+
+- The old plan is worth what was paid for it × the smaller of the share of its time left and the share of its limit left. So a month that spent two thirds of its limit on day 10 is worth a third of its price, not two thirds.
+- That worth buys the new plan’s limit at the new plan’s price in the same currency: Stars at its Stars price, euros at its euro price. A month in Stars, a third left, buys about $1.11 of an Advanced month (1200 ⭐ for $8). By card, €7 × ⅓ buys about $0.98 of it (€19 for $8).
+- The bonus lives until the new plan’s period ends and isn’t held to a year’s monthly cap. Where the new plan has no price in the old currency, like a week after a month by card, the old plan’s unspent limit carries over as it is.
+- The old plan’s windows close at once. A card subscription ends at once in Polar, without a refund, since its worth went into the bonus. A Stars subscription stops renewing.
+- The pay page, the plugin, and the bot show the bonus before you pay (`switch.bonus_percent` and `limit_percent`), and afterwards the status carries `bonus_percent` on top of the plan’s limit.
+- A refund or a lost chargeback of the old payment takes its bonus back. A refund of the new payment takes both.
+
+The new plan’s price keeps its margin, since the bonus is bought at that price. A card’s fixed fee is paid once more, so at worst a switch returns about 1 % less than the leaner of the two plans, never less than the leanest plan on sale.
 
 ### Basic and Advanced
 

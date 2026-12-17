@@ -88,6 +88,7 @@ The status:
   "tier": "basic",                        // the tier questions run on now; null while nothing is active
   "trial_ends_at": null,                  // when the trial ends, while trial is active or ended
   "method": "stars",                      // how the renewing subscription is paid: stars | card | null
+  "bonus_percent": null,                  // a switch's bonus open now, against the current plan's limit; null without one
   "plans": [
     { "id": "advanced_month", "tier": "advanced", "days": 30, "stars": 1200, "eur": null, "stars_renews": true, "card_renews": true,
       "switch": { "bonus_percent": 14, "limit_percent": 304 } }
@@ -102,8 +103,10 @@ The status:
 
 Since 7.0 the status carries everything the plugin’s plan screen, the site’s cabinet, and the bot show, made by one function (`account.ts`), so all three agree. Operators see percentages, never dollars, and nothing here names a secret, an email, a Telegram id, or an address.
 
-- `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. While a subscription renews the license, nothing more sells by card and no Stars subscription sells.
-- `switch` sits on each plan other than the current one while a paid plan runs. Its bonus follows decision-10: each paid window open now is worth what was paid for it × the smaller of the share of its time left and the share of its budget left. That credit buys the new plan’s budget at the new plan’s price in the same currency. `bonus_percent` is the bonus against the new plan’s limit (a year’s limit is its 30 days), and `limit_percent` is the new limit with the bonus against today’s.- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial: €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐, each as `percent`, “+N % to the limit”. `available` stays `false` until the backend sells them.
+- `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. While a subscription renews the license, its own plan doesn’t sell again by card, nor as a Stars subscription. Every other plan sells, as a switch.
+- `switch` sits on each plan other than the current one while a paid plan runs. Its bonus follows decision-10: each paid window open now is worth what was paid for it × the smaller of the share of its time left and the share of its budget left. That credit buys the new plan’s budget at the new plan’s price in the same currency. `bonus_percent` is the bonus against the new plan’s limit (a year’s limit is its 30 days), and `limit_percent` is the new limit with the bonus against today’s.
+- Paying for such a plan switches (since 7.0): the new plan starts today, the bonus opens as a window of its own on the new plan’s tier until the new plan’s end, the old paid windows close, a card subscription ends at once in Polar, and a Stars subscription stops renewing. `bonus_percent` then shows that bonus against the new plan’s limit, so the plugin can say how much larger the limit is ([Switching plans](Who-pays-for-the-model#switching-plans)).
+- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial: €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐, each as `percent`, “+N % to the limit”. `available` stays `false` until the backend sells them.
 - `methods` and `method_default`: for Russia and Belarus only Stars, and no plan carries `eur`. Elsewhere the way this license paid last comes first, else the card.
 
 `quota.resets_at` is when the current budget ends: the period’s end, or for a year the next monthly refill. A claim code works for 24 hours, and since 7.0 reading it never uses it up. A newer `POST` replaces it. The plugin polls the status every few minutes, tells online operators when `last_payment_at` changes, when `used_percent` passes 80 and 100, and three days before `paid_until`.
@@ -119,7 +122,7 @@ Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the
 | `year` | 5000 | 365 days | $36 for the year from day one, at most $6 in each 30 days (since 7.0. Before, 10 000 ⭐ for $6 every 30 days) |
 | `infinity` | not sold | 366 days | $1000 for the whole period (`PLAN_INFINITY_BUDGET`). Since 6.9 an owner grants it in the admin panel |
 
-A payment while a period runs adds its budget at once and moves `paid_until` further.
+A payment for the same plan while a period runs adds its budget at once and moves `paid_until` further. Another plan switches, as above.
 
 Since 7.0 the backend also sells `month` (€7) and `year` (€70), and for Solo `solo_month` (€3) and `solo_year` (€25), by card through Polar, as subscriptions: a month renews every 30 days, a year every 365. Weeks aren’t sold by card. `manage_url` in the status links to Polar’s customer portal, where the payer cancels after signing in with a code sent to their email. The plugin may show it to operators as is.
 
