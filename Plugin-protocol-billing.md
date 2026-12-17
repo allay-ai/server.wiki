@@ -151,7 +151,7 @@ Since 7.0 a hosted backend gives every license a panel of its server at `PANEL_U
 | the same on a self-hosted backend, with `PLUGIN_TOKEN` | `404 PANEL_UNAVAILABLE`: it has its own admin panel at `/admin` |
 | more than 30 links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
 
-The token after `#` never reaches a server’s log or a `Referer`. It is 32 random bytes, works once and for 10 minutes, and the backend keeps only its SHA-256. The enter page trades it for a session at `POST /api/panel/enter` ([HTTP API](HTTP-API#other-endpoints)). The session lasts 24 hours without requests and at most 7 days, and it knows the player who asked by pseudonym only. The bot’s `/panel` gives the same link, with the `payer` role, to whoever paid for the server in Stars from that Telegram account.
+The token after `#` never reaches a server’s log or a `Referer`. It is 32 random bytes, works once and for 10 minutes, and the backend keeps only its SHA-256. The enter page trades it for a session at `POST /api/panel/enter` ([HTTP API](HTTP-API#other-endpoints)). The session lasts 24 hours without requests and at most 7 days, and it knows the player who asked by pseudonym only. The bot’s `/panel` gives the same link, with the `payer` role, to whoever paid for the server in Stars from that Telegram account. The claim code from `/allay link` opens the same panel as the server’s cabinet, with the `payer` role too: the enter page sends `{ claim }` instead of a token, and the operator comes back from a bookmark for as long as the session lives.
 
 ## Admin panel setup
 
