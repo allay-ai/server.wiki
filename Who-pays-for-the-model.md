@@ -25,6 +25,8 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 | Week | 150 | 7 days | $0.75 of model costs |
 | Month | 500 or €7 by card | 30 days, renews by itself | $3.00 |
 | Year | 5000 or €70 by card | 365 days. By card it renews every year | $36 for the year from day one, at most $6 in each 30 days |
+| Advanced month | 1200 or €19 by card | 30 days, renews by itself | $8.00 |
+| Advanced year | 10 000 or €190 by card | 365 days. By card it renews every year | $96 for the year from day one, at most $16 in each 30 days |
 
 A backend may sell plans of its own next to these, declared in [`allay.toml`](Configuration-file#plans), and take any plan off sale. `PAYMENT_PROVIDERS` picks whether it takes Stars, cards, or both.
 
@@ -39,6 +41,23 @@ The bot keeps the money straight:
 - Blocking or deleting a license in the admin panel stops its subscription.
 
 A card subscription keeps the same rules, one subscription at a time across Stars and card included. Polar sends the receipt by email, and the payer cancels in Polar’s customer portal after signing in with a code sent to that email: the pay page links to it, and nothing else cancels. A refund or a lost chargeback in Polar closes what the payment bought, and the backend keeps the payer’s email with the license until the license is deleted.
+
+### Basic and Advanced
+
+Since 6.37 a plan buys a tier: which models answer. Basic runs on the backend’s own model, Claude Haiku on allay.chat. Advanced runs on a stronger one, Claude Sonnet (`TIER_ADVANCED_MODEL`), with its own search model and reasoning. A Sonnet question costs about twelve times a Haiku one, so the same money buys fewer questions, and the pay page gives no count for Advanced.
+
+Each budget window keeps its tier. A question runs on the best tier that still has money: an Advanced month bought on top of a Basic year spends first, and the year takes over when it ends or runs out. Trials, budgets an admin gives without a tier, and everything bought before 6.37 are Basic. A backend declares tiers of its own in [`allay.toml`](Configuration-file#tiers).
+
+### Personal offers and promo codes
+
+An admin makes a personal offer on a license’s page in the panel: a plan for that license alone, with its name, tier, days, budget, and prices in Stars and euros. Its pay page and the bot list it first, and it sells by card and in Stars like any plan. One that renews does so every 30 or 365 days. Withdrawing it stops the sale, while what was sold keeps renewing.
+
+A promo code lowers a price or gives days outright:
+
+- **A percentage off**, or **an amount off** in euros and in Stars.
+- **A gift**: days and a budget on a tier, without paying. It applies at once.
+
+The panel makes one code or a batch of random ones, with limits on uses in all and per license, dates, the plans it lowers, and whether card renewals keep the discount. Personal offers are never discounted. The payer types a code in the pay page’s field, opens the page with `?promo=CODE`, or sends it to the bot with `/promo` or its button. A card gets the discount from Polar at checkout, and Stars get a cheaper invoice. A Stars subscription keeps that price on every renewal, since Telegram can’t change it. A code that doesn’t work says why: unknown, off, not started, ended, used up, already used by this license, or not for this plan. A license, an address, or a Telegram account tries at most 20 codes an hour.
 
 ### A lost license.key
 

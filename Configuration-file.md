@@ -104,7 +104,7 @@ The first line of the file can point editors at the JSON Schema, so they complet
 
 ## Plans
 
-The six built-in plans (`week`, `month`, `year`, `solo_week`, `solo_month`, `solo_year`) take their prices, budgets, and products under `[plans.<plan>]`. Their period, kind, and renewal stay as the code has them. `sale = false` takes a plan off sale, while subscriptions already sold renew and count as before.
+The built-in plans (`week`, `month`, `year`, `solo_week`, `solo_month`, `solo_year`, and since 6.37 `advanced_month`, `advanced_year`, `solo_advanced_month`, `solo_advanced_year`) take their prices, budgets, and products under `[plans.<plan>]`. Their period, kind, tier, and renewal stay as the code has them. `sale = false` takes a plan off sale, while subscriptions already sold renew and count as before.
 
 A plan of your own is sold in Stars and by card next to the built-in ones, on the pay page and in the bot:
 
@@ -128,6 +128,7 @@ product = "00000000-0000-4000-8000-000000000003"
 | Key | What it does |
 |---|---|
 | `kind` | `server` or `solo`, which licenses may buy it. `server` when left out |
+| `tier` | The tier it buys: `basic`, `advanced`, or one of [`[tiers]`](#tiers). `basic` when left out. Since 6.37 |
 | `days`, `budget` | The period and what its runs may cost. Required |
 | `cap` | The most it spends in each 30 days of a longer period, as a year does |
 | `renews` | A subscription. In Stars only a 30-day plan renews, since Telegram knows no other period. By card it renews as its Polar product does |
@@ -139,6 +140,30 @@ product = "00000000-0000-4000-8000-000000000003"
 | `polar.price`, `polar.product` | Its price in euros and its Polar product. Without them it isn’t sold by card |
 
 A plan’s id is 2–32 lower-case letters, digits, and underscores, starting with a letter. Removing a plan from the file while subscriptions still renew it stops the start: put it back with `sale = false`.
+
+## Tiers
+
+Since 6.37 a plan buys a tier, the models its questions run on ([Basic and Advanced](Who-pays-for-the-model#basic-and-advanced)). Basic takes its models from `[model]` and `[search]`, Advanced from `[tiers.advanced]`, and both may rename themselves. A tier of your own needs a model and a rank:
+
+```toml
+[tiers.advanced]
+model = "~anthropic/claude-sonnet-latest"
+
+[tiers.max]
+model = "~anthropic/claude-opus-latest"
+rank = 20          # Basic is 0, Advanced 10, higher is better
+name = { en = "Max", ru = "Max" }
+```
+
+| Key | What it does |
+|---|---|
+| `model` | The model its questions run on. It must call tools |
+| `search_model` | Its search model without a Perplexity key. Absent takes `SEARCH_MODEL` |
+| `reasoning` | `unset`, `low`, `medium`, or `high`. Absent takes `OPENROUTER_REASONING_EFFORT` |
+| `rank` | Its place among the tiers. A question runs on the highest-ranked tier with money left |
+| `name` | Its name by language, shown on the pay page and in the bot |
+
+A tier’s id follows a plan’s rules. A window whose tier leaves the file runs as Basic.
 
 ## Variables as paths
 
@@ -271,6 +296,11 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `plans.year.polar.product` | `POLAR_PRODUCT_YEAR` |
 | `plans.solo_month.polar.product` | `POLAR_PRODUCT_SOLO_MONTH` |
 | `plans.solo_year.polar.product` | `POLAR_PRODUCT_SOLO_YEAR` |
+| `plans.advanced_month.stars.price`, `.budget`, `.polar.price`, `.polar.product` | `PLAN_ADVANCED_MONTH_STARS`, `PLAN_ADVANCED_MONTH_BUDGET`, `PLAN_ADVANCED_MONTH_EUR`, `POLAR_PRODUCT_ADVANCED_MONTH` |
+| `plans.advanced_year.stars.price`, `.budget`, `.cap`, `.polar.price`, `.polar.product` | `PLAN_ADVANCED_YEAR_STARS`, `PLAN_ADVANCED_YEAR_TOTAL`, `PLAN_ADVANCED_YEAR_BUDGET`, `PLAN_ADVANCED_YEAR_EUR`, `POLAR_PRODUCT_ADVANCED_YEAR` |
+| `plans.solo_advanced_month.…` | `PLAN_SOLO_ADVANCED_MONTH_STARS`, `_BUDGET`, `_EUR`, `POLAR_PRODUCT_SOLO_ADVANCED_MONTH` |
+| `plans.solo_advanced_year.…` | `PLAN_SOLO_ADVANCED_YEAR_STARS`, `_TOTAL`, `_BUDGET`, `_EUR`, `POLAR_PRODUCT_SOLO_ADVANCED_YEAR` |
+| `tiers.advanced.model`, `.search_model`, `.reasoning` | `TIER_ADVANCED_MODEL`, `TIER_ADVANCED_SEARCH_MODEL`, `TIER_ADVANCED_REASONING` |
 
 ### `[billing]`: Billing
 

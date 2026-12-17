@@ -39,6 +39,8 @@ Since 6.36 a hosted license also has limits of its own, so no license, free ones
 | A trial’s fingerprint of a server: its name and MOTD normalised, `max-players`, the address only as an HMAC (an IPv6 address by its /64). Since 6.37 | MongoDB (`trial_prints`) | 365 days, or until the license is deleted. Never in the log, nor the score |
 | The email of whoever pays for a license by card, from Polar: to move a subscription to a new license, and for notices the terms or a breach require. Never for marketing, never in the log. Only admins see it. Since 6.37 | MongoDB, with the license | Until the license is deleted |
 | Polar’s delivery ids, so a delivery counts once. Since 6.37 | MongoDB (`webhook_events`) | 30 days |
+| A license’s personal offers, and which license used which promo code when, with the payment it came with. Since 6.37 | MongoDB (`offers`, `promo_uses`) | Until the license is deleted |
+| Promo codes with their limits and who made them, and the Polar products the backend made. Since 6.37 | MongoDB (`promos`, `polar_products`) | Kept: an admin turns a code off instead. No personal data |
 | The audit log: who changed what in the panel, from which address | MongoDB | 730 days |
 
 “Sealed” means AES-256-GCM with a random IV per value, under a key derived with HMAC-SHA256 from `SECRETS_KEY` (or the key file in `/data`), which never sits in MongoDB: a dump or a backup alone reads nothing (since 6.9). The backend opens what it needs to answer. An owner can open one run’s trace in the panel to look into a reported problem, after saying why. Every such look goes to the audit log with the reason, and the environment’s account, which scripts use, can’t open any. Nothing else shows a player’s words.
