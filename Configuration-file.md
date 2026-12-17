@@ -340,6 +340,21 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `payments.stars.api_url` | `TELEGRAM_API_URL` |
 | `payments.stars.test_env` | `TELEGRAM_TEST_ENV` |
 
+### `[topups]`: Top-ups
+
+Since 7.0: one-off top-ups on top of a paid plan ([Top-ups](Who-pays-for-the-model#top-ups)). The presets may be arrays, like `card_presets = [7.5, 14, 27, 66.5]`, and `[]` offers none.
+
+| Key | Variable |
+|---|---|
+| `topups.markup` | `TOPUP_MARKUP` |
+| `topups.card_presets` | `TOPUP_CARD_PRESETS` |
+| `topups.stars_presets` | `TOPUP_STARS_PRESETS` |
+| `topups.min_eur` | `TOPUP_MIN_EUR` |
+| `topups.max_eur` | `TOPUP_MAX_EUR` |
+| `topups.min_stars` | `TOPUP_MIN_STARS` |
+| `topups.max_stars` | `TOPUP_MAX_STARS` |
+| `topups.limit_30_days` | `TOPUP_LIMIT_30_DAYS` |
+
 ### `[trial]`: Trial
 
 | Key | Variable |

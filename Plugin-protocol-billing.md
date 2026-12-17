@@ -89,11 +89,12 @@ The status:
   "trial_ends_at": null,                  // when the trial ends, while trial is active or ended
   "method": "stars",                      // how the renewing subscription is paid: stars | card | null
   "bonus_percent": null,                  // a switch's bonus open now, against the current plan's limit; null without one
+  "topup_percent": 188,                   // the top-ups' money left, against the current plan's limit; null without one
   "plans": [
     { "id": "advanced_month", "tier": "advanced", "days": 30, "stars": 1200, "eur": null, "stars_renews": true, "card_renews": true,
       "switch": { "bonus_percent": 14, "limit_percent": 304 } }
   ],
-  "topups": { "available": false, "tier": "basic", "presets": [{ "method": "card", "eur": 7.5, "percent": 167 }, { "method": "stars", "stars": 250, "percent": 94 }] },
+  "topups": { "available": true, "tier": "basic", "presets": [{ "method": "card", "eur": 7.5, "percent": 176 }, { "method": "stars", "stars": 250, "percent": 94 }] },
   "methods": ["stars", "card"],           // the ways to pay now, the default first
   "method_default": "stars"
 }
@@ -106,7 +107,8 @@ Since 7.0 the status carries everything the plugin’s plan screen, the site’s
 - `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. While a subscription renews the license, its own plan doesn’t sell again by card, nor as a Stars subscription. Every other plan sells, as a switch.
 - `switch` sits on each plan other than the current one while a paid plan runs. Its bonus follows decision-10: each paid window open now is worth what was paid for it × the smaller of the share of its time left and the share of its budget left. That credit buys the new plan’s budget at the new plan’s price in the same currency. `bonus_percent` is the bonus against the new plan’s limit (a year’s limit is its 30 days), and `limit_percent` is the new limit with the bonus against today’s.
 - Paying for such a plan switches (since 7.0): the new plan starts today, the bonus opens as a window of its own on the new plan’s tier until the new plan’s end, the old paid windows close, a card subscription ends at once in Polar, and a Stars subscription stops renewing. `bonus_percent` then shows that bonus against the new plan’s limit, so the plugin can say how much larger the limit is ([Switching plans](Who-pays-for-the-model#switching-plans)).
-- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial: €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐, each as `percent`, “+N % to the limit”. `available` stays `false` until the backend sells them.
+- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial or a budget an admin gave: by default €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐ (`TOPUP_CARD_PRESETS`, `TOPUP_STARS_PRESETS`), each as `percent`, “+N % to the limit”. Only the presets that still fit the license’s room for 30 days (`TOPUP_LIMIT_30_DAYS`) are listed. `available` is `true` while one of them sells (since 7.0). The plugin sells nothing itself: a card top-up goes through the pay page, a Stars one through the bot ([Top-ups](Who-pays-for-the-model#top-ups)).
+- `topup_percent` is what the top-ups bought and haven’t spent yet, against the current plan’s limit. `quota.used_percent` counts top-ups as part of the limit: a month with a top-up of 188 % used up to its own limit shows 35 %.
 - `methods` and `method_default`: for Russia and Belarus only Stars, and no plan carries `eur`. Elsewhere the way this license paid last comes first, else the card.
 
 `quota.resets_at` is when the current budget ends: the period’s end, or for a year the next monthly refill. A claim code works for 24 hours, and since 7.0 reading it never uses it up. A newer `POST` replaces it. The plugin polls the status every few minutes, tells online operators when `last_payment_at` changes, when `used_percent` passes 80 and 100, and three days before `paid_until`.

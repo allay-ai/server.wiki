@@ -57,6 +57,19 @@ Since 7.0 a server that pays for one plan can buy another at any time, by card o
 
 The new plan’s price keeps its margin, since the bonus is bought at that price. A card’s fixed fee is paid once more, so at worst a switch returns about 1 % less than the leaner of the two plans, never less than the leanest plan on sale.
 
+### Top-ups
+
+Since 7.0 a server on a paid plan can buy more of its limit once, without a subscription: a top-up. It’s sold near cost, so that what stays with us after VAT, Polar’s fees, or Telegram’s cut is the budget it buys × `TOPUP_MARKUP` (1.15). By card the presets are €7.50, €14, €27, and €66.50, which buy about $5, $10, $20, and $50, and in Stars 250, 500, 1000, and 2500 ⭐. The plugin, the pay page, and the bot show each one as “+N % to the limit”, never in dollars.
+
+- A top-up goes on top of a paid plan only, never on a trial or on a budget an admin gave: it’s cheaper than a plan, so it can’t replace one.
+- It buys the tier of the plan running now: a top-up of an Advanced plan runs on Advanced.
+- Questions spend the plan’s money first and the top-up’s after it. A year’s limit per 30 days doesn’t hold a top-up back, so a top-up is how a year that hit its monthly share goes on.
+- It lasts 365 days, but runs only while a plan does. When the plan ends, the top-up waits for the next one. It never extends a plan, and a switch of plans neither counts it nor closes it.
+- A license adds at most `TOPUP_LIMIT_30_DAYS` ($200) of top-ups in 30 days, by card and Stars together. One top-up is between `TOPUP_MIN_EUR` and `TOPUP_MAX_EUR` (€5–100) by card, or between `TOPUP_MIN_STARS` and `TOPUP_MAX_STARS` (250–10 000 ⭐).
+- A refund, a lost chargeback, or “Refund and revoke” takes a top-up back like a plan’s payment, and a move to a new license takes it along.
+
+By card the pay page makes a checkout for the amount picked, on one top-up product the backend makes in Polar, with a price of its own for that checkout. In Stars the bot sends a one-off invoice.
+
 ### Basic and Advanced
 
 Since 7.0 a plan buys a tier: which models answer. Basic gives quick answers for everyday play on the backend’s own model (`OPENROUTER_API_MODEL`). Advanced thinks deeper over hard questions on a stronger one (`TIER_ADVANCED_MODEL`), with its own search model and reasoning. Its question costs many times a Basic one, so the same money buys fewer questions. allay.chat names neither model nor a question count: both may change.

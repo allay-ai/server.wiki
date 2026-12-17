@@ -165,7 +165,13 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `PAY_URL` | The site’s pay page that `/allay link` opens, with the claim code after it. Since 7.0 | `https://allay.chat/pay/` |
 | `PAY_ON_SITE` | `/allay link` opens the pay page. Off, it opens the bot, as before 7.0 | on |
 | `LICENSES_PER_ADDRESS_DAY` | New licenses one address may make in 24 hours (an IPv6 /64 counts as one). 500 an hour from everyone stays the ceiling. Since 7.0, before that 10 an hour | `5` |
-| `STAR_USD` | What a Star brings in US dollars, for the revenue estimates | `0.013` |
+| `STAR_USD` | What a Star brings in US dollars, for the revenue estimates and what a top-up in Stars buys | `0.013` |
+| `TOPUP_MARKUP` | What stays with us of a top-up, as a multiple of the budget it buys: `1.15` keeps 15 % over its cost. Since 7.0 | `1.15` |
+| `TOPUP_CARD_PRESETS` | Top-ups offered by card, in euros with VAT, comma-separated. `none` offers none, and amounts outside `TOPUP_MIN_EUR`–`TOPUP_MAX_EUR` are left out. Since 7.0 | `7.5, 14, 27, 66.5` |
+| `TOPUP_STARS_PRESETS` | Top-ups offered in Stars, comma-separated. `none` offers none, and amounts outside `TOPUP_MIN_STARS`–`TOPUP_MAX_STARS` are left out. Since 7.0 | `250, 500, 1000, 2500` |
+| `TOPUP_MIN_EUR`, `TOPUP_MAX_EUR` | The smallest and the largest top-up by card, in euros with VAT. Since 7.0 | `5`, `100` |
+| `TOPUP_MIN_STARS`, `TOPUP_MAX_STARS` | The smallest and the largest top-up in Stars. 10 000 is Telegram’s cap for one invoice. Since 7.0 | `250`, `10000` |
+| `TOPUP_LIMIT_30_DAYS` | The most budget top-ups may add to one license in 30 days, in US dollars, by card and Stars together. `0` sells none. Since 7.0 | `200` |
 | `TRIAL_BUDGET`, `TRIAL_DAYS` | A new license’s trial for its first questions on our models, in US dollars, and how many days it lasts. `0` turns trials off. Since 7.0 (see [Who pays for the model](Who-pays-for-the-model#the-trial)) | `0.1`, `7` |
 | `TRIAL_WINDOW_DAY`, `TRIAL_WINDOW_WEEK`, `TRIAL_WINDOW_MONTH` | All trials together in the last 24 hours, 7 days, and 30 days: what they spent plus what running trials still hold, in US dollars. A new trial starts only if it fits all three | `3`, `12`, `30` |
 | `TRIAL_CONCURRENT` | Trial answers at once from every license together | `5` |
