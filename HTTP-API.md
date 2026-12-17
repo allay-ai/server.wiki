@@ -1,10 +1,10 @@
-The backend speaks two versions of its API. v2 streams the agent's work and is what the Allay plugin uses. v1 returns one JSON answer and stays for the archived Telegram bot and plugins before 2.0. This page is the short tour. The full contract with the plugin is the [Plugin protocol](Plugin-protocol), and a Postman collection sits in [postman.json](https://github.com/allay-ai/server/blob/master/postman.json).
+The backend speaks two versions of its API. v2 streams the agent’s work and is what the Allay plugin uses. v1 returns one JSON answer and stays for the archived Telegram bot and plugins before 2.0. This page is the short tour. The full contract with the plugin is the [Plugin protocol](Plugin-protocol), and a Postman collection sits in [postman.json](https://github.com/allay-ai/server/blob/master/postman.json).
 
 ## Who asks and who pays: the headers
 
-Since 6.0 every request but health, a new license, a player's copy by link, and Telegram's webhook carries `Authorization: Bearer …`: the server's license on a hosted backend, `PLUGIN_TOKEN` on a self-hosted one. Without it the answer is `401`. A server with its own key adds `X-Provider-Key: <key>` and a `provider` block in the body. See [Security and privacy](Security-and-privacy) and [Who pays for the model](Who-pays-for-the-model).
+Since 6.0 every request but health, a new license, a player’s copy by link, Telegram’s webhook, and since 6.37 Polar’s webhook and the pay page’s API carries `Authorization: Bearer …`: the server’s license on a hosted backend, `PLUGIN_TOKEN` on a self-hosted one. Without it the answer is `401`. A server with its own key adds `X-Provider-Key: <key>` and a `provider` block in the body. See [Security and privacy](Security-and-privacy) and [Who pays for the model](Who-pays-for-the-model).
 
-Everything about a player is filed under the calling server's tenant: a request reaches only its own server's players, whatever `user_id` it names.
+Everything about a player is filed under the calling server’s tenant: a request reaches only its own server’s players, whatever `user_id` it names.
 
 ## v1: one JSON answer
 
@@ -33,10 +33,10 @@ curl -N -X POST https://allay.chat/api/v2/chat \
 The server answers with Server-Sent Events while the agent works:
 
 1. `start` names the run and the model.
-2. `reasoning` carries pieces of the model's reasoning, when the model exposes it.
-3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`, with the same `Authorization`. Another server's result gets `404`.
+2. `reasoning` carries pieces of the model’s reasoning, when the model exposes it.
+3. `tool_call` asks the plugin to run a game tool, such as the inventory. The plugin posts the result to `POST /api/v2/chat/{run_id}/tools/{call_id}`, with the same `Authorization`. Another server’s result gets `404`.
 4. `tool_status` tells what the agent does right now: reading the inventory, searching the web.
-5. `text` streams the answer as it's written, then `usage` and `done` close the run. A Minecraft answer comes by whole lines, in the game's `&` codes: Markdown the model slips in (`**bold**`, `*italics*`, `# headings`, backticks) becomes `&l`, `&o`, or plain text first, since the chat would show the stars.
+5. `text` streams the answer as it’s written, then `usage` and `done` close the run. A Minecraft answer comes by whole lines, in the game’s `&` codes: Markdown the model slips in (`**bold**`, `*italics*`, `# headings`, backticks) becomes `&l`, `&o`, or plain text first, since the chat would show the stars.
 
 For `/askx`, a `commands` event with the command list replaces the text. An `error` event ends a failed run. With a `request_id` in the body (since 6.31) the run outlives a dropped connection: `GET /api/v2/chat/{run_id}/events` with `Last-Event-ID` reads on, and `DELETE /api/v2/chat/{run_id}` cancels it ([A dropped connection](Plugin-protocol#a-dropped-connection)). [Plugin protocol](Plugin-protocol#request) has every field of the request and every event.
 
@@ -44,12 +44,12 @@ For `/askx`, a `commands` event with the command list replaces the text. An `err
 
 ## Other endpoints
 
-The player endpoints are spelled out in [Conversation memory](Plugin-protocol-agents-and-memory#conversation-memory), the license in [License endpoints](Plugin-protocol-billing#license-endpoints), and the panel's setup in [Admin panel setup](Plugin-protocol-billing#admin-panel-setup).
+The player endpoints are spelled out in [Conversation memory](Plugin-protocol-agents-and-memory#conversation-memory), the license in [License endpoints](Plugin-protocol-billing#license-endpoints), and the panel’s setup in [Admin panel setup](Plugin-protocol-billing#admin-panel-setup).
 
 | Request | What it does |
 |---|---|
-| `GET /api/health` | The name, status, version, whether billing is on, and since 6.9 the privacy policy's revision. Open to anyone |
-| `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories and places, deaths, state, consent, session, agents' threads, runs |
+| `GET /api/health` | The name, status, version, whether billing is on, and since 6.9 the privacy policy’s revision. Open to anyone |
+| `GET /api/v2/users/{user_id}` | Everything kept about the player: their name, memories and places, deaths, state, consent, session, agents’ threads, runs |
 | `POST /api/v2/users/{user_id}/export` | A link to that copy, good for 24 hours. Since 6.9 |
 | `GET /api/v2/exports/{token}` | The copy as a JSON file. The link is the key, so no `Authorization`. Since 6.9 |
 | `POST /api/v2/users/{user_id}/deaths` | The plugin reports a death: when, where, the cause, the drops. Since 6.9 |
@@ -63,11 +63,26 @@ The player endpoints are spelled out in [Conversation memory](Plugin-protocol-ag
 | `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player's agreement to the plugin's notice. Since 6.1, and the hash of the notice, the policy's revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement. Since 6.36 a hosted license with `MAX_PLAYERS_PER_LICENSE` players in agreement gets `403 PLAYER_LIMIT` for a new one |
 | `DELETE /api/v2/users/{user_id}/session` | Clears the player's session. Memories stay |
 | `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds (with a `place` since 6.9), or deletes all of the player's memories |
+| `GET`, `PUT /api/v2/users/{user_id}/state` | The plugin’s state for the player: time zone, settings, goals, at most 32 KB. Since 6.9 |
+| `POST /api/v2/chat-history` | The server’s chat for `chat_history`: `{ server_id, lines: [{ at, channel: "public" \| "local" \| "private", from: {uuid, name}, to?: {uuid, name}, audience?: [uuid], text }] }`, 1–200 lines, text up to 1024 characters with `§` colors. A private line needs `to`, a local one names who saw it in `audience` (up to 200). A line already kept (the same sender and millisecond) is skipped. Answers `{ saved }`. A server hands over at most 1200 lines a minute: past that a batch gets `429 RATE_LIMITED` with `Retry-After` (since 6.34.1), and the plugin sends it again later. No player’s consent is needed: the chat is everyone’s on the server. Since 6.34 |
+| `DELETE /api/v2/chat-history?server_id=…` | Forgets everything kept of that server’s chat, as its admins ask with `/allay chathistory reset`. Answers `{ deleted }`. Since 6.34 |
+| `GET`, `PUT /api/v2/users/{user_id}/workstate` | The work state of the player’s automation agents on one server, so they go on after a restart, at most 64 KB. Since 6.32. 6.31 calls it `/agents`, which still works |
+| `PUT /api/v2/server` | The plugin registers its server at start: name, MOTD, address, versions, since 6.12 what Allay runs on and where (`loader`, `side`), and since 6.37 `max_players`. A name another tenant’s server holds answers `409 NAME_TAKEN` |
+| `PUT /api/v2/users/{user_id}/privacy` | Full privacy on or off (`{ "full": true }`): on, the admin panel forgets the player’s name, UUID, and face |
+| `DELETE /api/v2/users/{user_id}` | Erases the player: their name, memories, deaths, state, links, consent, session, threads, and traces go. Runs keep only numbers |
+| `GET`, `PUT`, `DELETE /api/v2/users/{user_id}/consent` | Reads, records (`{ "version": 2, "hash": "…", "age_confirmed": true, "age_band": "16_17" }`), or withdraws the player’s agreement to the plugin’s notice. Since 6.1, and the hash of the notice, the policy’s revision, and the age answer since 6.9. Since 6.9 a withdrawal also erases what the agreement covered and answers `{ withdrawn, memories, deaths }`, and a hosted backend answers `403 CONSENT_REQUIRED` to a player without an agreement |
+| `DELETE /api/v2/users/{user_id}/session` | Clears the player’s session. Memories stay |
+| `GET`, `POST`, `DELETE /api/v2/users/{user_id}/memories` | Lists, adds (with a `place` since 6.9), or deletes all of the player’s memories |
 | `PATCH`, `DELETE /api/v2/users/{user_id}/memories/{id}` | Changes (since 6.27: text, title, tags, the pin, the place) or deletes one memory |
 | `GET`, `POST /api/v2/license` | A license and its status. `POST` without a license makes one, free and open to anyone |
+| `GET /api/v2/pay/{claim code}` | Since 6.37, for the site’s pay page: the code from `/allay link` is the key for 24 hours, and reading never uses it up. Answers `server` (`name`, `kind`), `status` (`active`, `blocked`, `plan`, `paid_until`, `renews`, `method` of the renewing subscription, `quota`, `trial`, `trial_busy` (`{ retry_at }` while a license that would start a trial finds none fits now, as `TRIAL_BUSY` says, else `null`), `last_payment_at`, `manage_url`), `plans` (`id`, `days`, `stars` and `eur` where that way sells it now, else `null`, `stars_renews`, `card_renews`), `servers` behind the license (`name`, `software`, `version`, `loader`, `last_seen`), `stars_url` (the bot’s link with the same code), `card`, `transfer`, a Solo license’s `solo` (`bound`, `release_at`), and `expires_at`. No secret, no email, no Telegram id, no address. An unknown, expired, replaced, or revoked code answers `404 CLAIM_INVALID` |
+| `POST /api/v2/pay/{claim code}/checkout` | Since 6.37: `{ plan, locale? }` makes a Polar checkout for a plan sold by card now and answers `{ url, expires_at }`. Polar sends the payer back to the pay page. `409 PLAN_UNAVAILABLE` for weeks, a blocked license, or one a subscription renews already. 20 an hour per license |
+| `POST /api/v2/pay/{claim code}/release` | Since 6.37: a Solo license goes to the next player who asks, once every `SOLO_RELEASE_DAYS`. `409 RELEASE_WAIT` with `retry_at` before then, `409 NOT_SOLO` for a server’s license |
+| `POST /api/v2/pay/{claim code}/transfer` | Since 6.37: `{ email, order }` from a Polar receipt (the order’s id or its invoice number) moves that payer’s card subscription, paid windows, and payments to this license, and revokes the old one. Polar confirms the order and its email. `404 TRANSFER_NOT_FOUND` for anything that doesn’t match, `409 TRANSFER_ALREADY_RENEWING` or `TRANSFER_KIND_DIFFERS`, and `429` after five tries an hour per license or per address |
 | `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel. Wants `PLUGIN_TOKEN` |
-| `POST /api/telegram/webhook` | The payment bot's updates |
-| `/api/admin/*` | The admin panel's own API |
+| `POST /api/telegram/webhook` | The payment bot’s updates |
+| `POST /api/polar/webhook` | Since 6.37: Polar’s events for card payments, signed by Standard Webhooks with `POLAR_WEBHOOK_SECRET` and at most five minutes old. Each delivery counts once. `202` when handled, `403` unsigned, `404` while card payments aren’t set up |
+| `/api/admin/*` | The admin panel’s own API |
 
 On a hosted backend, since 6.36, a license's `PUT`, `POST`, and `PATCH` to `/api/v2/users/…` and `PUT /api/v2/server` count against `PLAYER_WRITES_PER_MINUTE` (600). Past it they get `429 RATE_LIMITED` with `retry_after`. Reads and erasures always go through.
 

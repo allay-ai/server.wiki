@@ -1,39 +1,39 @@
-The backend serves a web admin panel, Allay Room, at `/admin`. There you change every setting, manage admin accounts, and see what the backend does. On a self-hosted backend its sidebar links the project's source, issues, discussions, and releases.
+The backend serves a web admin panel, Allay Room, at `/admin`. There you change every setting, manage admin accounts, and see what the backend does. On a self-hosted backend its sidebar links the project’s source, issues, discussions, and releases.
 
 ## What the panel shows
 
 - Questions, cost, players, servers, errors and cancellations, answer times, tokens, web searches, the cost of a question, models, tools, and the busiest players, by day.
-- Each run's numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings, with the player and the server it ran on. Since 6.9 the words in a trace are sealed. An owner opens one run with **Show text** on its page to look into a reported problem, after a confirmation, and every look lands in the audit log.
+- Each run’s numbers and the shape of its trace: steps, models, tools and whether they worked, tokens, and timings, with the player and the server it ran on. Since 6.9 the words in a trace are sealed. An owner opens one run with **Show text** on its page to look into a reported problem, after a confirmation, and every look lands in the audit log.
 - The audit log, filtered by area (accounts, settings, players, licenses, payments, opened runs) and by who, with each change as its old and new value.
-- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. “Refund and revoke” on a license's page returns every payment through the bot, stops its subscription, tells the payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund. **Delete** removes a license and its budget windows, but its payments stay. Blocking or deleting a license stops its subscription, and unblocking leaves renewal to the payer. A paid license without a refund sends you to “Refund and revoke” first, and only an owner may delete it anyway, after a warning about the payer's rights and a second agreement.
+- With billing on: licenses, payments, revenue, refunds, budgets granted by hand, and blocked licenses. Since 6.37 the Revenue page counts card payments next to Stars: net Stars, net by card in each currency, and an estimate of both in dollars (`STAR_USD` a Star, $1.15 a euro by card with VAT and Polar’s fees still inside), with the chart in dollars and a card column by week or month. `GET /api/admin/billing/revenue` adds `card` by currency in cents, `stars_usd`, `card_usd`, and `eur_usd`, and its `usd` counts both. “Refund and revoke” on a license’s page names what goes back each way, Stars through the bot and a card through Polar. It returns every payment, stops its subscription, tells a Stars payer in Telegram, and revokes the license for good: its key answers `LICENSE_INVALID`, and the server takes a new license with `/allay link`. Telegram refunds only whole payments, so there is no partial refund. **Delete** removes a license and its budget windows, but its payments stay. Blocking or deleting a license stops its subscription, and unblocking leaves renewal to the payer. A paid license without a refund sends you to “Refund and revoke” first, naming the Stars and card money it holds, and only an owner may delete it anyway, after a warning about the payer’s rights and a second agreement.
 
 Nobody sees what players asked, what Allay answered, what tools were given and returned, or what Allay remembers about a player. The backend never sends those to the browser, whatever the role. Since 6.4 the panel names players with the name and UUID of their last question and shows their faces (see [Security and privacy](Security-and-privacy)).
 
-Statistics come from a `runs` collection, one document per run with numbers only, kept 730 days, plus daily rollups whose sums stay forever and whose lists of players go after 730 days. Since 6.28 each failed tool call carries a code instead of its words (`invalid_args`, `wrong_agent`, `no_plan`, `changed`, `too_far`, `unknown_name`, `no_station`, `empty_slot`, `wrong_item`, `no_task`, `not_allowed`, `unavailable`, `no_player`, `timeout`, `cancelled`, `crashed`, `other`), and the Dashboard's tool table shows each tool's three most common causes.
+Statistics come from a `runs` collection, one document per run with numbers only, kept 730 days, plus daily rollups whose sums stay forever and whose lists of players go after 730 days. Since 6.28 each failed tool call carries a code instead of its words (`invalid_args`, `wrong_agent`, `no_plan`, `changed`, `too_far`, `unknown_name`, `no_station`, `empty_slot`, `wrong_item`, `no_task`, `not_allowed`, `unavailable`, `no_player`, `timeout`, `cancelled`, `crashed`, `other`), and the Dashboard’s tool table shows each tool’s three most common causes.
 
 ## Servers
 
-The Servers page lists each Minecraft server with its name (`server.name` in the plugin's config, Allay 6.5, unique on the backend), its domain (`server.address`, Allay 6.4), its license, the game software and the plugin's version (Runtime), with the mod and where it runs once a Fabric or NeoForge build reports them (since 6.12), questions, and when it was last used. Admins also see the IP it connects from. One marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. Tables never show a MOTD.
+The Servers page lists each Minecraft server with its name (`server.name` in the plugin’s config, Allay 6.5, unique on the backend), its domain (`server.address`, Allay 6.4), its license, the game software and the plugin’s version (Runtime), with the mod and where it runs once a Fabric or NeoForge build reports them (since 6.12), questions, and when it was last used. Admins also see the IP it connects from. One marked **internal** reaches the backend over a private network they share, like a plugin on the same machine. Tables never show a MOTD.
 
 Clicking a server opens its page (`GET /api/admin/servers/{tenant}/{server id}`): its details, its MOTD line by line in a block of its own (the only place the panel shows a MOTD), its license as a button, every player who asked there, and its newest runs. A run names its server as a button too.
 
 ## Licenses
 
-With billing on, the Licenses page lists each license by the name its owner gave a server behind it (`server.name`), else the name the license got at `/allay link`, else its id, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license's page shows its plan (a hand-given budget of Infinity's size counts as Infinity), the paid date with the days left, what's left of the budget now, when it resets with how many days it lasts at the open windows' average spend a day, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**; since 6.36 a grant as large as Infinity's budget is the owner's too), **Access** (block, refund and revoke), and **Delete**. Since 6.37 a license on a trial alone shows **Trial** as its status, its details say whether the trial is its own or shared with a server it was recognised as, its windows mark trials, and admins see the fingerprints trials keep about its servers. **Budget** has **Give a trial** for admins (`POST /api/admin/licenses/{id}/trial`): a trial of its own for a server scoring took for another, without scoring but counted against the shared windows, written to the audit log. The **Trials** card at the top of the Licenses page shows how full the 24-hour, 7-day, and 30-day windows are and when the next trial fits (`GET /api/admin/billing/trial`). An owner edits the license's stored name, shown only while none of its servers has a name of its own, and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`). Since 6.12 a license's details show its kind, a server's or **Solo**, and for a Solo one since when its player has it. **Access** then has **Hand to another player** for admins (`POST /api/admin/licenses/{id}/release`), and an owner makes a license Solo or a server's (`PATCH` with `kind`). Either way it starts over without a player.
+With billing on, the Licenses page lists each license by the name its owner gave a server behind it (`server.name`), else the name the license got at `/allay link`, else its id, its server and domain, status, plan, paid period, and a budget bar that fills as money goes: a full bar means the limit is spent. A license’s page shows its plan (a hand-given budget of Infinity’s size counts as Infinity), the paid date with the days left, what’s left of the budget now, when it resets with how many days it lasts at the open windows’ average spend a day, its details (a budget given by hand stands in for a payment on a license nobody paid for), the servers behind it as cards that open their pages, its budget windows with the same bars, and its payments. Actions are grouped: **Budget** (grant, extend, and for owners **Grant Infinity**; since 6.36 a grant as large as Infinity's budget is the owner's too), **Access** (block, refund and revoke), and **Delete**. Since 6.37 a license on a trial alone shows **Trial** as its status, its details say whether the trial is its own or shared with a server it was recognised as, its windows mark trials, and admins see the fingerprints trials keep about its servers. **Budget** has **Give a trial** for admins (`POST /api/admin/licenses/{id}/trial`): a trial of its own for a server scoring took for another, without scoring but counted against the shared windows, written to the audit log. The **Trials** card at the top of the Licenses page shows how full the 24-hour, 7-day, and 30-day windows are and when the next trial fits (`GET /api/admin/billing/trial`). Since 6.37 admins see the email of whoever pays for the license by card, and the payments table shows a card payment in euros. An owner edits the license’s stored name, shown only while none of its servers has a name of its own, and the language the bot writes in (`PATCH /api/admin/licenses/{id}` with `name` and `language`). Since 6.12 a license’s details show its kind, a server’s or **Solo**, and for a Solo one since when its player has it. **Access** then has **Hand to another player** for admins (`POST /api/admin/licenses/{id}/release`), and an owner makes a license Solo or a server’s (`PATCH` with `kind`). Either way it starts over without a player.
 
-**Notify license holders**, an owner's button on the Licenses page, sends one text through the bot to every license's Telegram chat, 20 a second (`POST /api/admin/licenses/notify` with `{ text, licenses? }`, up to 3000 characters, optionally only the listed licenses). It answers how many got it, failed, or have no chat yet, and the audit log keeps the counts, not the text. Use it for a breach notice the servers' owners must get without delay (GDPR art. 33(2)).
+**Notify license holders**, an owner’s button on the Licenses page, sends one text through the bot to every license’s Telegram chat, 20 a second (`POST /api/admin/licenses/notify` with `{ text, licenses? }`, up to 3000 characters, optionally only the listed licenses). It answers how many got it, failed, or have no chat yet, and the audit log keeps the counts, not the text. Use it for a breach notice the servers’ owners must get without delay (GDPR art. 33(2)).
 
 ## Players
 
-The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search is a dropdown: it takes the start of a name, a UUID, or a pseudonym, picking a player opens them, and Enter filters the table. A player's page adds their UUID, operator status, every server they asked on with their own numbers there, questions by day and by hour, and their kinds of runs, models, and tools.
+The Players page lists players with their face, name, servers, questions, errors, tokens, average answer time, cost, language, and first and last question. Players who last asked before 6.4 show their pseudonym until their next question. The search is a dropdown: it takes the start of a name, a UUID, or a pseudonym, picking a player opens them, and Enter filters the table. A player’s page adds their UUID, operator status, every server they asked on with their own numbers there, questions by day and by hour, and their kinds of runs, models, and tools.
 
-A player's page has **Actions** for admins, on one server the player asked on:
+A player’s page has **Actions** for admins, on one server the player asked on:
 
-- **Clear session**: Allay forgets the conversation so far, as after the player's own `/allay new`. Memories stay.
+- **Clear session**: Allay forgets the conversation so far, as after the player’s own `/allay new`. Memories stay.
 - **Block** and **Unblock**: a blocked player gets `PLAYER_BLOCKED` on that server until someone unblocks them. **Blocked players** on the Players page lists every block, erased players too.
-- **Erase**: memories, deaths, the player's state, session, agents' threads, and traces go, and runs keep only numbers.
+- **Erase**: memories, deaths, the player’s state, session, agents’ threads, and traces go, and runs keep only numbers.
 
-The backend finds who a pseudonym is in the player directory (everyone who asked since 6.4), among the players who agreed to the notice on that server (since 6.1), or among those with memories there. When none knows them, there's no session to clear, and erasing removes what's left: their runs' ties and traces. **Erase a player** under the list picks the player by name from every server's players, with face, UUID, and server, and still takes a UUID or a pseudonym typed in, with the server to erase them on. Every action lands in the audit log under the pseudonym.
+The backend finds who a pseudonym is in the player directory (everyone who asked since 6.4), among the players who agreed to the notice on that server (since 6.1), or among those with memories there. When none knows them, there’s no session to clear, and erasing removes what’s left: their runs’ ties and traces. **Erase a player** under the list picks the player by name from every server’s players, with face, UUID, and server, and still takes a UUID or a pseudonym typed in, with the server to erase them on. Every action lands in the audit log under the pseudonym.
 
 ## Create the first account
 
@@ -41,7 +41,7 @@ On a self-hosted backend (`SELFHOSTED=1`, with `PLUGIN_TOKEN` set in the backend
 
 1. In the game, as an operator, run `/allay init`.
 2. The plugin shows a link that works once, for 30 minutes. A new `/allay init` replaces a pending link.
-3. Open it: the setup page makes you the panel's owner.
+3. Open it: the setup page makes you the panel’s owner.
 
 A backend with billing on prints a setup code to its log at start instead.
 
@@ -53,23 +53,23 @@ With `ADMIN_USERNAME` and `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`) in the env
 2. This time the link opens a recovery page, with the same rules: once, for 30 minutes.
 3. Enter your name and a new password. Every other session of that account ends, and the audit log notes it.
 
-An owner can also set a new password for anyone on the Accounts page, typed or made with **Generate** (20 random characters, shown and copied to give to the person). On a backend with billing on, that's the only way back. The environment's admin is the last resort: its password lives in `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH`, never in the panel.
+An owner can also set a new password for anyone on the Accounts page, typed or made with **Generate** (20 random characters, shown and copied to give to the person). On a backend with billing on, that’s the only way back. The environment’s admin is the last resort: its password lives in `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH`, never in the panel.
 
 ## Roles
 
 - **Owners** do everything, other accounts included.
 - **Admins** change settings and billing, and clear, block, and erase players.
-- **Viewers** only read: pseudonyms and numbers, without players' names, faces, or ids (since 6.9), and without payers' Telegram ids.
+- **Viewers** only read: pseudonyms and numbers, without players’ names, faces, or ids (since 6.9), and without payers’ Telegram ids.
 
 Every change lands in the audit log with its old and new value, secrets masked, kept 730 days (365 before 6.9). The API shows only the last four characters of a secret.
 
 ## Sessions and sign-in
 
-A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie. Sign-in locks for 15 minutes after 5 wrong passwords for one name, or 10 from one address (an IPv6 /64 counts as one). Behind a proxy, set `TRUSTED_PROXIES`, or every visitor shares the proxy's address.
+A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie. Sign-in locks for 15 minutes after 5 wrong passwords for one name, or 10 from one address (an IPv6 /64 counts as one). Behind a proxy, set `TRUSTED_PROXIES`, or every visitor shares the proxy’s address.
 
 ## Settings
 
-Each setting shows a plain name next to the name of the environment variable it was before 5.7. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing and Telegram groups. The model field marks the recommended model and offers it in one click. The environment card shows where the secrets key comes from with its last four characters, never more.
+Each setting shows a plain name next to the name of the environment variable it was before 5.7. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing, card, and Telegram groups. The model field marks the recommended model and offers it in one click. The environment card shows where the secrets key comes from with its last four characters, never more.
 
 ### Model
 
@@ -82,12 +82,19 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `OPENROUTER_PROMPT_CACHE` | How long Claude models keep the stable start of the prompt (Allay's rules, the server's expansions and about text) cached: `1h` lets every question within the hour, any player's, read it from the cache, at twice the input price for the write instead of 1.25×; `5m` caches only within a run and questions minutes apart | `1h` (since 6.35) |
 | `OPENROUTER_DATA_COLLECTION` | `deny` routes requests only to providers that don't store or train on them, and `allow` lets OpenRouter pick any | `deny` (since 6.9) |
 | `API_NAME` | The name OpenRouter shows for this backend's requests | `allay` |
+| `OPENROUTER_API_KEY` | OpenRouter key for runs on this backend’s own key | required for answers |
+| `OPENROUTER_API_URL` | OpenRouter API address | `https://openrouter.ai/api/v1` |
+| `OPENROUTER_API_MODEL` | The agent’s model. `~anthropic/claude-haiku-latest` is the recommended one. It must support tool calling: `perplexity/sonar*` won’t do | `~anthropic/claude-haiku-latest` (since 6.9) |
+| `OPENROUTER_REASONING_EFFORT` | How hard a model that reasons thinks: `low`, `medium`, `high`, or `unset`, which sends nothing, so OpenRouter leaves it to the model and Claude models don’t reason at all | `medium` (since 6.9) |
+| `OPENROUTER_PROMPT_CACHE` | How long Claude models keep the stable start of the prompt (Allay’s rules, the server’s expansions and about text) cached: `1h` lets every question within the hour, any player’s, read it from the cache, at twice the input price for the write instead of 1.25×. `5m` caches only within a run and questions minutes apart | `1h` (since 6.35) |
+| `OPENROUTER_DATA_COLLECTION` | `deny` routes requests only to providers that don’t store or train on them, and `allow` lets OpenRouter pick any | `deny` (since 6.9) |
+| `API_NAME` | The name OpenRouter shows for this backend’s requests | `allay` |
 
 ### Search
 
 | Setting | What it does | Default |
 |---|---|---|
-| `PERPLEXITY_API_KEY` | Perplexity's Search API for web search on the backend's own key | unset, so `SEARCH_MODEL` searches |
+| `PERPLEXITY_API_KEY` | Perplexity’s Search API for web search on the backend’s own key | unset, so `SEARCH_MODEL` searches |
 | `SEARCH_MODEL` | Online model for web search without a Perplexity key, and for servers with their own key | `perplexity/sonar` |
 | `OPENROUTER_API_CTX` | Search context size of the online model: `low`, `medium`, `high` | `medium` |
 
@@ -95,16 +102,16 @@ Each setting shows a plain name next to the name of the environment variable it 
 
 | Setting | What it does | Default |
 |---|---|---|
-| `TOOL_TIMEOUT_MS` | How long to wait for the plugin's tool result | `15000` |
+| `TOOL_TIMEOUT_MS` | How long to wait for the plugin’s tool result | `15000` |
 | `MAX_AGENT_STEPS` | Model calls per question | `26` (since 6.9) |
 | `MAX_TASK_STEPS` | Model calls per wake of an automation agent | `32` (since 6.9) |
 | `MAX_ACTIVE_RUNS` | Streaming questions at once | `200` |
 | `SCHEMATICS_REPO` | The GitHub repository whose `index.json` the build search reads, as owner/name. Since 6.33 | `allay-ai/schematics` |
 | `SCHEMATICS_REFRESH_SECONDS` | How often the build search looks for a newer catalog. Since 6.33 | `600` |
 | `SSE_PING_MS` | Ping interval that keeps proxies from closing the stream | `15000` |
-| `RUN_DETACH_SECONDS` | How long a run goes on after its plugin's connection dropped, waiting for it to read on. Since 6.31 | `240` |
-| `RUN_LINGER_SECONDS` | How long a finished run's events stay for a plugin that lost the last of them. Since 6.31 | `120` |
-| `RUN_JOURNAL_BYTES` | The most of a run's events kept for a plugin to read again. Since 6.31 | `4000000` |
+| `RUN_DETACH_SECONDS` | How long a run goes on after its plugin’s connection dropped, waiting for it to read on. Since 6.31 | `240` |
+| `RUN_LINGER_SECONDS` | How long a finished run’s events stay for a plugin that lost the last of them. Since 6.31 | `120` |
+| `RUN_JOURNAL_BYTES` | The most of a run’s events kept for a plugin to read again. Since 6.31 | `4000000` |
 | `MEMORY_MAX` | Memories a player may keep, places included. Since 6.9 | `200` |
 | `DEATHS_MAX` | Deaths kept per player, newest first. Since 6.9 | `100` |
 | `CALC_TIMEOUT_MS` | How long `exact_calculations` gives one expression | `1000` |
@@ -114,8 +121,8 @@ Each setting shows a plain name next to the name of the environment variable it 
 | Setting | What it does | Default |
 |---|---|---|
 | `CHAT_TTL_SECONDS` | How long a chat session lives after the last question | `2592000`, 30 days (since 6.9) |
-| `PUBLIC_CHAT_TTL_SECONDS` | How long a server's thread of public questions lives after the last one | `7200` |
-| `TASK_CHAT_TTL_SECONDS` | How long an automation agent's thread lives after its last wake | `7200` |
+| `PUBLIC_CHAT_TTL_SECONDS` | How long a server’s thread of public questions lives after the last one | `7200` |
+| `TASK_CHAT_TTL_SECONDS` | How long an automation agent’s thread lives after its last wake | `7200` |
 | `TASK_CHAT_MAX_KEEP_SECONDS` | The longest an agent waiting for items may keep its thread after its last wake (`task.keep_until`). Since 6.31 | `604800` |
 | `CHAT_FOLD_TOKENS` | A session folds into its summary past this many tokens | `32000` |
 | `CHAT_KEEP_TOKENS` | About how many tokens of the newest exchanges stay verbatim after a fold | `12000` |
@@ -133,23 +140,27 @@ Each setting shows a plain name next to the name of the environment variable it 
 | Setting | What it does | Default |
 |---|---|---|
 | `PLAN_WEEK_STARS`, `PLAN_MONTH_STARS`, `PLAN_YEAR_STARS` | Prices in Stars. `PLAN_STARS=week=1,month=1,year=1` from before 5.7 still sets all three, for a test payment you refund. A year costs about ten months since 6.37 | `150`, `500`, `5000` |
-| `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period's runs may cost, in US dollars. A year's is the most it spends in each 30 days from the purchase | `0.75`, `3`, `6` |
-| `PLAN_YEAR_TOTAL` | What a year's runs may cost in all, in US dollars, open from the first day. Since 6.37; a year bought earlier keeps twelve windows of `PLAN_YEAR_BUDGET` | `36` |
-| `PLAN_MONTH_EUR`, `PLAN_YEAR_EUR`, `PLAN_SOLO_MONTH_EUR`, `PLAN_SOLO_YEAR_EUR` | Prices by card in euros, VAT included. A month renews every month. `0` doesn't sell the plan by card, and weeks are never sold by card, since the card's fixed fee would eat up to half the price. Since 6.37 | `7`, `70`, `3`, `25` |
-| `SOLO_PLANS` | Sell Solo plans, for one player in their own game, and make new licenses from a player's game Solo (see [Who pays for the model](Who-pays-for-the-model)). Since 6.12 | `false` |
+| `PLAN_WEEK_BUDGET`, `PLAN_MONTH_BUDGET`, `PLAN_YEAR_BUDGET` | What a period’s runs may cost, in US dollars. A year’s is the most it spends in each 30 days from the purchase | `0.75`, `3`, `6` |
+| `PLAN_YEAR_TOTAL` | What a year’s runs may cost in all, in US dollars, open from the first day. Since 6.37. A year bought earlier keeps twelve windows of `PLAN_YEAR_BUDGET` | `36` |
+| `PLAN_MONTH_EUR`, `PLAN_YEAR_EUR`, `PLAN_SOLO_MONTH_EUR`, `PLAN_SOLO_YEAR_EUR` | Prices by card in euros, VAT included. A month renews every month and a year every 365 days. `0` doesn’t sell the plan by card, and weeks are never sold by card, since the card’s fixed fee would eat up to half the price. Since 6.37 | `7`, `70`, `3`, `25` |
+| `SOLO_PLANS` | Sell Solo plans, for one player in their own game, and make new licenses from a player’s game Solo (see [Who pays for the model](Who-pays-for-the-model)). Since 6.12 | `false` |
 | `PLAN_SOLO_WEEK_STARS`, `PLAN_SOLO_MONTH_STARS`, `PLAN_SOLO_YEAR_STARS` | Solo prices in Stars. Since 6.12 | `50`, `150`, `1500` |
-| `PLAN_SOLO_WEEK_BUDGET`, `PLAN_SOLO_MONTH_BUDGET`, `PLAN_SOLO_YEAR_BUDGET` | What a Solo period's runs may cost, in US dollars (a year's most in each 30 days). Since 6.12 | `0.25`, `1`, `2` |
-| `PLAN_SOLO_YEAR_TOTAL` | What a Solo year's runs may cost in all, open from the first day. Since 6.37 | `12` |
-| `SOLO_RELEASE_DAYS` | How often a Solo license's payer may hand it to another player in the bot, in days. `0` any time. Since 6.12 | `30` |
-| `PLAN_INFINITY_BUDGET` | What Infinity's 366 days may cost in all, in US dollars. Never sold: an owner grants it on a license's page. Since 6.9 | `1000` |
+| `PLAN_SOLO_WEEK_BUDGET`, `PLAN_SOLO_MONTH_BUDGET`, `PLAN_SOLO_YEAR_BUDGET` | What a Solo period’s runs may cost, in US dollars (a year’s most in each 30 days). Since 6.12 | `0.25`, `1`, `2` |
+| `PLAN_SOLO_YEAR_TOTAL` | What a Solo year’s runs may cost in all, open from the first day. Since 6.37 | `12` |
+| `SOLO_RELEASE_DAYS` | How often a Solo license’s payer may hand it to another player in the bot or, since 6.37, on the pay page, in days. `0` any time. Since 6.12 | `30` |
+| `PLAN_INFINITY_BUDGET` | What Infinity’s 366 days may cost in all, in US dollars. Never sold: an owner grants it on a license’s page. Since 6.9 | `1000` |
 | `BYOK_PER_MINUTE`, `BYOK_PER_DAY`, `BYOK_CONCURRENT` | Limits for a server with its own key, per license | `20`, `2000`, `4` |
 | `BYOK_ACTIVE_RUNS` | Questions at once from all servers with their own key together, so free servers can't take every slot from paying ones | `100` |
 | `PLAYER_WRITES_PER_MINUTE` | Writes a minute from one license to its players' data, its servers, and export links; erasures don't count. Past it a write gets `429 RATE_LIMITED`. Since 6.36 | `600` |
 | `MAX_PLAYERS_PER_LICENSE` | Players with an agreement in force on one license; a new one past it gets `403 PLAYER_LIMIT`. Since 6.36 | `5000` |
 | `MAX_SERVERS_PER_LICENSE` | Servers one license may have seen in 30 days; a new one past it gets `409 SERVER_LIMIT` and isn't listed. Since 6.36 | `10` |
+| `BYOK_ACTIVE_RUNS` | Questions at once from all servers with their own key together, so free servers can’t take every slot from paying ones | `100` |
+| `HOSTED_CONCURRENT`, `HOSTED_CONCURRENT_LICENSE` | Questions at once on a license’s money: from one server, and from all servers of the license together, so a network’s servers don’t wait on each other. Since 6.37, before that 4 per license | `4`, `12` |
+| `PAY_URL` | The site’s pay page that `/allay link` opens, with the claim code after it. Since 6.37 | `https://allay.chat/pay/` |
+| `PAY_ON_SITE` | `/allay link` opens the pay page. Off, it opens the bot, as before 6.37 | on |
 | `LICENSES_PER_ADDRESS_DAY` | New licenses one address may make in 24 hours (an IPv6 /64 counts as one). 500 an hour from everyone stays the ceiling. Since 6.37, before that 10 an hour | `5` |
 | `STAR_USD` | What a Star brings in US dollars, for the revenue estimates | `0.013` |
-| `TRIAL_BUDGET`, `TRIAL_DAYS` | A new license's trial for its first questions on our models, in US dollars, and how many days it lasts. `0` turns trials off. Since 6.37 (see [Who pays for the model](Who-pays-for-the-model#the-trial)) | `0.1`, `7` |
+| `TRIAL_BUDGET`, `TRIAL_DAYS` | A new license’s trial for its first questions on our models, in US dollars, and how many days it lasts. `0` turns trials off. Since 6.37 (see [Who pays for the model](Who-pays-for-the-model#the-trial)) | `0.1`, `7` |
 | `TRIAL_WINDOW_DAY`, `TRIAL_WINDOW_WEEK`, `TRIAL_WINDOW_MONTH` | All trials together in the last 24 hours, 7 days, and 30 days: what they spent plus what running trials still hold, in US dollars. A new trial starts only if it fits all three | `3`, `12`, `30` |
 | `TRIAL_CONCURRENT` | Trial answers at once from every license together | `5` |
 | `TRIAL_MATCH_SCORE` | Points against a kept fingerprint that make a new license the same server, sharing its trial | `50` |
@@ -157,28 +168,42 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `TRIAL_NAME_POINTS`, `TRIAL_NAME_PARTIAL_POINTS` | Points for a similar name | `60`, `35` |
 | `TRIAL_MOTD_POINTS`, `TRIAL_MOTD_PARTIAL_POINTS` | Points for a similar MOTD | `45`, `25` |
 | `TRIAL_PLAYERS_POINTS` | Points for the same unusual `max-players`, only next to a name or MOTD that scored | `15` |
-| `TRIAL_MIN_LENGTH` | A normalised name or MOTD shorter than this isn't compared | `4` |
-| `TRIAL_COMMON_WORDS` | Comma-separated words taken out of names and MOTDs before they're compared | `server, smp, survival, minecraft, mc, craft, network, сервер, выживание` |
-| `TRIAL_DEFAULT_MOTDS` | Comma-separated MOTDs that score nothing, `*` for any text. Add hosting providers' stock MOTDs here | `A Minecraft Server, * - New World` |
+| `TRIAL_MIN_LENGTH` | A normalised name or MOTD shorter than this isn’t compared | `4` |
+| `TRIAL_COMMON_WORDS` | Comma-separated words taken out of names and MOTDs before they’re compared | `server, smp, survival, minecraft, mc, craft, network, сервер, выживание` |
+| `TRIAL_DEFAULT_MOTDS` | Comma-separated MOTDs that score nothing, `*` for any text. Add hosting providers’ stock MOTDs here | `A Minecraft Server, * - New World` |
 | `TRIAL_DEFAULT_MAX_PLAYERS`, `TRIAL_LAN_MAX_PLAYERS` | Stock `max-players` of a dedicated server and of a LAN world, which score nothing | `20`, `8` |
+
+### Card payments (hosted backends only)
+
+Since 6.37 Polar sells subscriptions by card as the merchant of record: it takes the money, pays the VAT, and pays out the rest. Each plan sold by card is a product in Polar with the price of its `PLAN_*_EUR`. A month renews every month, a year every year, and both stop in Polar’s customer portal. Polar sends its events to `API_URL/api/polar/webhook`: subscribe the endpoint to `order.paid`, `order.refunded`, `subscription.canceled`, `subscription.uncanceled`, `subscription.revoked`, and `dispute.updated`.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `POLAR_ACCESS_TOKEN` | Polar’s organization access token, with `checkouts:write`, `subscriptions:write`, `refunds:write`, and `orders:read`. Without it nothing is sold by card | unset |
+| `POLAR_WEBHOOK_SECRET` | The webhook endpoint’s secret (`whsec_…`). Without it the webhook answers `404` | unset |
+| `POLAR_SANDBOX` | Talk to Polar’s sandbox (`sandbox-api.polar.sh`) instead of taking real money | off |
+| `POLAR_ORGANIZATION` | The organization’s slug, for the customer portal at `polar.sh/<slug>/portal`, where a payer signs in with a code by email and cancels | unset |
+| `POLAR_PRODUCT_MONTH`, `POLAR_PRODUCT_YEAR`, `POLAR_PRODUCT_SOLO_MONTH`, `POLAR_PRODUCT_SOLO_YEAR` | Polar’s product id for each plan sold by card. A plan without one isn’t sold by card | unset |
 
 ### Telegram (hosted backends only)
 
 | Setting | What it does | Default |
 |---|---|---|
-| `TELEGRAM_BOT_TOKEN` | The payment bot's token. Without it there are no payment links | unset |
+| `TELEGRAM_BOT_TOKEN` | The payment bot’s token. Without it there are no payment links | unset |
 | `TELEGRAM_ADMIN_IDS` | Telegram user ids, comma-separated, that may `/refund <charge id>` in the bot | unset |
-| `TELEGRAM_WEBHOOK_SECRET` | The webhook's secret token | derived from the bot token |
+| `TELEGRAM_WEBHOOK_SECRET` | The webhook’s secret token | derived from the bot token |
 | `SUPPORT_CONTACT` | Who to contact for more than the plans give, like `@name` or an email. The bot shows it under the plans. Since 6.9 | unset |
 | `TELEGRAM_POLLING` | Take updates by long polling instead of the webhook, for local runs | off |
 | `TELEGRAM_API_URL` | A Bot API server of your own. Since 6.36 a new address asks for `TELEGRAM_BOT_TOKEN` again in the same save | `https://api.telegram.org` |
 | `TELEGRAM_TEST_ENV` | Talk to Telegram's test environment | off |
+| `TELEGRAM_API_URL` | A Bot API server of your own | `https://api.telegram.org` |
+| `TELEGRAM_TEST_ENV` | Talk to Telegram’s test environment | off |
 
 ### Address
 
 | Setting | What it does | Default |
 |---|---|---|
-| `API_URL` | The backend's public address. The Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
+| `API_URL` | The backend’s public address. The Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
 | `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
 
 ### Access
@@ -187,6 +212,6 @@ Each setting shows a plain name next to the name of the environment variable it 
 |---|---|---|
 | `PLUGIN_TOKEN` | Self-hosted: the token every plugin sends as `Authorization: Bearer` (`server.token` in its `config.yml`), at least 24 characters. Without it the backend answers no plugin | unset |
 | `TRUSTED_PROXIES` | Addresses and CIDR ranges of the reverse proxies in front of the backend, comma-separated. Only their forwarding headers count | unset: nobody |
-| `CLIENT_IP_HEADER` | The header a trusted proxy puts the client's address in: `x-forwarded-for`, `x-real-ip`, or `cf-connecting-ip` | `x-forwarded-for` |
+| `CLIENT_IP_HEADER` | The header a trusted proxy puts the client’s address in: `x-forwarded-for`, `x-real-ip`, or `cf-connecting-ip` | `x-forwarded-for` |
 
 Next: [Who pays for the model](Who-pays-for-the-model)
