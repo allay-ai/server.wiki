@@ -62,7 +62,7 @@ A backend with billing off (`SELFHOSTED=1`, as on a server’s own backend) neve
 |---|---|
 | `POST /api/v2/license` without `Authorization` | `200 { "license": "<id>.<secret>", "license_id", "claim_code", "pay_url": "https://allay.chat/pay/<claim code>/", "claim_expires_at" }`: a new license. The plugin keeps `license` in `plugins/Allay/license.key` and shows `pay_url` without reading it, so older plugins get the pay page too. Before 7.0, and with `PAY_ON_SITE` off, `pay_url` is `https://t.me/<bot>?start=<claim code>`. Free, and limited to 5 a day per client address since 7.0 (`LICENSES_PER_ADDRESS_DAY`, an IPv6 /64 counts as one. 10 an hour before) and 500 an hour in all |
 | `POST /api/v2/license` with `Authorization: Bearer <license>` | The same shape without `license`: a fresh claim code for the existing license |
-| `GET /api/v2/license` with `Authorization` | `200` with the status below |
+| `GET /api/v2/license` with `Authorization` | `200` with the status below. Since 7.0 an optional `?country=XX` (the operator’s country from the plugin’s GeoIP) picks the ways to pay. The backend uses it for this answer only and never keeps it |
 | any of them with billing off | `200 { "billing": false }` |
 
 Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"?, "max_players"? }`: `name` (≤ 64 chars) is the server’s name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. `max_players` (since 7.0) is `max-players` from server.properties, which helps recognise a server that had a trial. A value that isn’t a whole number is dropped. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server’s. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
@@ -83,9 +83,28 @@ The status:
   "quota": { "used_percent": 62, "resets_at": "2026-11-14T10:00:00Z" },
   "last_payment_at": "2026-10-14T10:00:00Z",
   "trial": null,                          // since 7.0: active on a trial alone, ended once it's over with nothing paid
-  "manage_url": "https://polar.sh/…/portal" // since 7.0, only when the license's subscription is a card one: Polar's customer portal
+  "manage_url": "https://polar.sh/…/portal", // since 7.0, only when the license's subscription is a card one: Polar's customer portal
+  // Since 7.0, what the server may buy (below). Plugins that don't know these fields ignore them.
+  "tier": "basic",                        // the tier questions run on now; null while nothing is active
+  "trial_ends_at": null,                  // when the trial ends, while trial is active or ended
+  "method": "stars",                      // how the renewing subscription is paid: stars | card | null
+  "plans": [
+    { "id": "advanced_month", "tier": "advanced", "days": 30, "stars": 1200, "eur": null, "stars_renews": true, "card_renews": true,
+      "switch": { "bonus_percent": 14, "limit_percent": 304 } }
+  ],
+  "topups": { "available": false, "tier": "basic", "presets": [{ "method": "card", "eur": 7.5, "percent": 167 }, { "method": "stars", "stars": 250, "percent": 94 }] },
+  "methods": ["stars", "card"],           // the ways to pay now, the default first
+  "method_default": "stars"
 }
 ```
+
+### What a server may buy
+
+Since 7.0 the status carries everything the plugin’s plan screen, the site’s cabinet, and the bot show, made by one function (`account.ts`), so all three agree. Operators see percentages, never dollars, and nothing here names a secret, an email, a Telegram id, or an address.
+
+- `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. While a subscription renews the license, nothing more sells by card and no Stars subscription sells.
+- `switch` sits on each plan other than the current one while a paid plan runs. Its bonus follows decision-10: each paid window open now is worth what was paid for it × the smaller of the share of its time left and the share of its budget left. That credit buys the new plan’s budget at the new plan’s price in the same currency. `bonus_percent` is the bonus against the new plan’s limit (a year’s limit is its 30 days), and `limit_percent` is the new limit with the bonus against today’s.- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial: €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐, each as `percent`, “+N % to the limit”. `available` stays `false` until the backend sells them.
+- `methods` and `method_default`: for Russia and Belarus only Stars, and no plan carries `eur`. Elsewhere the way this license paid last comes first, else the card.
 
 `quota.resets_at` is when the current budget ends: the period’s end, or for a year the next monthly refill. A claim code works for 24 hours, and since 7.0 reading it never uses it up. A newer `POST` replaces it. The plugin polls the status every few minutes, tells online operators when `last_payment_at` changes, when `used_percent` passes 80 and 100, and three days before `paid_until`.
 
