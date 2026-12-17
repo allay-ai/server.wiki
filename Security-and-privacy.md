@@ -61,6 +61,12 @@ The enter page trades the token for a cookie that is `HttpOnly`, `Secure`, `Same
 
 Links, entries, and “Sign out everywhere” go to the audit log under the server’s tenant, with who asked for the link: a player’s pseudonym, `console`, or `telegram`. The panel names the player from the directory, and a player with full privacy stays a pseudonym. The log never holds a token or a session.
 
+## Who holds a server in the bot
+
+A claim code from `/allay link` shows that someone has access to the server, the console or an operator’s chat, not that they pay for it. Since 7.0 the code alone no longer takes a server from the Telegram account that pays for it in Stars. Another account that opens it sees the server and can ask for it, and the server moves only when the payer agrees or after `HANDOVER_DAYS` without an answer. The “Ask” button works only for the account that opened a valid code in the last hour, so a forged button does nothing, and a payer hears at most 3 requests a day.
+
+A move never touches the money. Everything paid stays on the license to its end, only the payer’s own Stars subscription stops renewing, and the bot lets only that payer stop or resume it. A card subscription doesn’t depend on Telegram at all. The log names the license and what happened, never a Telegram id, and the request on the license is gone once it’s answered or done.
+
 ## A player’s consent
 
 Since 6.1 the plugin (Allay 6.1) shows each player a notice before their first question and asks them to agree. The backend keeps the answer per tenant and player: the notice’s version and when they agreed, as proof under GDPR art. 7(1). Since 6.9 it also keeps the SHA-256 of the notice the player saw together with the privacy policy’s revision, so the plugin asks again, saying the notice changed, whenever either changes. It also keeps whether the player is old enough to agree where they play, with the age group they picked, which Allay 6.7 asks every player. `GET`, `PUT`, and `DELETE /api/v2/users/{id}/consent` read, record, and withdraw it, and a player withdraws with `/allay privacy withdraw`. A copy of the player’s data shows it, an erasure removes it, and `migrate retag` moves it with the memories.

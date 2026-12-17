@@ -337,6 +337,7 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `payments.stars.admin_ids` | `TELEGRAM_ADMIN_IDS` |
 | `payments.stars.webhook_secret` | `TELEGRAM_WEBHOOK_SECRET` |
 | `payments.stars.support` | `SUPPORT_CONTACT` |
+| `payments.stars.handover_days` | `HANDOVER_DAYS` |
 | `payments.stars.polling` | `TELEGRAM_POLLING` |
 | `payments.stars.api_url` | `TELEGRAM_API_URL` |
 | `payments.stars.test_env` | `TELEGRAM_TEST_ENV` |
