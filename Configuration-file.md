@@ -182,6 +182,7 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `server.selfhosted` | `SELFHOSTED` |
 | `server.api_url` | `API_URL` |
 | `server.public_url` | `PUBLIC_URL` |
+| `server.panel_url` | `PANEL_URL` |
 
 ### `[database]`: Database
 

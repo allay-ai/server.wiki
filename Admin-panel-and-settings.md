@@ -221,6 +221,7 @@ Plans of your own, with their own prices, budgets, and products, live in [`allay
 |---|---|---|
 | `API_URL` | The backend’s public address. The Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
 | `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
+| `PANEL_URL` | The site’s server panel. A link from `/allay panel` or the bot’s `/panel` opens its enter page with a one-time token after `#`. Since 7.0 | `https://allay.chat/panel/` |
 
 ### Access
 

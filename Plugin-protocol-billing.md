@@ -140,6 +140,19 @@ Since 6.12 a Solo license buys Solo plans instead, and a server’s license neve
 
 In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
+### Server panel links
+
+Since 7.0 a hosted backend gives every license a panel of its server at `PANEL_URL` (`https://allay.chat/panel/`), entered without a password. The plugin asks for a one-time link and shows it only to whoever typed `/allay panel`:
+
+| Request | Answer |
+|---|---|
+| `POST /api/v2/panel/link` with `Authorization: Bearer <license>` and `{ "user_id"?, "role"? }` | `200 { "url": "https://allay.chat/panel/enter#<token>", "expires_at", "role" }`. `user_id` is the asking player’s UUID, absent from the console. `role` is `full` for `allay.panel` and `view` for `allay.panel.view`, `view` when absent |
+| the same for a blocked license | `403 LICENSE_BLOCKED` |
+| the same on a self-hosted backend, with `PLUGIN_TOKEN` | `404 PANEL_UNAVAILABLE`: it has its own admin panel at `/admin` |
+| more than 30 links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
+
+The token after `#` never reaches a server’s log or a `Referer`. It is 32 random bytes, works once and for 10 minutes, and the backend keeps only its SHA-256. The enter page trades it for a session at `POST /api/panel/enter` ([HTTP API](HTTP-API#other-endpoints)). The session lasts 24 hours without requests and at most 7 days, and it knows the player who asked by pseudonym only. The bot’s `/panel` gives the same link, with the `payer` role, to whoever paid for the server in Stars from that Telegram account.
+
 ## Admin panel setup
 
 Since server 5.7 and plugin 5.9. The backend has a web admin panel at `<PUBLIC_URL>/admin`. On a self-hosted backend (`SELFHOSTED=1`), an operator creates its first account from the game with `/allay init`, which calls the following. Since 6.0 it wants the backend’s `PLUGIN_TOKEN` (`401` without it): a recovery code resets any account’s password, so only the backend’s own plugin may ask for one.

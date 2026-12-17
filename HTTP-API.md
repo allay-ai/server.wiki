@@ -71,9 +71,13 @@ The player endpoints are spelled out in [Conversation memory](Plugin-protocol-ag
 | `POST /api/v2/pay/{claim code}/release` | Since 7.0: a Solo license goes to the next player who asks, once every `SOLO_RELEASE_DAYS`. `409 RELEASE_WAIT` with `retry_at` before then, `409 NOT_SOLO` for a server’s license |
 | `POST /api/v2/pay/{claim code}/transfer` | Since 7.0: `{ email, order }` from a Polar receipt (the order’s id or its invoice number) moves that payer’s card subscription, paid windows, and payments but refunded ones to this license, and revokes the old one. Polar confirms the order and its email. `404 TRANSFER_NOT_FOUND` for anything that doesn’t match, `409 TRANSFER_ALREADY_RENEWING` or `TRANSFER_KIND_DIFFERS`, `409 TRANSFER_RELEASE_WAIT` with `retry_at` for a Solo license handed to a new player less than `SOLO_RELEASE_DAYS` ago, and `429` after five tries an hour per license or per address |
 | `POST /api/v2/admin/init` | A one-time setup or recovery link for the admin panel. Wants `PLUGIN_TOKEN` |
+| `POST /api/v2/panel/link` | Since 7.0: a one-time link into the license’s server panel, for 10 minutes ([Server panel links](Plugin-protocol-billing#server-panel-links)). A self-hosted backend answers `404 PANEL_UNAVAILABLE` |
 | `POST /api/telegram/webhook` | The payment bot’s updates |
 | `POST /api/polar/webhook` | Since 7.0: Polar’s events for card payments, signed by Standard Webhooks with `POLAR_WEBHOOK_SECRET` and at most five minutes old. Each delivery counts once. `202` when handled, `403` unsigned, `404` while card payments aren’t set up |
 | `/api/admin/*` | The admin panel’s own API |
+| `POST /api/panel/enter` | Since 7.0: the server panel’s enter page trades `{ token }` from the link’s `#` for a session cookie and answers `{ me }`. The token works once and for 10 minutes, then `400 LINK_INVALID`. A blocked, deleted, or moved license answers `403 PANEL_CLOSED`. Wrong tokens lock the address as failed sign-ins do. The request must come from the panel’s own origin (`403 BAD_ORIGIN`) |
+| `GET /api/panel/me` | Since 7.0: the session’s `server` (`name`, `kind`), `role` (`full`, `view`, or `payer`), `issuer` (`kind`: `player`, `console`, or `telegram`, and a player’s `name` from the directory, `null` for a private one), `signed_in_at`, and `expires_at` |
+| `POST /api/panel/logout`, `/api/panel/logout-all` | Since 7.0: signs this session out, or with the `full` role every session of the server (“Sign out everywhere”, `{ ended }`) |
 
 On a hosted backend, since 6.36, a license's `PUT`, `POST`, and `PATCH` to `/api/v2/users/…` and `PUT /api/v2/server` count against `PLAYER_WRITES_PER_MINUTE` (600). Past it they get `429 RATE_LIMITED` with `retry_after`. Reads and erasures always go through.
 
