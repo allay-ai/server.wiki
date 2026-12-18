@@ -40,7 +40,7 @@ Since 7.0 the Telegram bot keeps only what needs Telegram, for whoever pays in S
 
 - **The server’s card** in `/status`: its plan and tier, until when it’s paid, the limit used, whether it renews, and for the payer in Stars “Open the server panel” (a one-time link with the payer’s role, as `/panel` gives) and “Stop renewal” or “Resume renewal”. Anyone else sees where paying went: `/allay panel` in the game.
 - **Restoring Stars** on a new license and **handing a server over** between accounts, below.
-- **Notices** to the payer: a payment or a renewal went through, a renewal failed, and a plan that doesn’t renew ends within three days, once for each end, with the panel’s button. Telegram tells the bot when a payer cancels or resumes a subscription in its own settings or a renewal’s charge fails (the `subscription` update, Bot API 10.2), and the status’s `renews` follows it.
+- **Notices** to the payer: a payment or a renewal went through, a renewal failed, and a plan that doesn’t renew ends: three days before and again within its last day, once each for each end, with the panel’s button. Telegram tells the bot when a payer cancels or resumes a subscription in its own settings or a renewal’s charge fails (the `subscription` update, Bot API 10.2), and the status’s `renews` follows it.
 - `/start <claim code>` from plugins before 7.0 ties the server to the account and offers the panel by that code. Buttons of the old plan menus in older chats open the server’s card instead.
 
 The backend keeps the money straight:

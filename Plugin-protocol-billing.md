@@ -153,7 +153,7 @@ Since 7.0 the plugin asks the backend for a Stars invoice link itself, with no c
 | more than 20 card checkouts and Stars links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
 | a self-hosted backend | `503 BILLING_UNAVAILABLE` |
 
-Whoever pays the link becomes the server’s payer in the bot: `/panel`, the stop and resume buttons, and the payer’s notices (a payment, a failed renewal, a plan that ends without renewing) follow that account, and the account that paid before hears it. While another account’s own Stars pay for the server (its own subscription renews, or a plan’s period it paid still runs), Telegram’s form refuses everyone else, so a kept or forwarded link can’t take a server over. A renewal never changes the payer.
+Whoever pays the link becomes the server’s payer in the bot: `/panel`, the stop and resume buttons, and the payer’s notices (a payment, a failed renewal, a plan that ends without renewing: three days before and on its last day) follow that account, and the account that paid before hears it. While another account’s own Stars pay for the server (its own subscription renews, or a plan’s period it paid still runs), Telegram’s form refuses everyone else, so a kept or forwarded link can’t take a server over. A renewal never changes the payer.
 
 ### Server panel links
 
