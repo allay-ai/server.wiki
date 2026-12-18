@@ -210,7 +210,7 @@ Plans of your own, with their own prices, budgets, and products, live in [`allay
 | `TELEGRAM_BOT_TOKEN` | The payment bot’s token. Without it there are no payment links | unset |
 | `TELEGRAM_ADMIN_IDS` | Telegram user ids, comma-separated, that may `/refund <charge id>` in the bot | unset |
 | `TELEGRAM_WEBHOOK_SECRET` | The webhook’s secret token | derived from the bot token |
-| `SUPPORT_CONTACT` | Who to contact for more than the plans give, like `@name` or an email. The bot shows it under the plans. Since 6.9 | unset |
+| `SUPPORT_CONTACT` | Who to contact, like `@name` or an email. The bot shows it when only support can move a server’s Stars to a new license. Since 6.9 | unset |
 | `HANDOVER_DAYS` | Days a server’s payer in Stars has to answer another account’s request to hand the server over in the bot. Without an answer, it moves. Since 7.0 | `3` |
 | `TELEGRAM_POLLING` | Take updates by long polling instead of the webhook, for local runs | off |
 | `TELEGRAM_API_URL` | A Bot API server of your own. Since 6.36 a new address asks for `TELEGRAM_BOT_TOKEN` again in the same save | `https://api.telegram.org` |

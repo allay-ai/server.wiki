@@ -18,7 +18,7 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 
 1. An operator runs `/allay link`.
 2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours.
-3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars and pays in the backend’s Telegram bot. Since 7.0 the server panel and the plugin open Stars as an invoice link: Telegram’s payment form opens at once, with no talk with the bot, and the account that pays becomes the server’s payer there. Before 7.0 the link opened the bot, and `PAY_ON_SITE` off still does.
+3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars. Since 7.0 the server panel and the plugin open Stars as an invoice link: Telegram’s payment form opens at once, with no talk with the bot, and the account that pays becomes the server’s payer there. The bot itself sells nothing since 7.0 (below).
 
 | Plan | Stars | Period |
 |---|---|---|
@@ -34,7 +34,16 @@ A backend may sell plans of its own next to these, declared in [`allay.toml`](Co
 
 The limit counts what the server’s questions really cost: the model, web search, and session summaries. Paying for the same plan while a period runs adds its limit at once and moves the end date. Another plan is a switch, described below. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
 
-The bot keeps the money straight:
+### The bot
+
+Since 7.0 the Telegram bot keeps only what needs Telegram, for whoever pays in Stars. Plans, switches, top-ups, and promo codes live in the server panel and on the pay page:
+
+- **The server’s card** in `/status`: its plan and tier, until when it’s paid, the limit used, whether it renews, and for the payer in Stars “Open the server panel” (a one-time link with the payer’s role, as `/panel` gives) and “Stop renewal” or “Resume renewal”. Anyone else sees where paying went: `/allay panel` in the game.
+- **Restoring Stars** on a new license and **handing a server over** between accounts, below.
+- **Notices** to the payer: a payment or a renewal went through, a renewal failed, and a plan that doesn’t renew ends within three days, once for each end, with the panel’s button. Telegram tells the bot when a payer cancels or resumes a subscription in its own settings or a renewal’s charge fails (the `subscription` update, Bot API 10.2), and the status’s `renews` follows it.
+- `/start <claim code>` from plugins before 7.0 ties the server to the account and offers the panel by that code. Buttons of the old plan menus in older chats open the server’s card instead.
+
+The backend keeps the money straight:
 
 - While a subscription renews, it doesn’t sell the same plan again, which Telegram would charge alongside. Any other plan is a switch.
 - Whoever pays an invoice link becomes the server’s payer in the bot, and the account that paid before hears it. While another account’s own Stars pay for the server, only that account pays: a kept or forwarded link takes nothing over.
@@ -61,7 +70,7 @@ The new plan’s price keeps its margin, since the bonus is bought at that price
 
 ### Top-ups
 
-Since 7.0 a server on a paid plan can buy more of its limit once, without a subscription: a top-up. It’s sold near cost, so that what stays with us after VAT, Polar’s fees, or Telegram’s cut is the budget it buys × `TOPUP_MARKUP` (1.15). By card the presets are €7.50, €14, €27, and €66.50, which buy about $5, $10, $20, and $50, and in Stars 250, 500, 1000, and 2500 ⭐. The plugin, the pay page, and the bot show each one as “+N % to the limit”, never in dollars.
+Since 7.0 a server on a paid plan can buy more of its limit once, without a subscription: a top-up. It’s sold near cost, so that what stays with us after VAT, Polar’s fees, or Telegram’s cut is the budget it buys × `TOPUP_MARKUP` (1.15). By card the presets are €7.50, €14, €27, and €66.50, which buy about $5, $10, $20, and $50, and in Stars 250, 500, 1000, and 2500 ⭐. The plugin, the pay page, and the server panel show each one as “+N % to the limit”, never in dollars.
 
 - A top-up goes on top of a paid plan only, never on a trial or on a budget an admin gave: it’s cheaper than a plan, so it can’t replace one.
 - It buys the tier of the plan running now: a top-up of an Advanced plan runs on Advanced.
@@ -70,7 +79,7 @@ Since 7.0 a server on a paid plan can buy more of its limit once, without a subs
 - A license adds at most `TOPUP_LIMIT_30_DAYS` ($200) of top-ups in 30 days, by card and Stars together. One top-up is between `TOPUP_MIN_EUR` and `TOPUP_MAX_EUR` (€5–100) by card, or between `TOPUP_MIN_STARS` and `TOPUP_MAX_STARS` (250–10 000 ⭐).
 - A refund, a lost chargeback, or “Refund and revoke” takes a top-up back like a plan’s payment, and a move to a new license takes it along.
 
-By card the pay page makes a checkout for the amount picked, on one top-up product the backend makes in Polar, with a price of its own for that checkout. In Stars the bot, the server panel, or the plugin makes a one-off invoice link.
+By card the pay page makes a checkout for the amount picked, on one top-up product the backend makes in Polar, with a price of its own for that checkout. In Stars the server panel or the plugin makes a one-off invoice link.
 
 ### Basic and Advanced
 
@@ -80,20 +89,20 @@ Each budget window keeps its tier. A question runs on the best tier that still h
 
 ### Personal offers and promo codes
 
-An admin makes a personal offer on a license’s page in the panel: a plan for that license alone, with its name, tier, days, budget, and prices in Stars and euros. Its pay page and the bot list it first, and it sells by card and in Stars like any plan. One that renews does so every 30 or 365 days. Withdrawing it stops the sale, while what was sold keeps renewing.
+An admin makes a personal offer on a license’s page in the panel: a plan for that license alone, with its name, tier, days, budget, and prices in Stars and euros. Its pay page and the server panel list it first, and it sells by card and in Stars like any plan. One that renews does so every 30 or 365 days. Withdrawing it stops the sale, while what was sold keeps renewing.
 
 A promo code lowers a price or gives days outright:
 
 - **A percentage off**, or **an amount off** in euros and in Stars.
 - **A gift**: days and a budget on a tier, without paying. It applies at once.
 
-The panel makes one code or a batch of random ones, with limits on uses in all and per license, dates, the plans it lowers, and whether card renewals keep the discount. Personal offers are never discounted. The payer types a code in the pay page’s field, opens the page with `?promo=CODE`, or sends it to the bot with `/promo` or its button. A card gets the discount from Polar at checkout, and Stars get a cheaper invoice. A Stars subscription keeps that price on every renewal, since Telegram can’t change it. A code that doesn’t work says why: unknown, off, not started, ended, used up, already used by this license, or not for this plan. A license, an address, or a Telegram account tries at most 20 codes an hour.
+The panel makes one code or a batch of random ones, with limits on uses in all and per license, dates, the plans it lowers, and whether card renewals keep the discount. Personal offers are never discounted. The payer types a code in the pay page’s or the server panel’s field, or opens the page with `?promo=CODE`. Since 7.0 the bot takes no codes. A card gets the discount from Polar at checkout, and Stars get a cheaper invoice. A Stars subscription keeps that price on every renewal, since Telegram can’t change it. A code that doesn’t work says why: unknown, off, not started, ended, used up, already used by this license, or not for this plan. A license, an address, or a Telegram account tries at most 20 codes an hour.
 
 ### A lost license.key
 
 A server reinstalled without its `license.key` gets a new license at the next `/allay link`. Since 7.0 a card subscription follows it: on the new link’s page the payer gives the email and the order number from Polar’s receipt, either the order’s id or its invoice number. The backend looks for the license that email pays for, reads the order from Polar, and checks that Polar has the same email for it. The new license then takes the old one’s subscription, its paid windows, and its payments, renewals land on it, and the old key stops working. A wrong email or order number says only that nothing matches, and each license and each address get five tries an hour.
 
-Stars move in the bot. The operator opens the new server’s link in Telegram from the account that paid, and the bot lists that account’s servers with Stars paid and time left. One tap moves the same things a card receipt moves, and the old key stops working. Telegram keeps naming the old license in a Stars subscription’s renewals, so the old license points to the new one, and renewals land there.
+Stars move in the bot. The operator presses “Restore in the bot” in the new server’s panel (a one-time link into the bot, 10 minutes, for the full role only) or, with a plugin before 7.0, opens the new server’s `/allay link` in Telegram, from the account that paid. The bot lists that account’s servers with Stars paid and time left. One tap moves the same things a card receipt moves, and the old key stops working. Telegram keeps naming the old license in a Stars subscription’s renewals, so the old license points to the new one, and renewals land there.
 
 Only what this account paid moves. A server paid in part by card or from another account goes to support, and refunded payments stay behind. A stolen code of the new license takes nobody’s Stars, since the bot looks only for what the account itself paid. An account moves at most 3 servers in 30 days. A Solo license moves like a hand-over to another player: once in `SOLO_RELEASE_DAYS`, however it was paid.
 
@@ -119,7 +128,7 @@ All trials together stay within rolling windows: $3 in 24 hours, $12 in 7 days, 
 
 ### Solo licenses
 
-Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player’s own game: a singleplayer world or a LAN world they host. A Solo license answers its first player only, and anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player in the bot’s `/status`, once every `SOLO_RELEASE_DAYS`, and an admin may on the license’s page any time. The backend sells them only with `SOLO_PLANS` on, as allay.chat has it since the mods shipped. With it off, every license is a server’s.
+Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player’s own game: a singleplayer world or a LAN world they host. A Solo license answers its first player only, and anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player on the server’s card in the bot’s `/status`, once every `SOLO_RELEASE_DAYS`, and an admin may on the license’s page any time. The backend sells them only with `SOLO_PLANS` on, as allay.chat has it since the mods shipped. With it off, every license is a server’s.
 
 ## A self-hosted backend
 

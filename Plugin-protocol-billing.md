@@ -115,7 +115,7 @@ Since 7.0 the status carries everything the plugin’s plan screen, the site’s
 
 ### Paying
 
-Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and sends Stars to the bot. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot, which takes Stars only. `/start <claim code>` ties the license to that Telegram account and shows the plans. Since 7.0, while another account’s own Stars pay for the license, the new account only sees it and asks that payer to hand it over ([Who pays for the model](Who-pays-for-the-model)). Since 7.0, when that account paid in Stars for another server of the same kind that still runs on it, the bot first offers to move it here ([A lost license.key](Who-pays-for-the-model#a-lost-licensekey)). The old license is revoked and keeps `moved_to`, and a Stars renewal for it, whose payload Telegram never changes, books on the license it moved to.
+Since 7.0 `pay_url` opens the site’s pay page. It reads what it shows from the backend by the claim code (`/api/v2/pay/<claim code>` in the [HTTP API](HTTP-API)), offers a card through Polar, and Stars. `https://t.me/<bot>?start=<claim code>` opens the backend’s Telegram bot. `/start <claim code>` ties the license to that Telegram account and, since 7.0, offers the panel by that code instead of the plans: the bot sells nothing itself ([The bot](Who-pays-for-the-model#the-bot)). Since 7.0, while another account’s own Stars pay for the license, the new account only sees it and asks that payer to hand it over ([Who pays for the model](Who-pays-for-the-model)). Since 7.0, when that account paid in Stars for another server of the same kind that still runs on it, the bot first offers to move it here ([A lost license.key](Who-pays-for-the-model#a-lost-licensekey)). The old license is revoked and keeps `moved_to`, and a Stars renewal for it, whose payload Telegram never changes, books on the license it moved to.
 
 | Plan | Stars | Period |
 |---|---|---|
@@ -130,7 +130,7 @@ A payment for the same plan while a period runs adds its budget at once and move
 
 Since 7.0 the backend also sells `month` (€7) and `year` (€70), and for Solo `solo_month` (€3) and `solo_year` (€25), by card through Polar, as subscriptions: a month renews every 30 days, a year every 365. Weeks aren’t sold by card. `manage_url` in the status links to Polar’s customer portal, where the payer cancels after signing in with a code sent to their email. The plugin may show it to operators as is.
 
-Since 6.12 a Solo license buys Solo plans instead, and a server’s license never does. The bot sells them only while `SOLO_PLANS` is on (off until the mods ship):
+Since 6.12 a Solo license buys Solo plans instead, and a server’s license never does. They’re sold only while `SOLO_PLANS` is on (off until the mods ship):
 
 | Plan | Stars | Period |
 |---|---|---|
@@ -138,7 +138,7 @@ Since 6.12 a Solo license buys Solo plans instead, and a server’s license neve
 | `solo_month` | 150 | 30 days, renews by itself as a Stars subscription |
 | `solo_year` | 1500 | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days (since 7.0. Before, 3000 ⭐ for twelve windows of 30 days) |
 
-In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
+On the server’s card in the bot’s `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
 ### Stars by an invoice link
 
@@ -153,7 +153,7 @@ Since 7.0 the plugin asks the backend for a Stars invoice link itself, with no c
 | more than 20 card checkouts and Stars links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
 | a self-hosted backend | `503 BILLING_UNAVAILABLE` |
 
-Whoever pays the link becomes the server’s payer in the bot: `/panel`, the stop and resume buttons, and the payer’s notices follow that account, and the account that paid before hears it. While another account’s own Stars pay for the server (its own subscription renews, or a plan’s period it paid still runs), Telegram’s form refuses everyone else, so a kept or forwarded link can’t take a server over. A renewal never changes the payer.
+Whoever pays the link becomes the server’s payer in the bot: `/panel`, the stop and resume buttons, and the payer’s notices (a payment, a failed renewal, a plan that ends without renewing) follow that account, and the account that paid before hears it. While another account’s own Stars pay for the server (its own subscription renews, or a plan’s period it paid still runs), Telegram’s form refuses everyone else, so a kept or forwarded link can’t take a server over. A renewal never changes the payer.
 
 ### Server panel links
 

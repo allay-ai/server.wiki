@@ -108,7 +108,7 @@ The first line of the file can point editors at the JSON Schema, so they complet
 
 The built-in plans (`week`, `month`, `year`, `solo_week`, `solo_month`, `solo_year`, and since 7.0 `advanced_month`, `advanced_year`, `solo_advanced_month`, `solo_advanced_year`) take their prices, budgets, and products under `[plans.<plan>]`. Their period, kind, tier, and renewal stay as the code has them. `sale = false` takes a plan off sale, while subscriptions already sold renew and count as before.
 
-A plan of your own is sold in Stars and by card next to the built-in ones, on the pay page and in the bot:
+A plan of your own is sold in Stars and by card next to the built-in ones, on the pay page and in the server panel:
 
 ```toml
 [plans.pro_month]
@@ -163,7 +163,7 @@ name = { en = "Max", ru = "Max" }
 | `search_model` | Its search model without a Perplexity key. Absent takes `SEARCH_MODEL` |
 | `reasoning` | `unset`, `low`, `medium`, or `high`. Absent takes `OPENROUTER_REASONING_EFFORT` |
 | `rank` | Its place among the tiers. A question runs on the highest-ranked tier with money left |
-| `name` | Its name by language, shown on the pay page and in the bot |
+| `name` | Its name by language, shown on the pay page, in the server panel, and on the bot’s server card |
 
 A tier’s id follows a plan’s rules. A window whose tier leaves the file runs as Basic.
 
