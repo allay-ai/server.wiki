@@ -57,7 +57,7 @@ The backend’s log carries run ids and tenants. It never holds a player’s nam
 
 Since 7.0 a hosted backend gives each license a panel of its own server, without accounts or passwords. Whoever may open it gets a one-time link: an operator with `allay.panel` (full) or `allay.panel.view` (read-only) through `/allay panel`, and whoever paid for the server in Stars through the bot’s `/panel` (the payer’s role). The token rides after `#`, so it never reaches a log or a `Referer`. It works once and for 10 minutes, and only its digest is kept.
 
-The code from `/allay link` also opens the panel, as the server’s cabinet, with the full role: only an operator sees that code, in the game or the console, so it shows the server is theirs. A server has one code at a time. The cabinet’s Stars button replaces it with a new one for the bot, as a new `/allay link` does, so a read-only session can’t press it: a code may take a server over in the bot. The full and the payer’s roles pay, switch, top up, or move a subscription, and a read-only session only reads.
+The code from `/allay link` also opens the panel, as the server’s cabinet, with the full role: only an operator sees that code, in the game or the console, so it shows the server is theirs. The cabinet’s Stars buttons make an invoice link and leave the server’s code as it is. The full and the payer’s roles pay, switch, top up, or move a subscription, and a read-only session only reads.
 
 The enter page trades the token for a cookie that is `HttpOnly`, `Secure`, `SameSite=Strict`, and sent only to `/api/panel`. Every change must come from the panel’s own origin. The session lasts 24 hours without requests and at most 7 days. Blocking, deleting, or moving the license ends every session of its server, and so does “Sign out everywhere”. The panel’s API takes the tenant from the session alone, never from a request, and an admin panel session and a server panel session never stand in for each other.
 
@@ -66,6 +66,8 @@ Links, entries, and “Sign out everywhere” go to the audit log under the serv
 ## Who manages a server in the bot
 
 A claim code from `/allay link` shows that someone has access to the server, the console or an operator’s chat, not that they pay for it. Since 7.0 the code alone no longer takes control of a server in the bot from the Telegram account that pays for it in Stars. Another account that opens it sees the server and can ask for control, which moves only when the payer agrees or after `HANDOVER_DAYS` without an answer. The license itself never moves this way. The “Ask” button works only for the account that opened a valid code in the last hour, so a forged button does nothing, and a payer hears at most 3 requests a day.
+
+Since 7.0 the server panel and the plugin pay in Stars by an invoice link, without a code, and the account that pays becomes the server’s payer in the bot. Telegram asks the backend before it charges, and the backend refuses every other account while the payer’s own Stars still pay for the server: its subscription renews, or a plan’s period it paid still runs. A kept or forwarded link can’t take a server over that way, and a renewal never changes the payer.
 
 A move never touches the money. Everything paid stays on the license to its end, only the payer’s own Stars subscription stops renewing, and the bot lets only that payer stop or resume it. A card subscription doesn’t depend on Telegram at all. The log names the license and what happened, never a Telegram id, and the request on the license is gone once it’s answered or done.
 

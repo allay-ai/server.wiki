@@ -107,7 +107,7 @@ Since 7.0 the status carries everything the plugin’s plan screen, the site’s
 - `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. While a subscription renews the license, its own plan doesn’t sell again by card, nor as a Stars subscription. Every other plan sells, as a switch.
 - `switch` sits on each plan other than the current one while a paid plan runs. Its bonus follows decision-10: each paid window open now is worth what was paid for it × the smaller of the share of its time left and the share of its budget left. That credit buys the new plan’s budget at the new plan’s price in the same currency. `bonus_percent` is the bonus against the new plan’s limit (a year’s limit is its 30 days), and `limit_percent` is the new limit with the bonus against today’s.
 - Paying for such a plan switches (since 7.0): the new plan starts today, the bonus opens as a window of its own on the new plan’s tier until the new plan’s end, the old paid windows close, a card subscription ends at once in Polar, and a Stars subscription stops renewing. `bonus_percent` then shows that bonus against the new plan’s limit, so the plugin can say how much larger the limit is ([Switching plans](Who-pays-for-the-model#switching-plans)).
-- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial or a budget an admin gave: by default €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐ (`TOPUP_CARD_PRESETS`, `TOPUP_STARS_PRESETS`), each as `percent`, “+N % to the limit”. Only the presets that still fit the license’s room for 30 days (`TOPUP_LIMIT_30_DAYS`) are listed. `available` is `true` while one of them sells (since 7.0). The plugin sells nothing itself: a card top-up goes through the pay page, a Stars one through the bot ([Top-ups](Who-pays-for-the-model#top-ups)).
+- `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial or a budget an admin gave: by default €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐ (`TOPUP_CARD_PRESETS`, `TOPUP_STARS_PRESETS`), each as `percent`, “+N % to the limit”. Only the presets that still fit the license’s room for 30 days (`TOPUP_LIMIT_30_DAYS`) are listed. `available` is `true` while one of them sells (since 7.0). The plugin sells nothing itself: a card top-up goes through the pay page, a Stars one through an [invoice link](#stars-by-an-invoice-link) ([Top-ups](Who-pays-for-the-model#top-ups)).
 - `topup_percent` is what the top-ups bought and haven’t spent yet, against the current plan’s limit. `quota.used_percent` counts top-ups as part of the limit: a month with a top-up of 188 % used up to its own limit shows 35 %.
 - `methods` and `method_default`: for Russia and Belarus only Stars, and no plan carries `eur`. Elsewhere the way this license paid last comes first, else the card.
 
@@ -140,22 +140,38 @@ Since 6.12 a Solo license buys Solo plans instead, and a server’s license neve
 
 In `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
-### Server panel links
+### Stars by an invoice link
 
-Since 7.0 a hosted backend gives every license a panel of its server at `PANEL_URL` (`https://allay.chat/panel/`), entered without a password. The plugin asks for a one-time link and shows it only to whoever typed `/allay panel`:
+Since 7.0 the plugin asks the backend for a Stars invoice link itself, with no claim code and no talk with the bot. The link opens Telegram’s payment form at once:
 
 | Request | Answer |
 |---|---|
-| `POST /api/v2/panel/link` with `Authorization: Bearer <license>` and `{ "user_id"?, "role"? }` | `200 { "url": "https://allay.chat/panel/enter#<token>", "expires_at", "role" }`. `user_id` is the asking player’s UUID, absent from the console. `role` is `full` for `allay.panel` and `view` for `allay.panel.view`, `view` when absent |
+| `POST /api/v2/license/stars` with `Authorization: Bearer <license>` and `{ "plan", "promo"?, "locale"? }` | `200 { "url", "stars", "renews" }`: an invoice for a plan the status lists with `stars` now, a switch included, at the promo code’s price where the code lowers that plan in Stars. `renews` is `true` for a 30-day subscription. `locale` picks the invoice’s language: en, ru, es, pt, or de, English for the rest |
+| `{ "topup": <stars>, "locale"? }` | the same for a one-off top-up, one of `topups.presets` with `method: "stars"` |
+| a plan not sold in Stars now, a top-up that doesn’t fit, a code that doesn’t lower the plan | `409 PLAN_UNAVAILABLE`, `409 TOPUP_UNAVAILABLE`, `409 PROMO_INVALID` with `problem` |
+| a backend without the bot, a blocked license, Telegram not answering | `409 STARS_OFF`, `409 LICENSE_BLOCKED`, `502 PROVIDER_FAILED` |
+| more than 20 card checkouts and Stars links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
+| a self-hosted backend | `503 BILLING_UNAVAILABLE` |
+
+Whoever pays the link becomes the server’s payer in the bot: `/panel`, the stop and resume buttons, and the payer’s notices follow that account, and the account that paid before hears it. While another account’s own Stars pay for the server (its own subscription renews, or a plan’s period it paid still runs), Telegram’s form refuses everyone else, so a kept or forwarded link can’t take a server over. A renewal never changes the payer.
+
+### Server panel links
+
+Since 7.0 a hosted backend gives every license a panel of its server at `PANEL_URL` (`https://allay.chat/panel/`), entered without a password. The plugin asks for a one-time link and shows it only to whoever typed `/allay panel`. A self-hosted backend answers the same request with its Allay panel, so `/allay panel` needs no other call, and `panel` says which one the link opens:
+
+| Request | Answer |
+|---|---|
+| `POST /api/v2/panel/link` with `Authorization: Bearer <license>` and `{ "user_id"?, "role"? }` | `200 { "panel": "server", "url": "https://allay.chat/panel/enter#<token>", "expires_at", "role" }`. `user_id` is the asking player’s UUID, absent from the console. `role` is `full` for `allay.admin` and `view` for `allay.panel.view`, `view` when absent |
 | the same for a blocked license | `403 LICENSE_BLOCKED` |
-| the same on a self-hosted backend, with `PLUGIN_TOKEN` | `404 PANEL_UNAVAILABLE`: it has its own admin panel at `/admin` |
+| the same on a self-hosted backend, with `PLUGIN_TOKEN` | `200 { "panel": "allay", "mode": "signin", "url": "<PUBLIC_URL>/admin", "expires_at": null, "role" }`. While nobody can sign in, the `full` role gets the setup link instead, `mode: "setup"`, as `/allay init` gives it ([Admin panel setup](#admin-panel-setup)). Before 7.0: `404 PANEL_UNAVAILABLE` |
+| `{ "role": "full", "recover": true }` on a self-hosted backend | `mode: "recover"` with a recovery link, under the rules of `/allay init`. `409 ADMIN_EXISTS` when the only admin is defined in the environment. The `view` role never gets a setup or recovery code |
 | more than 30 links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
 
 The token after `#` never reaches a server’s log or a `Referer`. It is 32 random bytes, works once and for 10 minutes, and the backend keeps only its SHA-256. The enter page trades it for a session at `POST /api/panel/enter` ([HTTP API](HTTP-API#other-endpoints)). The session lasts 24 hours without requests and at most 7 days, and it knows the player who asked by pseudonym only. The bot’s `/panel` gives the same link, with the `payer` role, to whoever paid for the server in Stars from that Telegram account. The claim code from `/allay link` opens the same panel as the server’s cabinet, with the `full` role: the enter page sends `{ claim }` instead of a token, and the operator comes back from a bookmark for as long as the session lives.
 
 ## Admin panel setup
 
-Since server 5.7 and plugin 5.9. The backend has a web admin panel at `<PUBLIC_URL>/admin`. On a self-hosted backend (`SELFHOSTED=1`), an operator creates its first account from the game with `/allay init`, which calls the following. Since 6.0 it wants the backend’s `PLUGIN_TOKEN` (`401` without it): a recovery code resets any account’s password, so only the backend’s own plugin may ask for one.
+Since server 5.7 and plugin 5.9. The backend has a web admin panel at `<PUBLIC_URL>/admin`. On a self-hosted backend (`SELFHOSTED=1`), an operator creates its first account from the game with `/allay init`, which calls the following. Since 7.0 `/allay panel` gets the same links from `POST /api/v2/panel/link` ([Server panel links](#server-panel-links)). Since 6.0 it wants the backend’s `PLUGIN_TOKEN` (`401` without it): a recovery code resets any account’s password, so only the backend’s own plugin may ask for one.
 
 | Request | Answer |
 |---|---|

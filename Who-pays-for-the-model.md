@@ -18,7 +18,7 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 
 1. An operator runs `/allay link`.
 2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours.
-3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars and pays in the backend’s Telegram bot. Before 7.0 the link opened the bot, and `PAY_ON_SITE` off still does.
+3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars and pays in the backend’s Telegram bot. Since 7.0 the server panel and the plugin open Stars as an invoice link: Telegram’s payment form opens at once, with no talk with the bot, and the account that pays becomes the server’s payer there. Before 7.0 the link opened the bot, and `PAY_ON_SITE` off still does.
 
 | Plan | Stars | Period |
 |---|---|---|
@@ -37,6 +37,7 @@ The limit counts what the server’s questions really cost: the model, web searc
 The bot keeps the money straight:
 
 - While a subscription renews, it doesn’t sell the same plan again, which Telegram would charge alongside. Any other plan is a switch.
+- Whoever pays an invoice link becomes the server’s payer in the bot, and the account that paid before hears it. While another account’s own Stars pay for the server, only that account pays: a kept or forwarded link takes nothing over.
 - Opening a link doesn’t use it up: it works for its 24 hours, and a newer `/allay link` replaces it. Only operators see it, in the game and in the console.
 - A link from `/allay link` proves access to the server, not who pays for it. Since 7.0, while the account a server is tied to pays for it in Stars (its subscription renews it, or a plan it paid for still runs), another account that opens a newer link only sees the server and can ask for control of it in the bot. The license and Allay on the server stay as they are: only who manages the server in the bot changes. The payer gets “Give control” and “Keep control”. Without an answer, control moves after `HANDOVER_DAYS` (3 by default). A newer request replaces an older one, and a payer hears at most 3 a day.
 - When control moves, everything paid for the server stays: its windows run to their end. The previous payer’s own Stars subscription stops renewing, and Telegram keeps it to the end of its period. Nobody else can stop or resume it in the bot. An account that paid nothing there loses control at once, and both accounts hear what happened. A card subscription keeps renewing whoever manages the server in the bot, since a card doesn’t depend on Telegram.
@@ -69,7 +70,7 @@ Since 7.0 a server on a paid plan can buy more of its limit once, without a subs
 - A license adds at most `TOPUP_LIMIT_30_DAYS` ($200) of top-ups in 30 days, by card and Stars together. One top-up is between `TOPUP_MIN_EUR` and `TOPUP_MAX_EUR` (€5–100) by card, or between `TOPUP_MIN_STARS` and `TOPUP_MAX_STARS` (250–10 000 ⭐).
 - A refund, a lost chargeback, or “Refund and revoke” takes a top-up back like a plan’s payment, and a move to a new license takes it along.
 
-By card the pay page makes a checkout for the amount picked, on one top-up product the backend makes in Polar, with a price of its own for that checkout. In Stars the bot sends a one-off invoice.
+By card the pay page makes a checkout for the amount picked, on one top-up product the backend makes in Polar, with a price of its own for that checkout. In Stars the bot, the server panel, or the plugin makes a one-off invoice link.
 
 ### Basic and Advanced
 
