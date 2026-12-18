@@ -92,6 +92,8 @@ docker compose run --rm allay bun dist/application/config.js check
 
 It prints where the file came from, the profile, and every value with its source. A secret shows only whether it’s set and its last four characters.
 
+Since 7.0 `hash` in place of `check` reads a password at a prompt, or from a pipe, and prints its argon2id hash for `admin.password_hash` (`ADMIN_PASSWORD_HASH`).
+
 The first line of the file can point editors at the JSON Schema, so they complete keys and mark mistakes (Taplo, the Even Better TOML extension for VS Code, and JetBrains IDEs read it):
 
 ```toml

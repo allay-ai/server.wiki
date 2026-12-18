@@ -49,9 +49,9 @@ On a self-hosted backend (`SELFHOSTED=1`, with `PLUGIN_TOKEN` set in the backend
 2. The plugin shows a link that works once, for 30 minutes. A new `/allay init` replaces a pending link.
 3. Open it: the setup page makes you the panel’s owner.
 
-A backend with billing on prints a setup code to its log at start instead.
+A backend with billing on has no `/allay init`. It prints a setup code to its log at start instead (“No admin yet: open …/admin/setup and enter the setup code …”): open `<PUBLIC_URL>/admin/setup` and enter it.
 
-With `ADMIN_USERNAME` and `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`) in the environment, that account is the owner, setup is off, and the panel goes straight to sign-in.
+With `ADMIN_USERNAME` and `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`) in the environment or in `allay.toml` (`admin.username`, `admin.password`, `admin.password_hash`), that account is the owner, setup is off, and the panel goes straight to sign-in. Since 7.0 the image makes the hash, so the password itself stays out of the configuration: run `docker compose run --rm allay bun dist/application/config.js hash` and type the password at its prompt, or pipe it in. It takes 10 to 200 characters, as the panel does, and prints an argon2id hash.
 
 ## Recover a forgotten password
 

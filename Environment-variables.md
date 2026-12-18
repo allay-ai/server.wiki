@@ -25,7 +25,7 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 | `HOST` | The address to listen on inside the container. Publish the port on `127.0.0.1` instead of changing it | `0.0.0.0` |
 | `MONGODB_PASSWORD` | The password for a `MONGODB_URI` that names a user without one, so the URI can sit in `allay.toml` and the password stays here. Since 7.0 | unset |
 | `SECRETS_KEY_FILE` | Where the key file lives when `SECRETS_KEY` is unset | `/data/secrets.key` |
-| `ADMIN_USERNAME` with `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | An owner account defined here. It turns setup off, and the panel can’t change it. `ADMIN_PASSWORD_HASH` is an argon2id hash from `Bun.password` | unset |
+| `ADMIN_USERNAME` with `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | An owner account defined here. It turns setup off, and the panel can’t change it. `ADMIN_PASSWORD_HASH` is an argon2id hash: `bun dist/application/config.js hash` in the image makes one (since 7.0) | unset |
 | `APP_VERSION` | The version `/api/health` reports. The image build sets it | `dev` |
 | `TZ` | The time zone of the logs | UTC |
 | `LOG_LEVEL` | The least a log line must weigh to show: `debug`, `info`, `warn`, or `error`. Since 7.0 | `info` |
