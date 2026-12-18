@@ -17,7 +17,7 @@ The old `X-OpenRouter-Token` header still works, as BYOK on OpenRouter with the 
 The server runs on the backend’s own key and models, which the plugin can’t change.
 
 1. An operator runs `/allay link`.
-2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours.
+2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours. allay.chat sends that link on to the server control panel, which the code opens with the full role.
 3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars. Since 7.0 the server panel and the plugin open Stars as an invoice link: Telegram’s payment form opens at once, with no talk with the bot, and the account that pays becomes the server’s payer there. The bot itself sells nothing since 7.0 (below).
 
 | Plan | Stars | Period |
