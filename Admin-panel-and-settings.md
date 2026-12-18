@@ -73,6 +73,25 @@ Every change lands in the audit log with its old and new value, secrets masked, 
 
 A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie. Sign-in locks for 15 minutes after 5 wrong passwords for one name, or 10 from one address (an IPv6 /64 counts as one). Behind a proxy, set `TRUSTED_PROXIES`, or every visitor shares the proxy’s address.
 
+## The server control panel
+
+Since 7.0 a backend with billing on serves a second panel at `/panel`, the same build in another mode: the server control panel, where the operator of one server on allay.chat sees their own server and nothing else. It has no accounts. `/allay panel` in the game or the console, or the bot’s `/panel` for whoever pays in Stars, gives a one-time link to `/panel/enter#<token>`. The page takes the token out of the address at once and trades it for a session of up to 7 days. Without a session, `/panel/` explains how to get a link. A self-hosted backend has no server panel: `/panel/` says so and points to `/admin`.
+
+Its pages, all on `/api/panel` ([HTTP API](HTTP-API#other-endpoints)):
+
+- **Overview**: the plan with the limit used as a bar, the last day, 7 days, and 30 days in questions, players, errors, and money, and the number of servers, players, and blocked players.
+- **Usage**: questions by day split into answered, errors, and cancelled, the money spent each day, the models that answered, and the tools with their failures, over 7, 30, or 90 days.
+- **Players**: the server’s players with names from its directory (a player with full privacy on by pseudonym only), a search, the blocked ones, and each player’s page with their questions as numbers.
+- **Servers**: every server on the license, a network’s too.
+- **License**: the plan, tier, limit, renewal, and Polar’s portal for a card subscription. Buying, switching, and top-ups go through `/allay panel`'s chest for now.
+- **Sign-ins**: who has the panel open, with which role, and the server’s journal.
+
+A plan’s money shows as a share of the limit open now, a server’s own key (BYOK) in dollars. No page shows what anyone asked, what Allay answered, or what it remembers.
+
+The full role (`allay.admin` in the game) blocks and unblocks a player on this server, clears a player’s conversation with Allay as their `/allay new` does, clears the server’s shared conversation of public questions on one server or all, and signs every browser out. Each asks first. The view-only role (`allay.panel.view`) sees the same pages without those buttons, and a payer from the bot sees the license only. Nobody erases a player’s data here: that stays with the player (`/allay forget`) and allay.chat.
+
+The server panel speaks English, Russian, and Spanish. It starts in the browser’s language and keeps the reader’s pick in that browser. The Allay panel at `/admin` stays in English.
+
 ## Settings
 
 Each setting shows a plain name next to the name of the environment variable it was before 5.7, and where its value comes from: the environment (locked), [`allay.toml`](Configuration-file), the panel, or the default. A save in the panel wins over the file, and the environment wins over both. Changes apply to the next run, except those marked “after a restart”. A self-hosted backend hides the billing, card, and Telegram groups. The model field marks the recommended model and offers it in one click. The environment card shows where the secrets key comes from with its last four characters, never more, and which settings file and profile the backend read.
