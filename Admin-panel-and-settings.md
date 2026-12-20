@@ -75,7 +75,7 @@ A session lasts 7 days from its last use, in an HttpOnly, SameSite=Strict cookie
 
 ## The server control panel
 
-Since 7.0 a backend with billing on serves a second panel at `/panel`, the same build in another mode: the server control panel, where the operator of one server on allay.chat sees their own server and nothing else. It has no accounts. `/allay panel` in the game or the console, or the bot’s `/panel` for whoever pays in Stars, gives a one-time link to `/panel/enter#<token>`. The page takes the token out of the address at once and trades it for a session of up to 7 days. Without a session, `/panel/` explains how to get a link. On allay.chat the site’s header leads there with its “Server control panel” button, its FAQ says how to sign in, and the site’s Worker passes `/panel` and `/panel/*` to the backend. An older plugin’s pay link, `https://allay.chat/pay/<claim code>/`, lands on `/panel/enter#claim=<claim code>` instead of the site’s old pay page. A self-hosted backend has no server panel: `/panel/` says so and points to `/admin`.
+Since 7.0 a backend with billing on serves a second panel at `/panel`, the same build in another mode: the server control panel, where the operator of one server on allay.chat sees their own server and nothing else. It has no accounts. `/allay panel` in the game or the console, or the bot’s `/panel` for whoever pays in Stars, gives a one-time link to `/panel/enter#<token>`. The page takes the token out of the address at once and trades it for a session of up to 7 days. Without a session, `/panel/` explains how to get a link. On allay.chat the site’s header leads there with its “Server control panel” button, its FAQ says how to sign in, and the site’s Worker passes `/panel` and `/panel/*` to the backend. An older plugin’s pay link, `https://allay.chat/pay/<claim code>/`, lands on `/panel/enter#claim=<claim code>` instead of the site’s old pay page. The backend answers `/pay/` the same way itself, so a copy of allay.chat on its own domain needs no site in front ([A copy of allay.chat on your own domain](Self-hosting-with-Docker#a-copy-of-allaychat-on-your-own-domain)). The panel names the address it’s opened at, never allay.chat. A self-hosted backend has no server panel: `/panel/` says so and points to `/admin`.
 
 Its pages, all on `/api/panel` ([HTTP API](HTTP-API#other-endpoints)):
 
@@ -181,7 +181,7 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `MAX_SERVERS_PER_LICENSE` | Servers one license may have seen in 30 days; a new one past it gets `409 SERVER_LIMIT` and isn't listed. Since 6.36 | `10` |
 | `HOSTED_CONCURRENT`, `HOSTED_CONCURRENT_LICENSE` | Questions at once on a license’s money: from one server, and from all servers of the license together, so a network’s servers don’t wait on each other. Since 7.0, before that 4 per license | `4`, `12` |
 | `PAYMENT_PROVIDERS` | The ways to pay, comma-separated: `stars`, `polar`, or `none`. Empty, every provider whose token is set sells. After a restart. Since 7.0 | empty |
-| `PAY_URL` | The address `/allay link` opens, with the claim code after it. Since 7.0. allay.chat sends it on to the server control panel (`/panel/enter#claim=<claim code>`) | `https://allay.chat/pay/` |
+| `PAY_URL` | The address `/allay link` of a plugin before 7.0 and the bot open, with the claim code after it. Since 7.0. It leads on to the server control panel (`/panel/enter#claim=<claim code>`): allay.chat’s site sends it there, and the backend answers its own `/pay/` the same way | `PUBLIC_URL` + `/pay/` |
 | `PAY_ON_SITE` | `/allay link` opens the pay page. Off, it opens the bot, as before 7.0 | on |
 | `LICENSES_PER_ADDRESS_DAY` | New licenses one address may make in 24 hours (an IPv6 /64 counts as one). 500 an hour from everyone stays the ceiling. Since 7.0, before that 10 an hour | `5` |
 | `STAR_USD` | What a Star brings in US dollars, for the revenue estimates and what a top-up in Stars buys | `0.013` |
@@ -241,7 +241,7 @@ Plans of your own, with their own prices, budgets, and products, live in [`allay
 |---|---|---|
 | `API_URL` | The backend’s public address. The Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
 | `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
-| `PANEL_URL` | The site’s server panel. A link from `/allay panel` or the bot’s `/panel` opens its enter page with a one-time token after `#`, and a card checkout from the panel returns to its `license` page. Since 7.0 | `https://allay.chat/panel/` |
+| `PANEL_URL` | The server control panel. A link from `/allay panel` or the bot’s `/panel` opens its enter page with a one-time token after `#`, and a card checkout from the panel returns to its `license` page. Since 7.0 | `PUBLIC_URL` + `/panel/` |
 
 ### Access
 

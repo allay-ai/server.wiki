@@ -80,6 +80,31 @@ Everything the panel sets, and the environment above, can also live in one [`all
 
 The panel works under any path prefix. Send the prefix in `X-Forwarded-Prefix` and set `PUBLIC_URL` to the address with it, such as `https://example.com/allay`. Expose only `/admin` and `/api/admin/` to the internet. The plugin’s `/api/v2/*` can stay on your internal network. Set `TRUSTED_PROXIES` to the proxy’s address, so sign-in limits count each visitor rather than the proxy (see [Security and privacy](Security-and-privacy#behind-a-proxy)).
 
+## A copy of allay.chat on your own domain
+
+Want to sell subscriptions to other servers, as allay.chat does? Leave out `SELFHOSTED`. The backend then turns billing on, gives every server a free license, and serves all a server’s operator opens in a browser by itself:
+
+- The server control panel at `/panel/`, where `/allay panel` signs operators in ([The server control panel](Admin-panel-and-settings#the-server-control-panel)).
+- The pay page: since 7.0 it’s the panel’s License page, where operators buy, switch, top up, and restore a plan.
+- An older plugin’s pay link, `/pay/<claim code>/`, which opens the panel by that code.
+
+allay.chat’s site adds nothing your copy needs. Name your domain in two settings, and every link the backend gives leads there, never to allay.chat:
+
+```toml
+[server]
+api_url = "https://allay.example.com"
+public_url = "https://allay.example.com"
+```
+
+The environment works too: `API_URL` and `PUBLIC_URL`. `PANEL_URL` and `PAY_URL` follow `PUBLIC_URL` with `/panel/` and `/pay/`. Set them only when those pages live at another address, always over HTTPS and with the slash at the end. `bun dist/application/config.js check` in the image prints all four with where each came from.
+
+Your copy also needs:
+
+- HTTPS in front of it: the panel’s cookie is `Secure`. Expose `/api/`, `/admin`, `/panel`, and `/pay`, and set `TRUSTED_PROXIES` to the proxy.
+- At least one way to pay: a Telegram bot for Stars, Polar for cards, or both ([Billing](Admin-panel-and-settings#billing-hosted-backends-only)).
+- An owner for the Allay panel at `/admin`: the setup code the backend prints at start, or `ADMIN_USERNAME` with `ADMIN_PASSWORD_HASH` from `bun dist/application/config.js hash`.
+- Plugins whose `server.url` is your `API_URL`, with `server.token` empty: each server gets its license on its first start.
+
 ## Upgrading
 
 Change the version in `image:`, then run `docker compose up -d`. Read the release notes first: they mark anything that needs a step from you.

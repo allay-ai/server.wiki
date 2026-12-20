@@ -157,7 +157,7 @@ Whoever pays the link becomes the server’s payer in the bot: `/panel`, the sto
 
 ### Server panel links
 
-Since 7.0 a hosted backend gives every license a panel of its server at `PANEL_URL` (`https://allay.chat/panel/`), entered without a password. The plugin asks for a one-time link and shows it only to whoever typed `/allay panel`. A self-hosted backend answers the same request with its Allay panel, so `/allay panel` needs no other call, and `panel` says which one the link opens:
+Since 7.0 a hosted backend gives every license a panel of its server at `PANEL_URL` (`PUBLIC_URL` + `/panel/`, so `https://allay.chat/panel/` there), entered without a password. The plugin asks for a one-time link and shows it only to whoever typed `/allay panel`. A self-hosted backend answers the same request with its Allay panel, so `/allay panel` needs no other call, and `panel` says which one the link opens:
 
 | Request | Answer |
 |---|---|
