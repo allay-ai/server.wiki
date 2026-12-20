@@ -48,6 +48,6 @@ docker build -t allay-server:check .
 
 The image is what ships. Start it with MongoDB and `GET /api/health`: it answers with the version, `dev` when no `APP_VERSION` build argument was passed.
 
-`bun run build` bundles `src/features/tools/calc.worker.ts` next to the entrypoint, since `exact_calculations` runs in that worker.
+`bun run build` bundles `src/agent/tools/calc.worker.ts` next to the entrypoint, since `exact_calculations` runs in that worker.
 
 Next: [Releasing](Releasing)
