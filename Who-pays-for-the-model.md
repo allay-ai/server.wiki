@@ -18,7 +18,7 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 
 1. An operator runs `/allay link`.
 2. The backend makes a license, which the plugin keeps in `license.key`, and a link to the pay page, `https://allay.chat/pay/<claim code>/`, good for 24 hours. allay.chat sends that link on to the server control panel, which the code opens with the full role.
-3. The page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars. Since 7.0 the server panel and the plugin open Stars as an invoice link: Telegram’s payment form opens at once, with no talk with the bot, and the account that pays becomes the server’s payer there. The bot itself sells nothing since 7.0 (below).
+3. The server control panel’s License page shows the server, its status, the plans, and every server behind the license. Its status says whether the trial runs, ended, or waits for room in the trials’ windows, with the hours until it fits, and shows the limit used as a bar. The admin pays a month or a year by card through Polar, without Telegram, or picks Stars. Since 7.0 the server panel and the plugin open Stars as an invoice link: Telegram’s payment form opens at once, with no talk with the bot, and the account that pays becomes the server’s payer there. The bot itself sells nothing since 7.0 (below).
 
 | Plan | Stars | Period |
 |---|---|---|
@@ -36,7 +36,7 @@ The limit counts what the server’s questions really cost: the model, web searc
 
 ### The bot
 
-Since 7.0 the Telegram bot keeps only what needs Telegram, for whoever pays in Stars. Plans, switches, top-ups, and promo codes live in the server panel and on the pay page:
+Since 7.0 the Telegram bot keeps only what needs Telegram, for whoever pays in Stars. Plans, switches, top-ups, and promo codes live on the License page of the server panel:
 
 - **The server’s card** in `/status`: its plan and tier, until when it’s paid, the limit used, whether it renews, and for the payer in Stars “Open the server panel” (a one-time link with the payer’s role, as `/panel` gives) and “Stop renewal” or “Resume renewal”. Anyone else sees where paying went: `/allay panel` in the game.
 - **Restoring Stars** on a new license and **handing a server over** between accounts, below.
@@ -100,7 +100,7 @@ The panel makes one code or a batch of random ones, with limits on uses in all a
 
 ### A lost license.key
 
-A server reinstalled without its `license.key` gets a new license at the next `/allay link`. Since 7.0 a card subscription follows it: on the new link’s page the payer gives the email and the order number from Polar’s receipt, either the order’s id or its invoice number. The backend looks for the license that email pays for, reads the order from Polar, and checks that Polar has the same email for it. The new license then takes the old one’s subscription, its paid windows, and its payments, renewals land on it, and the old key stops working. A wrong email or order number says only that nothing matches, and each license and each address get five tries an hour.
+A server reinstalled without its `license.key` gets a new license at the next `/allay link`. Since 7.0 a card subscription follows it: on the License page of the new server’s panel, under “Restore a purchase”, the payer gives the email and the order number from Polar’s receipt, either the order’s id or its invoice number. The backend looks for the license that email pays for, reads the order from Polar, and checks that Polar has the same email for it. The new license then takes the old one’s subscription, its paid windows, and its payments, renewals land on it, and the old key stops working. A wrong email or order number says only that nothing matches, and each license and each address get five tries an hour.
 
 Stars move in the bot. The operator presses “Restore in the bot” in the new server’s panel (a one-time link into the bot, 10 minutes, for the full role only) or, with a plugin before 7.0, opens the new server’s `/allay link` in Telegram, from the account that paid. The bot lists that account’s servers with Stars paid and time left. One tap moves the same things a card receipt moves, and the old key stops working. Telegram keeps naming the old license in a Stars subscription’s renewals, so the old license points to the new one, and renewals land there.
 

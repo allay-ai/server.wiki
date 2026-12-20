@@ -83,12 +83,12 @@ Its pages, all on `/api/panel` ([HTTP API](HTTP-API#other-endpoints)):
 - **Usage**: questions by day split into answered, errors, and cancelled, the money spent each day, the models that answered, and the tools with their failures, over 7, 30, or 90 days.
 - **Players**: the server’s players with names from its directory (a player with full privacy on by pseudonym only), a search, the blocked ones, and each player’s page with their questions as numbers.
 - **Servers**: every server on the license, a network’s too.
-- **License**: the plan, tier, limit, renewal, and Polar’s portal for a card subscription. Buying, switching, and top-ups go through `/allay panel`'s chest for now.
+- **License**: the plan, tier, limit, renewal, and Polar’s portal for a card subscription, then buying from top to bottom: the plans by tier with their prices, the current one marked and the others with a switch’s “+N % to the limit”, a promo code, top-ups on a paid plan, restoring a purchase, and a Solo license’s player. A card opens Polar’s checkout and comes back to `/panel/license?checkout=<id>`, Stars open Telegram’s payment form from an invoice link in a new tab, and the page updates by itself once the payment lands. Russia and Belarus see Stars only (by Cloudflare’s `cf-ipcountry`), everyone else the card first and Stars second. `/allay panel`'s picks (`?plan=`, `?topup=`, `?open=restore`) and `?promo=` open the page at that place.
 - **Sign-ins**: who has the panel open, with which role, and the server’s journal.
 
 A plan’s money shows as a share of the limit open now, a server’s own key (BYOK) in dollars. No page shows what anyone asked, what Allay answered, or what it remembers.
 
-The full role (`allay.admin` in the game) blocks and unblocks a player on this server, clears a player’s conversation with Allay as their `/allay new` does, clears the server’s shared conversation of public questions on one server or all, and signs every browser out. Each asks first. The view-only role (`allay.panel.view`) sees the same pages without those buttons, and a payer from the bot sees the license only. Nobody erases a player’s data here: that stays with the player (`/allay forget`) and allay.chat.
+The full role (`allay.admin` in the game) blocks and unblocks a player on this server, clears a player’s conversation with Allay as their `/allay new` does, clears the server’s shared conversation of public questions on one server or all, and signs every browser out. Each asks first. The view-only role (`allay.panel.view`) sees the same pages without those buttons, and the prices with their buttons off and marked “view only”. A payer from the bot sees the license only and pays there, as the full role does. Restoring Stars through the bot takes the full role, since whoever opens that link ties the server to their Telegram account. Nobody erases a player’s data here: that stays with the player (`/allay forget`) and allay.chat.
 
 The server panel speaks English, Russian, and Spanish. It starts in the browser’s language and keeps the reader’s pick in that browser. The Allay panel at `/admin` stays in English.
 
@@ -241,7 +241,7 @@ Plans of your own, with their own prices, budgets, and products, live in [`allay
 |---|---|---|
 | `API_URL` | The backend’s public address. The Telegram webhook goes to `API_URL/api/telegram/webhook` | `https://allay.chat` |
 | `PUBLIC_URL` | Where people reach the backend in a browser, with any path prefix. `/allay init` links and the panel start here | `API_URL` |
-| `PANEL_URL` | The site’s server panel. A link from `/allay panel` or the bot’s `/panel` opens its enter page with a one-time token after `#`, and a card checkout from the cabinet returns here. Since 7.0 | `https://allay.chat/panel/` |
+| `PANEL_URL` | The site’s server panel. A link from `/allay panel` or the bot’s `/panel` opens its enter page with a one-time token after `#`, and a card checkout from the panel returns to its `license` page. Since 7.0 | `https://allay.chat/panel/` |
 
 ### Access
 
