@@ -11,7 +11,7 @@ Make a folder and put this file in it. Replace the version and every `change-me`
 ```yaml
 services:
   allay:
-    image: ghcr.io/allay-ai/server:6.9.0
+    image: ghcr.io/allay-ai/server:7.0.0
     restart: unless-stopped
     depends_on: [allay-mongo]
     # This machine only. Another machine reaches it through a reverse proxy with TLS.
@@ -65,7 +65,7 @@ When Minecraft runs in the same Compose project, use the service name: `http://a
 
 ## 5. Open the admin panel and add your key
 
-1. In the game, as an operator, run `/allay init`. The plugin shows a link that works once, for 30 minutes.
+1. In the game, as an operator, run `/allay panel` and click **Open the Allay panel** (`/allay init` before plugin 7.0). The plugin shows a link that works once, for 30 minutes.
 2. Open it and create the panel’s owner account.
 3. On the Settings page, paste your `OPENROUTER_API_KEY`. Optionally set the model and a `PERPLEXITY_API_KEY` for faster web search.
 4. Ask something in the game with `/ask`.
