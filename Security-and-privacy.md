@@ -53,6 +53,8 @@ Runs never hold a player’s id or name. Each player shows up there as a **pseud
 
 The backend’s log carries run ids and tenants. It never holds a player’s name, id, question, or answer, nor a key, a license, or a token. The one code it prints is a hosted backend’s first setup code.
 
+The backend refuses a request body larger than 2 MB. An error inside the backend reaches the client only as `500 { "error": { "code": "INTERNAL_ERROR", "message": "Internal server error" } }`, never with its details. Every API answer carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`.
+
 ## The server panel
 
 Since 7.0 a hosted backend gives each license a panel of its own server, without accounts or passwords. Whoever may open it gets a one-time link: an operator with `allay.panel` (full) or `allay.panel.view` (read-only) through `/allay panel`, and whoever paid for the server in Stars through the bot’s `/panel` or the server’s card (the payer’s role). The token rides after `#`, so it never reaches a log or a `Referer`. It works once and for 10 minutes, and only its digest is kept.

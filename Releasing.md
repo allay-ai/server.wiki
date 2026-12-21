@@ -2,7 +2,7 @@ Nothing deploys by itself. Every push to `master` that touches the server runs t
 
 ## Make a release
 
-1. Add a `## X.Y.Z` section to `CHANGELOG.md`: patch for fixes, minor for features, major for breaking changes. Push it.
+1. Add a `## X.Y.Z` section to `CHANGELOG.md`: patch for fixes, minor for features, major for breaking changes. Push it. Each point says in a sentence or two what the people who run the backend get, with an emoji and a **bold headline**: no setting names, API fields, error codes, or internals, except what someone must do when updating. Those details go to the wiki page that owns them, and the point links it.
 2. Run the “Release” workflow:
 
    ```bash

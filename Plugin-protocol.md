@@ -34,7 +34,7 @@ The caller’s **tenant** is `license:<id>` on a hosted backend and `self` on a 
 
 `POST /api/v2/chat`
 
-Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugin-Version`, `Authorization` (see [Who is asking](#who-is-asking)), and for the server’s own key `X-Provider-Key` with a `provider` block (since 5.0, see [Providers and billing](Plugin-protocol-billing)). The v1 header `X-OpenRouter-Token` still works as such a key with the default models.
+Headers: `Content-Type: application/json`, `Accept: text/event-stream`, `X-Plugin-Version`, `Authorization` (see [Who is asking](#who-is-asking)), and for the server’s own key `X-Provider-Key` with a `provider` block (since 5.0, see [Providers and billing](Plugin-protocol-billing)). The v1 header `X-OpenRouter-Token` still works as such a key with the default models. Since 7.0 every request to the backend carries a `User-Agent` that names the loader: `Allay-Spigot/<version> (Minecraft Plugin)`, `Allay-Fabric/<version> (Minecraft Mod)`, or `Allay-NeoForge/<version> (Minecraft Mod)`.
 
 ```json
 {

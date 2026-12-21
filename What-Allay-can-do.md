@@ -59,4 +59,6 @@ Three tools run on the backend itself:
 
 A question from `/askall` reaches every player online, and so does the answer. The agent doesn’t reveal the asker’s coordinates or memories, and the run goes without a book or the locator bar. Every player gets the buttons in a public answer, except command and chat message buttons, which only private answers carry.
 
+Since 6.36 a public question shares its thread with other players’ words, so it also goes without the asker’s memories and remembered places, and without `get_player_status`, `get_locations`, `goals`, `reminders`, `allay_settings`, `sort_inventory`, `build`, `send_message`, and the task tools. The prompt sends the asker to a private `/ask` for those.
+
 Next: [Memory and traces](Memory-and-traces)
