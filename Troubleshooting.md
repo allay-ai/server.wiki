@@ -36,7 +36,7 @@ The panel’s cookie is `Secure` everywhere but `localhost`. Put the backend beh
 | `TOKEN_REQUIRED`, `TOKEN_INVALID` | A self-hosted backend got no token, or the wrong one | Set `server.token` to the backend’s `PLUGIN_TOKEN` |
 | `TOKEN_NOT_SET` | The self-hosted backend has no `PLUGIN_TOKEN` | Set one of 24 characters or more, and the same in `server.token` |
 | `SUBSCRIPTION_INACTIVE`, `QUOTA_EXCEEDED` | Nothing paid for now, or the period’s limit is spent | Pay again, or wait for `resets_at` |
-| `SOLO_PLAYER_TAKEN` | A Solo license answers one player, and another one already has it (since 6.12) | Its payer hands it on from the server’s card in the bot’s `/status`, or an admin on the license’s page |
+| `SOLO_PLAYER_TAKEN` | A Solo license answers one player, and another one already has it (since 6.12) | Its payer hands it on from the server’s card in the bot’s `/status` or on the server panel’s License page, or an admin on the license’s page in the admin panel |
 | `PLAYER_LIMIT` | The license keeps `MAX_PLAYERS_PER_LICENSE` players with an agreement already (since 6.36) | A player who withdraws frees a place; the backend’s owner raises the limit |
 | `SERVER_LIMIT` | The license has seen `MAX_SERVERS_PER_LICENSE` servers in the last 30 days (since 6.36) | Use a license per server; an old server frees its place 30 days after it was last seen |
 | `PLAYER_BLOCKED` | The backend’s admins blocked this player on this server (since 6.2) | An admin unblocks them on the player’s page in the panel |
