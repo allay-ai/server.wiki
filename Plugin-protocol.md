@@ -13,7 +13,7 @@ Server 6.0 keeps the paths and the bodies of v2 but breaks one thing on purpose:
 
 ## Who is asking
 
-Since 6.0. Every endpoint below wants `Authorization: Bearer …`, except `GET /api/health`, `POST /api/v2/license` without a license, a player’s copy by link (`GET /api/v2/exports/{token}`, since 6.9), and Telegram’s webhook:
+Since 6.0. Every endpoint below wants `Authorization: Bearer …`, except `GET /api/health`, `POST /api/v2/license` without a license, and a player’s copy by link (`GET /api/v2/exports/{token}`, since 6.9). [Security and privacy](Security-and-privacy#every-request-says-who-sends-it) lists every open route, the webhooks and the pay page’s API included:
 
 - **A hosted backend** (billing on) wants the server’s license, `<license id>.<secret>`. A license only identifies: a server that brings its own key (BYOK) gets one free from `POST /api/v2/license` and sends it next to `X-Provider-Key`. Paying for it is what turns on the backend’s own key.
 - **A self-hosted backend** (`SELFHOSTED=1`) wants its `PLUGIN_TOKEN`, a secret of at least 24 characters the operator sets in the backend’s environment and in the plugin’s `server.token`. A backend without one answers no plugin at all (`503 TOKEN_NOT_SET`), never everyone.
@@ -21,7 +21,7 @@ Since 6.0. Every endpoint below wants `Authorization: Bearer …`, except `GET /
 | Code | Status | Meaning |
 |---|---|---|
 | `LICENSE_REQUIRED` | 401 | A hosted backend got no `Authorization` (before 6.0: 402 without a key) |
-| `LICENSE_INVALID` | 401 | Unknown license, wrong secret, or a license the backend revoked after a refund |
+| `LICENSE_INVALID` | 401 | Unknown license, wrong secret, or a license the backend revoked: after a refund, or since 7.0 once its subscription moved to a new license |
 | `TOKEN_REQUIRED` | 401 | A self-hosted backend got no token |
 | `TOKEN_INVALID` | 401 | The token isn’t the backend’s `PLUGIN_TOKEN` |
 | `TOKEN_NOT_SET` | 503 | The self-hosted backend has no `PLUGIN_TOKEN` of 24 characters or more |

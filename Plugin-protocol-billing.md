@@ -36,7 +36,7 @@ The same codes can arrive as an `error` event when the provider only fails mid-r
 
 Without a key, the request runs on the backend’s own key and models. The plugin sends `Authorization: Bearer <license>`, where the license is `<license id>.<secret>` from `POST /api/v2/license`. The backend ignores everything the plugin says about the model.
 
-Since 7.0 a license that never paid gets a trial on its first `POST /api/v2/chat` on the backend’s key: a budget like a paid one, or a share of the trial of a server it was recognised as (see [Who pays for the model](Who-pays-for-the-model#the-trial)). The v1 endpoints never start one.
+Since 7.0 a license that never paid gets a trial on its first `POST /api/v2/chat` on the backend’s key: its own budget for a few days, or a share of the trial of a server it was recognised as by its address. A server recognised by its name and MOTD alone gets no trial and reads as `trial: "ended"` (see [Who pays for the model](Who-pays-for-the-model#the-trial)). The v1 endpoints never start one.
 
 | Code | Status | Meaning |
 |---|---|---|
@@ -63,9 +63,10 @@ A backend with billing off (`SELFHOSTED=1`, as on a server’s own backend) neve
 | `POST /api/v2/license` without `Authorization` | `200 { "license": "<id>.<secret>", "license_id", "claim_code", "pay_url": "https://allay.chat/pay/<claim code>/", "claim_expires_at" }`: a new license. The plugin keeps `license` in `plugins/Allay/license.key` and shows `pay_url` without reading it, so older plugins get the pay page too. Before 7.0, and with `PAY_ON_SITE` off, `pay_url` is `https://t.me/<bot>?start=<claim code>`. Free, and limited to 5 a day per client address since 7.0 (`LICENSES_PER_ADDRESS_DAY`, an IPv6 /64 counts as one. 10 an hour before) and 500 an hour in all |
 | `POST /api/v2/license` with `Authorization: Bearer <license>` | The same shape without `license`: a fresh claim code for the existing license |
 | `GET /api/v2/license` with `Authorization` | `200` with the status below. Since 7.0 an optional `?country=XX` (the operator’s country from the plugin’s GeoIP) picks the ways to pay. The backend uses it for this answer only and never keeps it |
+| either `POST` on a backend with neither the bot nor card payments set up | `503 BILLING_UNAVAILABLE` |
 | any of them with billing off | `200 { "billing": false }` |
 
-Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"?, "max_players"? }`: `name` (≤ 64 chars) is the server’s name as the bot shows it to the payer, and the plugin sends its MOTD without formatting codes. `max_players` (since 7.0) is `max-players` from server.properties, which helps recognise a server that had a trial. A value that isn’t a whole number is dropped. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server’s. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
+Both `POST`s take an optional body `{ "name": "…", "loader"?, "side"?, "max_players"? }`: `name` is the server’s name as the bot and the panel show it to the payer, cut to 64 characters. The plugin sends `server.name` from its config, else its MOTD without formatting codes. With `Authorization`, a name a server of the license registered with `PUT /api/v2/server` wins over the body’s. `max_players` (since 7.0) is `max-players` from server.properties, which helps recognise a server that had a trial. A value that isn’t a whole number is dropped. Since 6.12, a new license whose `side` is `integrated` or `client` is a **Solo** license while the backend sells Solo plans (`SOLO_PLANS`). Every other is a server’s. A Solo license serves one player: the first who asks on it takes it, by pseudonym, and anyone else gets `SOLO_PLAYER_TAKEN`.
 
 The status:
 
@@ -77,7 +78,7 @@ The status:
   "active": true,
   "kind": "server",                       // since 6.12: server, or solo for one player
   "bound": true,                          // solo only: a player has it
-  "plan": "month",                        // week | month | year | solo_week | solo_month | solo_year; null before the first payment
+  "plan": "month",                        // a plan id below (since 7.0 also advanced_* and offer_<id>); null before the first payment
   "paid_until": "2026-11-14T10:00:00Z",   // null before the first payment
   "renews": true,                         // a Stars or card subscription renews it by itself
   "quota": { "used_percent": 62, "resets_at": "2026-11-14T10:00:00Z" },
@@ -104,7 +105,7 @@ The status:
 
 Since 7.0 the status carries everything the plugin’s plan screen, the site’s cabinet, and the bot show, made by one function (`account.ts`), so all three agree. Operators see percentages, never dollars, and nothing here names a secret, an email, a Telegram id, or an address.
 
-- `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. While a subscription renews the license, its own plan doesn’t sell again by card, nor as a Stars subscription. Every other plan sells, as a switch.
+- `plans` are the plans on sale for this license, as the pay page lists them: `stars` and `eur` where that way sells the plan now, else `null`. Each names its `tier` and `days`, and `stars_renews` and `card_renews` say whether that way renews it by itself. A personal offer comes first with `offer: true`. It and a plan of your own from `allay.toml` add their `name` by language and about how many `questions` they buy. While a subscription renews the license, its own plan doesn’t sell again by card, nor as a Stars subscription. Every other plan sells, as a switch.
 - `switch` sits on each plan other than the current one that sells now (`stars` or `eur` isn’t `null`) while a paid plan runs, a personal offer past its date included. Its bonus follows decision-10: each paid window open now is worth what was paid for it × the smaller of the share of its time left and the share of its budget left. That credit buys the new plan’s budget at the new plan’s price in the same currency. `bonus_percent` is the bonus against the new plan’s limit (a year’s limit is its 30 days), and `limit_percent` is the new limit with the bonus against today’s.
 - Paying for such a plan switches (since 7.0): the new plan starts today, the bonus opens as a window of its own on the new plan’s tier until the new plan’s end, the old paid windows close, a card subscription ends at once in Polar, and a Stars subscription stops renewing. `bonus_percent` then shows that bonus against the new plan’s limit, so the plugin can say how much larger the limit is ([Switching plans](Who-pays-for-the-model#switching-plans)).
 - `topups` are one-off top-ups for the tier of the paid plan running now, never on a trial or a budget an admin gave: by default €7.50, €14, €27, €66.50 by card and 250, 500, 1000, 2500 ⭐ (`TOPUP_CARD_PRESETS`, `TOPUP_STARS_PRESETS`), each as `percent`, “+N % to the limit”. Only the presets that still fit the license’s room for 30 days (`TOPUP_LIMIT_30_DAYS`) are listed. `available` is `true` while one of them sells (since 7.0). The plugin sells nothing itself: a card top-up goes through the pay page, a Stars one through an [invoice link](#stars-by-an-invoice-link) ([Top-ups](Who-pays-for-the-model#top-ups)).
@@ -122,13 +123,15 @@ Since 7.0 `pay_url` opens the server’s pay page. On allay.chat that address le
 | `week` | 150 | 7 days |
 | `month` | 500 | 30 days, renews by itself as a Stars subscription |
 | `year` | 5000 | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days (since 7.0. Before, 10 000 ⭐ for twelve windows of 30 days) |
+| `advanced_month` | 1200 | Since 7.0, on the Advanced tier’s model: 30 days, renews by itself as a Stars subscription |
+| `advanced_year` | 10 000 | Since 7.0, on the Advanced tier’s model: 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days |
 | `infinity` | not sold | 366 days. Since 6.9 an owner grants it in the admin panel |
 
 Each plan’s budget is a setting (`PLAN_*_BUDGET`, `PLAN_*_TOTAL`, `PLAN_INFINITY_BUDGET`), and operators see it as a percentage only.
 
 A payment for the same plan while a period runs adds its budget at once and moves `paid_until` further. Another plan switches, as above.
 
-Since 7.0 the backend also sells `month` (€7) and `year` (€70), and for Solo `solo_month` (€3) and `solo_year` (€25), by card through Polar, as subscriptions: a month renews every 30 days, a year every 365. Weeks aren’t sold by card. `manage_url` in the status links to Polar’s customer portal, where the payer cancels after signing in with a code sent to their email. The plugin may show it to operators as is.
+Since 7.0 the backend also sells `month` (€7), `year` (€70), `advanced_month` (€19), and `advanced_year` (€190), and for Solo `solo_month` (€3), `solo_year` (€25), `solo_advanced_month` (€7), and `solo_advanced_year` (€65), by card through Polar, as subscriptions: a month renews every 30 days, a year every 365. Weeks aren’t sold by card. `manage_url` in the status links to Polar’s customer portal, where the payer cancels after signing in with a code sent to their email. The plugin may show it to operators as is.
 
 Since 6.12 a Solo license buys Solo plans instead, and a server’s license never does. They’re sold only while `SOLO_PLANS` is on (off until the mods ship):
 
@@ -137,6 +140,8 @@ Since 6.12 a Solo license buys Solo plans instead, and a server’s license neve
 | `solo_week` | 50 | 7 days |
 | `solo_month` | 150 | 30 days, renews by itself as a Stars subscription |
 | `solo_year` | 1500 | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days (since 7.0. Before, 3000 ⭐ for twelve windows of 30 days) |
+| `solo_advanced_month` | 400 | Since 7.0, on the Advanced tier’s model: 30 days, renews by itself as a Stars subscription |
+| `solo_advanced_year` | 4000 | Since 7.0, on the Advanced tier’s model: 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days |
 
 On the server’s card in the bot’s `/status` the payer hands a Solo license to another player, once every `SOLO_RELEASE_DAYS` (30), and an admin may in the panel any time.
 
@@ -147,10 +152,11 @@ Since 7.0 the plugin asks the backend for a Stars invoice link itself, with no c
 | Request | Answer |
 |---|---|
 | `POST /api/v2/license/stars` with `Authorization: Bearer <license>` and `{ "plan", "promo"?, "locale"? }` | `200 { "url", "stars", "renews" }`: an invoice for a plan the status lists with `stars` now, a switch included, at the promo code’s price where the code lowers that plan in Stars. `renews` is `true` for a 30-day subscription. `locale` picks the invoice’s language: en, ru, es, pt, or de, English for the rest |
-| `{ "topup": <stars>, "locale"? }` | the same for a one-off top-up, one of `topups.presets` with `method: "stars"` |
+| `{ "topup": <stars>, "locale"? }` | the same for a one-off top-up of that many Stars: any whole number from `TOPUP_MIN_STARS` to `TOPUP_MAX_STARS` (250–10 000) that fits the room `topups` counts. The plugin offers `topups.presets` with `method: "stars"` |
+| both `plan` and `topup`, neither, or `topup` with `promo` | `400 BAD_REQUEST` |
 | a plan not sold in Stars now, a top-up that doesn’t fit, a code that doesn’t lower the plan | `409 PLAN_UNAVAILABLE`, `409 TOPUP_UNAVAILABLE`, `409 PROMO_INVALID` with `problem` |
 | a backend without the bot, a blocked license, Telegram not answering | `409 STARS_OFF`, `409 LICENSE_BLOCKED`, `502 PROVIDER_FAILED` |
-| more than 20 card checkouts and Stars links an hour for one license | `429 RATE_LIMITED` with `retry_after` |
+| more than 20 card checkouts and Stars links an hour for one license, or more than 20 promo codes an hour for one license or address | `429 RATE_LIMITED` with `retry_after` |
 | a self-hosted backend | `503 BILLING_UNAVAILABLE` |
 
 Whoever pays the link becomes the server’s payer in the bot: `/panel`, the stop and resume buttons, and the payer’s notices (a payment, a failed renewal, a plan that ends without renewing: three days before and on its last day) follow that account, and the account that paid before hears it. While another account’s own Stars pay for the server (its own subscription renews, or a plan’s period it paid still runs), Telegram’s form refuses everyone else, so a kept or forwarded link can’t take a server over. A renewal never changes the payer.

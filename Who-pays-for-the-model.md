@@ -30,7 +30,7 @@ The server runs on the backend’s own key and models, which the plugin can’t 
 
 Each plan’s limit is a budget of model costs, a setting of the backend (`PLAN_*_BUDGET`, `PLAN_*_TOTAL`). allay.chat names no amount in dollars: the models and their prices change, so an amount would be no promise.
 
-A backend may sell plans of its own next to these, declared in [`allay.toml`](Configuration-file#plans), and take any plan off sale. `PAYMENT_PROVIDERS` picks whether it takes Stars, cards, or both.
+A backend may sell plans of its own next to these, declared in [`allay.toml`](Configuration-file#plans), and take any plan off sale. `PAYMENT_PROVIDERS` picks whether it takes Stars, cards, or both. Polar takes no buyers in Russia or Belarus, so an operator there sees Stars only: the plugin sends the operator’s country by GeoIP, the site sends the visitor’s, and a card checkout from there is refused.
 
 The limit counts what the server’s questions really cost: the model, web search, and session summaries. Since 6.36 a question cancelled while the model streams a step pays for that step too, since the provider bills what it streamed: the average cost of the run’s finished steps, or $0.001 when the first step is cancelled. Paying for the same plan while a period runs adds its limit at once and moves the end date. Another plan is a switch, described below. The plugin shows operators the limit as a percentage, never in dollars. A new server gets a trial first, described below.
 
@@ -78,7 +78,7 @@ Since 7.0 a server on a paid plan can buy more of its limit once, without a subs
 - It buys the tier of the plan running now: a top-up of an Advanced plan runs on Advanced.
 - Questions spend the plan’s money first and the top-up’s after it. A year’s limit per 30 days doesn’t hold a top-up back, so a top-up is how a year that hit its monthly share goes on.
 - It lasts 365 days, but runs only while a plan does. When the plan ends, the top-up waits for the next one. It never extends a plan, and a switch of plans neither counts it nor closes it.
-- A license adds at most `TOPUP_LIMIT_30_DAYS` ($200) of top-ups in 30 days, by card and Stars together, and a move to a new license keeps counting them. The checkout and Telegram’s pre-checkout check it, and so does the payment: of two checkouts paid at once, the one past the limit goes back in full. One top-up is between `TOPUP_MIN_EUR` and `TOPUP_MAX_EUR` (€5–100) by card, or between `TOPUP_MIN_STARS` and `TOPUP_MAX_STARS` (250–10 000 ⭐).
+- A license adds at most `TOPUP_LIMIT_30_DAYS` ($200 of limit) by top-ups in 30 days, by card and Stars together, and a move to a new license keeps counting them. The checkout and Telegram’s pre-checkout check it, and so does the payment: of two checkouts paid at once, the one past the limit goes back in full. One top-up is between `TOPUP_MIN_EUR` and `TOPUP_MAX_EUR` (€5–100) by card, or between `TOPUP_MIN_STARS` and `TOPUP_MAX_STARS` (250–10 000 ⭐).
 - A refund, a lost chargeback, or “Refund and revoke” takes a top-up back like a plan’s payment, and a move to a new license takes it along.
 
 By card the pay page makes a checkout for the amount picked, on one top-up product the backend makes in Polar, with a price of its own for that checkout. A paid order buys what its euros buy at the markup, never more than the checkout asked. In Stars the server panel or the plugin makes a one-off invoice link.
@@ -98,7 +98,7 @@ A promo code lowers a price or gives days outright:
 - **A percentage off**, or **an amount off** in euros and in Stars.
 - **A gift**: days and a budget on a tier, without paying. It applies at once.
 
-The panel makes one code or a batch of random ones, with limits on uses in all and per license, dates, the plans it lowers, and whether card renewals keep the discount. Personal offers are never discounted. The payer types a code in the pay page’s or the server panel’s field, or opens the page with `?promo=CODE`. Since 7.0 the bot takes no codes. A card gets the discount from Polar at checkout, and Stars get a cheaper invoice. A Stars subscription keeps that price on every renewal, since Telegram can’t change it. A code that doesn’t work says why: unknown, off, not started, ended, used up, already used by this license, or not for this plan. A license, an address, or a Telegram account tries at most 20 codes an hour. A code’s limits are checked again when the payment comes: of two checkouts or invoices made with a code meant once per license, the second payment goes back in full. A gift redeemed several times at once gives one gift.
+The panel makes one code or a batch of random ones, with limits on uses in all and per license, dates, the plans it lowers, and whether card renewals keep the discount. Personal offers are never discounted. The payer types a code in the pay page’s or the server panel’s field, or opens the page with `?promo=CODE`. Since 7.0 the bot takes no codes. A card gets the discount from Polar at checkout, and Stars get a cheaper invoice. A Stars subscription keeps that price on every renewal, since Telegram can’t change it. A code that doesn’t work says why: unknown, off, not started, ended, used up, already used by this license, or not for this plan. A license or an address tries at most 20 codes an hour. A code’s limits are checked again when the payment comes: of two checkouts or invoices made with a code meant once per license, the second payment goes back in full. A gift redeemed several times at once gives one gift.
 
 ### A lost license.key
 
@@ -116,12 +116,12 @@ One license serves a BungeeCord or Velocity network: copy the same `license.key`
 
 ### The trial
 
-Since 7.0 a new license gets a trial budget on its first question to the backend’s models: a small budget for 7 days (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, and a license gets one trial only.
+Since 7.0 a new license gets a trial budget on its first question to the backend’s models: a small budget for 7 days (`TRIAL_BUDGET`, `TRIAL_DAYS`). `/allay link` and BYOK never start one, nor does a license that already paid or got a budget, and a license gets one trial only.
 
 The backend remembers each server that had a trial for 365 days, so a fresh `license.key` on the same server doesn’t start another:
 
 - The same IPv4 address or IPv6 /64 is the same server.
-- Otherwise it compares the server’s name (`server.name`) and MOTD by trigram similarity, after taking out colour codes, versions, and words every server has (server, smp, survival…). A similar name gives 60 points, a similar MOTD 45, and the same unusual `max-players` 15 more next to either. 50 points make it the same server.
+- Otherwise it compares the server’s name (`server.name`) and MOTD by trigram similarity, after taking out colour codes, versions, and words every server has (server, smp, survival…). A similar name gives 60 points (35 when it’s only fairly similar), a similar MOTD 45 (or 25), and the same unusual `max-players` 15 more next to either. 50 points make it the same server.
 - Stock values count for nothing: “A Minecraft Server”, a LAN world’s “Steve – New World”, 20 players on a dedicated server and 8 in a LAN world.
 
 A server on the same address shares the trial of the server it was before: what’s left and when it ends. When the money runs out, both hear that the trial is over. A server recognised only by its name and MOTD gets no trial: neither its own nor what’s left of the other’s, since anyone can copy a name and a MOTD from a server list and spend someone else’s trial. Two unrelated servers with the same name may be taken for one: an admin then gives the license a trial of its own on its page in the panel.
@@ -130,7 +130,15 @@ All trials together stay within rolling windows: $3 in 24 hours, $12 in 7 days, 
 
 ### Solo licenses
 
-Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player’s own game: a singleplayer world or a LAN world they host. A Solo license answers its first player only, and anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player on the server’s card in the bot’s `/status`, once every `SOLO_RELEASE_DAYS`, and an admin may on the license’s page any time. The backend sells them only with `SOLO_PLANS` on, as allay.chat has it since the mods shipped. With it off, every license is a server’s.
+Since 6.12 the backend knows a second kind of license, for Allay as a mod in one player’s own game: a singleplayer world or a LAN world they host. A Solo license answers its first player only, and anyone else gets `SOLO_PLAYER_TAKEN`. It buys Solo plans, with a smaller limit for one player, and its payer hands it to another player on the server’s card in the bot’s `/status` or on the server panel’s License page, once every `SOLO_RELEASE_DAYS` (30 days), and an admin may on the license’s page any time. The backend sells them only with `SOLO_PLANS` on, as allay.chat has it since the mods shipped. With it off, every license is a server’s.
+
+| Plan | Stars | Period |
+|---|---|---|
+| Solo week | 50 | 7 days |
+| Solo month | 150 or €3 by card | 30 days, renews by itself |
+| Solo year | 1500 or €25 by card | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days. By card it renews every year |
+| Solo Advanced month | 400 or €7 by card | 30 days, renews by itself |
+| Solo Advanced year | 4000 or €65 by card | 365 days, the whole year’s limit from day one, at most two months’ worth in each 30 days. By card it renews every year |
 
 ## A self-hosted backend
 

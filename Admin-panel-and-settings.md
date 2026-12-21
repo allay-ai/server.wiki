@@ -117,6 +117,8 @@ Each setting shows a plain name next to the name of the environment variable it 
 |---|---|---|
 | `PERPLEXITY_API_KEY` | Perplexity’s Search API for web search on the backend’s own key | unset, so `SEARCH_MODEL` searches |
 | `SEARCH_MODEL` | Online model for web search without a Perplexity key, and for servers with their own key | `perplexity/sonar` |
+| `SCHEMATICS_REPO` | The GitHub repository whose `index.json` the build search reads, as owner/name. Since 6.33 | `allay-ai/schematics` |
+| `SCHEMATICS_REFRESH_SECONDS` | How often the build search looks for a newer catalog. Since 6.33 | `600` |
 | `OPENROUTER_API_CTX` | Search context size of the online model: `low`, `medium`, `high` | `medium` |
 
 ### Limits
@@ -127,8 +129,6 @@ Each setting shows a plain name next to the name of the environment variable it 
 | `MAX_AGENT_STEPS` | Model calls per question | `26` (since 6.9) |
 | `MAX_TASK_STEPS` | Model calls per wake of an automation agent | `32` (since 6.9) |
 | `MAX_ACTIVE_RUNS` | Streaming questions at once | `200` |
-| `SCHEMATICS_REPO` | The GitHub repository whose `index.json` the build search reads, as owner/name. Since 6.33 | `allay-ai/schematics` |
-| `SCHEMATICS_REFRESH_SECONDS` | How often the build search looks for a newer catalog. Since 6.33 | `600` |
 | `SSE_PING_MS` | Ping interval that keeps proxies from closing the stream | `15000` |
 | `RUN_DETACH_SECONDS` | How long a run goes on after its plugin’s connection dropped, waiting for it to read on. Since 6.31 | `240` |
 | `RUN_LINGER_SECONDS` | How long a finished run’s events stay for a plugin that lost the last of them. Since 6.31 | `120` |

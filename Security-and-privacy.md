@@ -7,7 +7,17 @@ Since 6.0, the backend answers a plugin only when the request carries `Authoriza
 - **On a hosted backend** (billing on, like `allay.chat`) that’s the server’s license. A server that brings its own key gets a license free from `POST /api/v2/license`, and Allay 6.0 does that by itself. A license identifies the server, and paying for it is what turns on the backend’s own key.
 - **On a self-hosted backend** (`SELFHOSTED=1`) that’s `PLUGIN_TOKEN`, a secret of at least 24 characters you set in the backend’s environment and in the plugin’s `server.token`. Without it the backend answers no plugin at all, rather than everyone who can reach it.
 
-Only six things stay open: `GET /api/health`, `POST /api/v2/license` (a new license, limited per address), a player’s copy by link (`GET /api/v2/exports/<token>`, since 6.9: 32 random bytes in the link are the key, for 24 hours), Telegram’s webhook, which has its own secret, and since 7.0 Polar’s webhook, which checks Polar’s signature and refuses a delivery older than five minutes, and the pay page’s API (`/api/v2/pay/<claim code>`). There the code from `/allay link` is the key: 12 random bytes, only operators see it, it lasts 24 hours, and a newer one replaces it. The page shows no secret, email, Telegram id, or server address, cancelling happens only in Polar’s portal, and moving a subscription takes the payer’s email and the order’s ID from Polar’s customer portal, which only someone who reads that email can open, with five tries an hour and ten a day per email. The admin panel wants a session, and its sign-in locks after failed tries. Since 7.0 the server panel’s enter page (`POST /api/panel/enter`) takes a one-time token from a link that only the license’s plugin or the bot hands out, or the claim code, and the server panel’s API takes the tenant from its session alone (see [The server panel](#the-server-panel)). `/allay init` wants the token too, since its recovery link resets any admin’s password.
+Only these routes stay open, each with a key of its own instead:
+
+- `GET /api/health`: whether the backend is up, its version, and whether billing is on.
+- `POST /api/v2/license`: a new license, limited per address.
+- A player’s copy by link (`GET /api/v2/exports/<token>`, since 6.9): 32 random bytes in the link are the key, for 24 hours.
+- Telegram’s webhook, which has its own secret, and since 7.0 Polar’s webhook, which checks Polar’s signature and refuses a delivery older than five minutes.
+- Since 7.0 the pay page’s API (`/api/v2/pay/<claim code>` with its `checkout`, `release`, `transfer`, and `redeem`), and an older plugin’s pay link (`GET /pay/<claim code>/`), which only sends the browser on into the server panel with the code after `#`. The code from `/allay link` is the key: 12 random bytes, only operators see it, it lasts 24 hours, and a newer one replaces it.
+- The admin panel’s sign-in, setup, and recovery, which lock after failed tries.
+- Since 7.0 the server panel’s enter page (`POST /api/panel/enter`). It takes a one-time token from a link that only the license’s plugin or the bot hands out, or the claim code, and wrong ones count in a limiter of its own, so they never lock the admin panel’s sign-in.
+
+The pay page shows no secret, email, Telegram id, or server address, and cancelling happens only in Polar’s portal. Moving a subscription takes the payer’s email and the order’s ID from Polar’s customer portal, which only someone who reads that email can open, with five tries an hour per license and per address, and ten a day per email. Every other route of the admin panel wants a session, and the server panel’s API takes the tenant from its session alone (see [The server panel](#the-server-panel)). `/allay init` wants the token too, since its recovery link resets any admin’s password.
 
 ## Servers never meet
 
@@ -22,14 +32,14 @@ Since 6.36 a hosted license also has limits of its own, so no license, free ones
 | The session: questions, tool results, answers, and a summary | MongoDB, sealed | 30 days after the last question (`CHAT_TTL_SECONDS`) |
 | A server’s public thread | MongoDB, sealed | 2 hours after the last public question |
 | An automation agent’s thread, and how its tasks ended | MongoDB, sealed | 2 hours after its last wake, outcomes until the next question |
-| Memories: up to 200 short facts and places | MongoDB, sealed | Until the player deletes them, or 365 days after their last question |
-| Deaths: the newest 100, with place, cause, and drops | MongoDB, sealed | 365 days after the player’s last question |
+| Memories: up to 200 short facts and places (`MEMORY_MAX`) | MongoDB, sealed | Until the player deletes them, or 365 days after their last question |
+| Deaths: the newest 100 (`DEATHS_MAX`), with place, cause, and drops | MongoDB, sealed | 365 days after the player’s last question |
 | The player’s state: time zone, settings, goals | MongoDB, sealed | 365 days after the player’s last question |
 | The work state of the player’s automation agents on each server: brief, job, what they wait for. Since 6.31 | MongoDB, sealed (`work_states`) | Until they end, or 30 days after its last change |
 | A link to the player’s copy: only its token’s digest | MongoDB | 24 hours |
 | A server’s chat, while the plugin’s `chat_history` is on: public lines, local lines with who saw them, private messages. It needs nobody’s consent, since everyone on the server reads the chat, and the plugin’s `/allay privacy` says it’s kept. Since 6.34 | MongoDB (`chat_history`): names and texts sealed, the sender and readers as pseudonyms | 72 hours after each line |
-| A player’s consent: which notice they agreed to, its hash, the policy’s revision, the age answer, and when | MongoDB | Until the player withdraws it or is erased, at most 730 days after their last question |
-| A block: the server, the pseudonym, who blocked, and when | MongoDB | Until an admin unblocks the player, even past an erasure |
+| A player’s consent: which notice they agreed to, its hash, the policy’s revision, the age answer, and when | MongoDB | Until the player is erased, at most 730 days after their last question. A withdrawn one stays, marked withdrawn, as proof |
+| A block: the server, the pseudonym, who blocked, and when | MongoDB | Until the player is unblocked in the admin panel or, since 7.0, the server panel, even past an erasure |
 | Runs: numbers per question, the player as a pseudonym | MongoDB | 730 days |
 | The player directory: a pseudonym’s name, UUID, and operator status per server, from the last question | MongoDB | 730 days after the last question |
 | Days: sums of runs, with the day’s pseudonyms | MongoDB | Sums forever. Who played: 730 days |
@@ -38,7 +48,7 @@ Since 6.36 a hosted license also has limits of its own, so no license, free ones
 | A server: the address it connects from, the address players join with, the game and plugin versions | MongoDB | 730 days after its last question |
 | A trial’s fingerprint of a server: its name and MOTD normalised, `max-players`, the address only as an HMAC (an IPv6 address by its /64). Since 7.0 | MongoDB (`trial_prints`) | 365 days, or until the license is deleted. Never in the log, nor the score |
 | The email of whoever pays for a license by card, from Polar: to move a subscription to a new license, and for notices the terms or a breach require. Never for marketing, never in the log. Only admins see it. Since 7.0 | MongoDB, with the license | Until the license is deleted |
-| Polar’s delivery ids, so a delivery counts once. Since 7.0 | MongoDB (`webhook_events`) | 30 days |
+| Polar’s delivery ids, so a delivery counts once, and a mark of a refund or a cancel that came before its order. Since 7.0 | MongoDB (`webhook_events`) | 30 days |
 | A license’s personal offers, and which license used which promo code when, with the payment it came with. Since 7.0 | MongoDB (`offers`, `promo_uses`) | Until the license is deleted |
 | Promo codes with their limits and who made them, and the Polar products the backend made. Since 7.0 | MongoDB (`promos`, `polar_products`) | Kept: an admin turns a code off instead. No personal data |
 | A one-time link into a server panel: its token’s digest, the tenant, the role, who asked (a pseudonym, `console`, or `telegram`). Since 7.0 | MongoDB (`panel_links`) | 10 minutes, or until it’s used |
@@ -57,11 +67,10 @@ The backend refuses a request body larger than 2 MB. An error inside the backend
 
 ## The server panel
 
-Since 7.0 a hosted backend gives each license a panel of its own server, without accounts or passwords. Whoever may open it gets a one-time link: an operator with `allay.panel` (full) or `allay.panel.view` (read-only) through `/allay panel`, and whoever paid for the server in Stars through the bot’s `/panel` or the server’s card (the payer’s role). The token rides after `#`, so it never reaches a log or a `Referer`. It works once and for 10 minutes, and only its digest is kept.
+Since 7.0 a hosted backend gives each license a panel of its own server, without accounts or passwords. Whoever may open it gets a one-time link: an operator with `allay.admin` (full) or `allay.panel.view` (read-only) through `/allay panel`, and whoever paid for the server in Stars through the bot’s `/panel` or the server’s card (the payer’s role). The token rides after `#`, so it never reaches a log or a `Referer`. It works once and for 10 minutes, and only its digest is kept.
 
-The code from `/allay link` also opens the panel, as the server’s cabinet, with the full role: only an operator sees that code, in the game or the console, so it shows the server is theirs. The cabinet’s Stars buttons make an invoice link and leave the server’s code as it is. The full and the payer’s roles pay, switch, top up, or move a subscription, and a read-only session only reads.
-
-The enter page trades the token for a cookie that is `HttpOnly`, `Secure`, `SameSite=Strict`, and sent only to `/api/panel`. Every change must come from the panel’s own origin. The session lasts 24 hours without requests and at most 7 days. Blocking, deleting, or moving the license ends every session of its server, and so does “Sign out everywhere”. The panel’s API takes the tenant from the session alone, never from a request, and an admin panel session and a server panel session never stand in for each other.
+The code from `/allay link` also opens the panel, as the server’s cabinet, with the full role: only an operator sees that code, in the game or the console, so it shows the server is theirs. The cabinet’s Stars buttons make an invoice link and leave the server’s code as it is. The full and the payer’s roles pay, switch, top up, redeem a gift code, move a subscription, or hand a Solo license on, and a read-only session only reads.
+The enter page trades the token for a cookie that is `HttpOnly`, `Secure`, `SameSite=Strict`, and sent only to `/api/panel`. Every change must come from the panel’s own origin. The session lasts 24 hours without requests and at most 7 days. Blocking, deleting, or moving the license ends every session of its server, and so does “Sign out everywhere”, which only the full role has. The panel’s API takes the tenant from the session alone, never from a request, and an admin panel session and a server panel session never stand in for each other.
 
 The server’s operators see its numbers and players there, as the admin panel shows them for one server: the full and the read-only role, never the payer from the bot. Players show by the name of their last question on this server, and a player with full privacy by pseudonym with Steve’s head. A plan’s money shows as a share of the limit, a server’s own key in dollars. The full role blocks a player on this server alone, and clears a player’s conversation with Allay there or the server’s shared conversation of public questions. Memories, places, deaths, and other servers stay. Erasing a player’s data stays with the player (`/allay forget`) and allay.chat’s operators. No page shows what anyone asked, what Allay answered, what a tool got or gave, or what it remembers.
 
@@ -75,7 +84,7 @@ Since 7.0 the server panel and the plugin pay in Stars by an invoice link, witho
 
 Since 7.0 plugins show no claim code, so the panel’s “Restore in the bot” stands in for it: a link into the bot with a one-time token (32 random bytes, 10 minutes, once, kept as SHA-256 in memory only). Only the full role gets one, since whoever opens it ties the server to their Telegram account, as the code did. The bot then offers only what that account itself paid in Stars, so a leaked link moves nobody else’s money.
 
-A move never touches the money. Everything paid stays on the license to its end, only the payer’s own Stars subscription stops renewing, and the bot lets only that payer stop or resume it. A card subscription doesn’t depend on Telegram at all. The log names the license and what happened, never a Telegram id, and the request on the license is gone once it’s answered or done.
+A move never touches the money. Everything paid stays on the license to its end, only the payer’s own Stars subscription stops renewing, and the bot lets only that payer stop or resume it. A card subscription doesn’t depend on Telegram at all. The log names the license and what happened, never a Telegram id (the admin panel shows one to admins and owners only), and the request on the license is gone once it’s answered or done.
 
 ## A player’s consent
 

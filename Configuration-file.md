@@ -5,9 +5,11 @@ Since 7.0 every setting the backend reads can live in one file, `allay.toml`. Pr
 The backend looks in this order and takes the first it finds:
 
 1. `ALLAY_CONFIG_TOML`: the whole file in a variable, for platforms that mount no files.
-2. `ALLAY_CONFIG`: a path. A path that doesn’t exist stops the start.
+2. `ALLAY_CONFIG`: a path. A path that doesn’t exist stops the start, and so does setting both `ALLAY_CONFIG_TOML` and `ALLAY_CONFIG`.
 3. `allay.toml` in the working directory.
 4. `/etc/allay/allay.toml`, where the image expects a mounted file.
+
+Without any of them the backend runs on the environment, the panel, and the defaults. `ALLAY_PROFILE` without a file stops the start.
 
 In Compose, mount it read-only:
 
@@ -34,11 +36,11 @@ Each value comes from the strongest place that sets it, weakest first:
 4. The admin panel.
 5. The environment: a variable of the setting’s own name (`OPENROUTER_API_MODEL`) or an `ALLAY__` path (`ALLAY__MODEL__NAME`).
 
-A value from the environment locks its field in the panel, as before 7.0. A value from the file shows **Set in allay.toml** in the panel, and the panel may still change it: a save there wins over the file until you reset the field. What the backend needs before it reaches MongoDB (the `server`, `database`, `secrets`, `admin`, and `log` sections) never comes from the panel.
+A value from the environment locks its field in the panel, as before 7.0. A value from the file shows **Set in allay.toml** in the panel, and the panel may still change it: a save there wins over the file until you reset the field. What the backend needs before it reaches MongoDB never comes from the panel: `server.port`, `server.host`, `server.selfhosted`, and the `database`, `secrets`, `admin`, and `log` sections. For those the environment wins, then the file, then the default.
 
 ## Profiles
 
-A profile is a table under `[profiles.<name>]` with the same keys as the rest of the file. The name is yours to choose: `dev`, `prod`, `prod-eu`. `ALLAY_PROFILE` picks one, and a name the file doesn’t have stops the start. `extends = "prod"` builds one profile on top of another. Tables merge key by key, and a list replaces the list below it.
+A profile is a table under `[profiles.<name>]` with the same keys as the rest of the file. The name is yours to choose: `dev`, `prod`, `prod-eu`. `ALLAY_PROFILE` picks one, and a name the file doesn’t have stops the start. `extends = "prod"` builds one profile on top of another, and a profile that extends itself, directly or through others, stops the start. Tables merge key by key, and a list replaces the list below it. A file with profiles but no `ALLAY_PROFILE` gives a warning at start and applies only its common part.
 
 ```toml
 [log]
@@ -102,7 +104,7 @@ The first line of the file can point editors at the JSON Schema, so they complet
 
 ## Payments
 
-`payments.providers` lists the ways to pay: `["stars"]`, `["polar"]`, both, or `"none"`. Left out, every provider whose token is set sells. A provider in the list without its token gives a warning at start. `payments.polar.mode` is `live` or `sandbox`. Changing the list takes a restart.
+`payments.providers` lists the ways to pay: `["stars"]`, `["polar"]`, both, or `"none"` (an empty list `[]` means `"none"` too). Left out, every provider whose token is set sells. A provider in the list without its token, or a name that isn’t a provider, gives a warning at start. Leaving a provider out stops only new sales: its subscriptions renew, and its refunds and webhook go on. `payments.polar.mode` is `live` or `sandbox`. Changing the list takes a restart.
 
 ## Plans
 
@@ -131,17 +133,17 @@ product = "00000000-0000-4000-8000-000000000003"
 |---|---|
 | `kind` | `server` or `solo`, which licenses may buy it. `server` when left out |
 | `tier` | The tier it buys: `basic`, `advanced`, or one of [`[tiers]`](#tiers). `basic` when left out. Since 7.0 |
-| `days`, `budget` | The period and what its runs may cost. Required |
-| `cap` | The most it spends in each 30 days of a longer period, as a year does |
+| `days`, `budget` | The period, 1 to 3650 days, and what its runs may cost, $0.01 to $100 000. Required |
+| `cap` | The most it spends in each 30 days of a longer period, as a year does, $0.01 to $100 000 |
 | `renews` | A subscription. In Stars only a 30-day plan renews, since Telegram knows no other period. By card it renews as its Polar product does |
 | `questions` | About how many questions it buys, for the pay page |
-| `name` | Its name by language. `en` is the fallback, and the plan’s id when there’s none |
+| `name` | Its name by language, two-letter codes with up to 64 characters each. `en` is the fallback, and the plan’s id when there’s none |
 | `description` | The Stars invoice’s text, up to 200 characters |
 | `sale` | `false` stops selling it |
 | `stars.price` | Its price in Stars. Without `[plans.<id>.stars]` it isn’t sold in Stars |
-| `polar.price`, `polar.product` | Its price in euros and its Polar product. Without them it isn’t sold by card |
+| `polar.price`, `polar.product` | Its price in euros, 0.5 to 10 000, and its Polar product’s id. Both together, or it isn’t sold by card |
 
-A plan’s id is 2–32 lower-case letters, digits, and underscores, starting with a letter. Removing a plan from the file while subscriptions still renew it stops the start: put it back with `sale = false`.
+A plan’s id is 2–32 lower-case letters, digits, and underscores, starting with a letter, and neither `infinity` nor `topup`, which the backend keeps for itself. Removing a plan from the file while subscriptions still renew it stops the start: put it back with `sale = false`.
 
 ## Tiers
 
@@ -162,7 +164,7 @@ name = { en = "Max", ru = "Max" }
 | `model` | The model its questions run on. It must call tools |
 | `search_model` | Its search model without a Perplexity key. Absent takes `SEARCH_MODEL` |
 | `reasoning` | `unset`, `low`, `medium`, or `high`. Absent takes `OPENROUTER_REASONING_EFFORT` |
-| `rank` | Its place among the tiers. A question runs on the highest-ranked tier with money left |
+| `rank` | Its place among the tiers, a whole number from -1000 to 1000. A question runs on the highest-ranked tier with money left |
 | `name` | Its name by language, shown on the pay page, in the server panel, and on the bot’s server card |
 
 A tier’s id follows a plan’s rules. A window whose tier leaves the file runs as Basic.
@@ -303,7 +305,14 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `plans.advanced_year.stars.price`, `.budget`, `.cap`, `.polar.price`, `.polar.product` | `PLAN_ADVANCED_YEAR_STARS`, `PLAN_ADVANCED_YEAR_TOTAL`, `PLAN_ADVANCED_YEAR_BUDGET`, `PLAN_ADVANCED_YEAR_EUR`, `POLAR_PRODUCT_ADVANCED_YEAR` |
 | `plans.solo_advanced_month.…` | `PLAN_SOLO_ADVANCED_MONTH_STARS`, `_BUDGET`, `_EUR`, `POLAR_PRODUCT_SOLO_ADVANCED_MONTH` |
 | `plans.solo_advanced_year.…` | `PLAN_SOLO_ADVANCED_YEAR_STARS`, `_TOTAL`, `_BUDGET`, `_EUR`, `POLAR_PRODUCT_SOLO_ADVANCED_YEAR` |
-| `tiers.advanced.model`, `.search_model`, `.reasoning` | `TIER_ADVANCED_MODEL`, `TIER_ADVANCED_SEARCH_MODEL`, `TIER_ADVANCED_REASONING` |
+
+### `[tiers]`: Tiers
+
+| Key | Variable |
+|---|---|
+| `tiers.advanced.model` | `TIER_ADVANCED_MODEL` |
+| `tiers.advanced.search_model` | `TIER_ADVANCED_SEARCH_MODEL` |
+| `tiers.advanced.reasoning` | `TIER_ADVANCED_REASONING` |
 
 ### `[billing]`: Billing
 

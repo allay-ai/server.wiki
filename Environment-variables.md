@@ -29,7 +29,7 @@ Without `SECRETS_KEY`, mount `/data` as a volume. Otherwise the key file dies wi
 | `APP_VERSION` | The version `/api/health` reports. The image build sets it | `dev` |
 | `TZ` | The time zone of the logs | UTC |
 | `LOG_LEVEL` | The least a log line must weigh to show: `debug`, `info`, `warn`, or `error`. Since 7.0 | `info` |
-| `LOG_FORMAT` | `text`, or `json` for one JSON object a line (`time`, `level`, `message`, `trace_id`) that Loki or Elasticsearch read as is. Since 7.0 | `text` |
+| `LOG_FORMAT` | `text`, or `json` for one JSON object a line (`time`, `level`, `message`, `trace_id`, `detail`) that Loki or Elasticsearch read as is. Since 7.0 | `text` |
 
 ## The settings file
 
