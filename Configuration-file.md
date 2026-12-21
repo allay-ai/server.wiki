@@ -36,6 +36,8 @@ Each value comes from the strongest place that sets it, weakest first:
 4. The admin panel.
 5. The environment: a variable of the setting’s own name (`OPENROUTER_API_MODEL`) or an `ALLAY__` path (`ALLAY__MODEL__NAME`).
 
+A license’s own limits, which an admin sets with **Limits** on its page, win over all of these for that license alone (since 7.0, see [A server's own limits](Admin-panel-and-settings#a-servers-own-limits)): the file and the environment give every other license its default.
+
 A value from the environment locks its field in the panel, as before 7.0. A value from the file shows **Set in allay.toml** in the panel, and the panel may still change it: a save there wins over the file until you reset the field. What the backend needs before it reaches MongoDB never comes from the panel: `server.port`, `server.host`, `server.selfhosted`, and the `database`, `secrets`, `admin`, and `log` sections. For those the environment wins, then the file, then the default.
 
 ## Profiles
@@ -254,6 +256,7 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `limits.run_journal_bytes` | `RUN_JOURNAL_BYTES` |
 | `limits.memories` | `MEMORY_MAX` |
 | `limits.deaths` | `DEATHS_MAX` |
+| `limits.chat_lines_per_minute` | `CHAT_LINES_PER_MINUTE` |
 | `limits.calc_timeout_ms` | `CALC_TIMEOUT_MS` |
 
 ### `[sessions]`: Sessions
@@ -326,8 +329,16 @@ The panel’s [settings table](Admin-panel-and-settings#settings) says what each
 | `billing.byok_concurrent` | `BYOK_CONCURRENT` |
 | `billing.byok_active_runs` | `BYOK_ACTIVE_RUNS` |
 | `billing.player_writes_per_minute` | `PLAYER_WRITES_PER_MINUTE` |
+| `billing.per_minute` | `HOSTED_PER_MINUTE` |
 | `billing.concurrent` | `HOSTED_CONCURRENT` |
 | `billing.concurrent_license` | `HOSTED_CONCURRENT_LICENSE` |
+| `billing.queue` | `HOSTED_QUEUE` |
+| `billing.queue_seconds` | `HOSTED_QUEUE_SECONDS` |
+| `billing.transfers_per_hour` | `TRANSFERS_PER_HOUR` |
+| `billing.checkouts_per_hour` | `CHECKOUTS_PER_HOUR` |
+| `billing.promos_per_hour` | `PROMOS_PER_HOUR` |
+| `billing.panel_links_per_hour` | `PANEL_LINKS_PER_HOUR` |
+| `billing.handovers_per_day` | `HANDOVERS_PER_DAY` |
 | `billing.players_per_license` | `MAX_PLAYERS_PER_LICENSE` |
 | `billing.servers_per_license` | `MAX_SERVERS_PER_LICENSE` |
 | `billing.licenses_per_address_day` | `LICENSES_PER_ADDRESS_DAY` |

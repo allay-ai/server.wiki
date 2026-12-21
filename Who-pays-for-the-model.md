@@ -112,7 +112,7 @@ If the old server still runs, copy its `license.key` instead: one license serves
 
 ### A network of servers
 
-One license serves a BungeeCord or Velocity network: copy the same `license.key` to every server. They share the plan’s limit, and the pay page lists every server that asked on the license, with its software and when it last asked. Since 7.0 each server asks at most 4 questions at once (`HOSTED_CONCURRENT`) and the license 12 in all (`HOSTED_CONCURRENT_LICENSE`), so three servers each run their four. Before, the whole license had 4.
+One license serves a BungeeCord or Velocity network: copy the same `license.key` to every server. They share the plan’s limit, and the pay page lists every server that asked on the license, with its software and when it last asked. Since 7.0 each server has 20 questions in work at once (`HOSTED_CONCURRENT`) and the license 60 in all (`HOSTED_CONCURRENT_LICENSE`), so three servers each run their twenty. A question past that waits in line instead of failing, and the player sees their place. Before, the whole license had 4 and refused the fifth. See [Questions at once and the line](Plugin-protocol-billing#questions-at-once-and-the-line).
 
 ### The trial
 

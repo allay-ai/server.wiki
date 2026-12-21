@@ -28,7 +28,7 @@ The model must call tools. For OpenRouter the backend checks the model’s `supp
 | `PROVIDER_URL_REJECTED` | 400 | `base_url` isn’t https, or points into a private network |
 | `RATE_LIMITED` | 429 | Too many questions from this server. `retry_after` (seconds) says when to come back |
 
-The same codes can arrive as an `error` event when the provider only fails mid-run. On a backend with billing on, BYOK is free and needs a license as the server’s identity (since 6.0). It’s limited per license: 20 questions a minute, 2000 a day, 4 at once, and all BYOK servers together take at most `BYOK_ACTIVE_RUNS` (100) slots, so paying servers always have room. A blocked license can’t ask with its own key either. Every request to the provider goes through a guard that checks the address again and refuses redirects.
+The same codes can arrive as an `error` event when the provider only fails mid-run. On a backend with billing on, BYOK is free and needs a license as the server’s identity (since 6.0). It’s limited per license: 20 questions a minute, 2000 a day, 4 at once (refused at once, without a line), and all BYOK servers together take at most `BYOK_ACTIVE_RUNS` (100) slots, so paying servers always have room. A blocked license can’t ask with its own key either. Every request to the provider goes through a guard that checks the address again and refuses redirects.
 
 `X-OpenRouter-Token` without a `provider` block is BYOK on OpenRouter with the backend’s default models.
 
@@ -46,11 +46,18 @@ Since 7.0 a license that never paid gets a trial on its first `POST /api/v2/chat
 | `TRIAL_BUSY` | 402 | Since 7.0: a new license’s trial doesn’t fit the trials’ shared windows now. `retry_at` (ISO-8601) says when it will, absent when only a payment helps. The plugin tells players many people are trying Allay, never that a limit ran out. Plugins before 7.0 show it as a general error |
 | `PLAYER_BLOCKED` | 403 | Since 6.2: the backend’s operators blocked this player on this server (also from `/api/v1/ask` and `/api/v1/askx`). Plugins before 6.2 show it as a general error |
 | `SOLO_PLAYER_TAKEN` | 403 | Since 6.12: a Solo license answers the first player who asked on it, and this is another one (also from `/api/v1/ask` and `/api/v1/askx`). The payer hands it to another player in the bot, an admin in the panel |
+| `RATE_LIMITED` | 429 | Since 7.0: more than `HOSTED_PER_MINUTE` questions this minute from this server, or its line is full or the question waited too long (see below). `retry_after` (seconds) says when to come back |
 | `CONSENT_REQUIRED` | 403 | Since 6.9, on a hosted backend: the player has no agreement in force on this server, so the backend runs, traces, and keeps nothing (also from `/api/v1/ask` and `/api/v1/askx`, and `POST /memories`, `POST /deaths`, `PUT /state`). `console` and requests without a player pass. The plugin shows the notice again |
 
 Before a stream these come as `{ "error": { "code", "message", "resets_at"?, "retry_after"?, "retry_at"?, "trial"? } }`.
 
 Since 7.0 the last event of a run on a license’s money, `done`, carries `quota: { used_percent, trial }`, so the plugin can hint at a subscription right after an answer instead of waiting for its next status check. Plugins that don’t know the field ignore it.
+
+#### Questions at once and the line
+
+Since 7.0 each server asks at most `HOSTED_PER_MINUTE` (1000) questions a minute on a license’s money. One more gets `429 RATE_LIMITED` with `retry_after`, the seconds until the minute ends. Each server has `HOSTED_CONCURRENT` (20) questions in work at once, and the license `HOSTED_CONCURRENT_LICENSE` (60) across all its servers. A question past either doesn’t fail: it waits in its server’s line, first come, first served, and a server with room passes ahead of one without. The stream then starts with `queued` and its place (see [Plugin protocol](Plugin-protocol#response-server-sent-events)), and `start` follows once a place frees up. A question that waits `HOSTED_QUEUE_SECONDS` (120) gets `error` with `RATE_LIMITED` and `retry_after`, and so does one that finds `HOSTED_QUEUE` (200) questions of its server already waiting, before the stream starts. Cancelling with `DELETE /api/v2/chat/{run_id}` or closing the connection takes a question out of the line. `/api/v1/ask` and `/api/v1/askx` wait the same way, without the event. A trial never waits: a trial answer past `TRIAL_CONCURRENT` is refused at once.
+
+An admin can change each of these for one license, with the other limits of its servers (see [A server's own limits](Admin-panel-and-settings#a-servers-own-limits)).
 
 The limit is a budget in US dollars: what the server’s questions really cost, counting the model, web search, and the session summaries. Each run is charged when it ends, so one run can overshoot a little.
 

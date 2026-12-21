@@ -31,7 +31,7 @@ The panel’s cookie is `Secure` everywhere but `localhost`. Put the backend beh
 | `MODEL_NOT_FOUND` | The provider doesn’t know the model | Check the model’s name |
 | `MODEL_NO_TOOLS` | The model can’t call tools | Pick a model that can. `perplexity/sonar*` only searches |
 | `PROVIDER_URL_REJECTED` | The base URL isn’t https, or points into a private network | Use a public https address |
-| `RATE_LIMITED` | Too many questions from this server with its own key | Wait `retry_after` seconds |
+| `RATE_LIMITED` | Too many questions from this server: with its own key, past its questions a minute, or since 7.0 too many waiting in line or waiting too long | Wait `retry_after` seconds. An admin can raise a license’s limits with **Limits** on its page |
 | `LICENSE_REQUIRED`, `LICENSE_INVALID` | A hosted backend got no license, one it doesn’t know, or one it revoked after a refund (since 6.3) | Run `/allay link`. After a revoke, delete `license.key` first. With your own key, Allay 6.0 makes one by itself |
 | `TOKEN_REQUIRED`, `TOKEN_INVALID` | A self-hosted backend got no token, or the wrong one | Set `server.token` to the backend’s `PLUGIN_TOKEN` |
 | `TOKEN_NOT_SET` | The self-hosted backend has no `PLUGIN_TOKEN` | Set one of 24 characters or more, and the same in `server.token` |

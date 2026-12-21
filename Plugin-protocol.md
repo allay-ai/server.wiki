@@ -89,6 +89,7 @@ Every request through OpenRouter carries `provider: { data_collection: "deny" }`
 
 | Event | Data | Meaning |
 |---|---|---|
+| `queued` | `{ "run_id": "uuid", "position": 2 }` | Since 7.0, before `start`: the question waits in its server’s line for a place (see [Billing](Plugin-protocol-billing#questions-at-once-and-the-line)). `position` counts from 1 among the server’s waiting questions. `run_id` is the run’s id already, so `DELETE /api/v2/chat/{run_id}` takes the question out of the line. `start` follows once it runs, or `error` with `RATE_LIMITED` when it waited `HOSTED_QUEUE_SECONDS` (120). Only questions on a hosted license’s money wait |
 | `start` | `{ "run_id": "uuid", "model": "…" }` | The run began. `run_id` addresses tool results |
 | `reasoning` | `{ "delta": "…" }` | A piece of the model’s reasoning, when the model exposes it |
 | `tool_call` | `{ "call_id": "…", "name": "get_inventory", "args": { … } }` | The plugin must run this client tool and post the result |
@@ -174,6 +175,8 @@ with the same `Authorization` as the question. Since 6.24 either may add `"timin
 Since server 6.11 buttons come inline in the answer text (see [Buttons in the answer](#buttons-in-the-answer)) and the tool that put buttons under the answer is gone. Allay 6.8 and older keep working against it, but show the tags as text. Allay 6.9 or newer is needed for buttons.
 
 Since server 6.9 the backend keeps what the plugin kept on disk. Allay 6.6 and older keep working against it: their own death history and their files stay as they were until the plugin updates, but since 6.16 the model no longer gets their notes tool. Allay 6.7 needs server 6.9: against an older backend its deaths, state, and export link answer `404`, and it keeps them in memory only.
+
+Since server 7.0 a question on a license’s money may wait in line before it runs, and the stream sends `queued` first. Allay 7.0 shows the player their place in the status line. Older plugins ignore the event: their status line just runs longer before `start`.
 
 Since server 6.31 a run with a `request_id` outlives a dropped connection (see [A dropped connection](#a-dropped-connection)). Allay 6.34 and older send none, and their runs stop with the connection, as before. Allay 6.35 against an older backend sees no event ids and asks again from the start when the connection drops before the answer began.
 
